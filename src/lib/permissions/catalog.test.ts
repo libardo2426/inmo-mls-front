@@ -1,23 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import backendDoc from '../../../docs/backend/contexto-para-frontend.md?raw';
+import backendPermissions from '../../../docs/backend/permissions.json';
 import { PERMISSIONS } from './catalog';
 
-/** Nombres de la tabla «Permisos» de la documentación del backend. */
-function backendPermissions(): string[] {
-  const lines = backendDoc.split('\n');
-  const start = lines.findIndex((line) => line.startsWith('| Permiso | Alcances'));
-  expect(start).toBeGreaterThanOrEqual(0);
-  const names: string[] = [];
-  for (const line of lines.slice(start + 2)) {
-    if (!line.startsWith('|')) break;
-    for (const match of line.matchAll(/`([a-z_]+\.[a-z_]+)`/g)) names.push(match[1] as string);
-  }
-  return names;
-}
+/** Permisos de audiencia `system` del backend: solo el actor de los jobs del worker. */
+const SYSTEM_PERMISSIONS = [
+  'media.process',
+  'upload.cleanup',
+  'mandate.expire',
+  'mandate.notify_expiry',
+  'agency_suspension.apply',
+  'notification.send',
+  'outbox.dispatch',
+  'outbox.purge',
+  'audit.verify_chain',
+  'audit.ensure_partitions',
+  'config_audit.deliver',
+  'user_index.write',
+  'duplicate_candidate.record',
+];
 
 describe('catálogo de permisos', () => {
-  it('coincide exactamente con la tabla de permisos del backend', () => {
-    expect([...PERMISSIONS].sort()).toEqual(backendPermissions().sort());
+  it('coincide exactamente con los permisos de usuario del backend', () => {
+    expect([...PERMISSIONS].sort()).toEqual([...backendPermissions].sort());
   });
 
   it('no tiene duplicados', () => {
@@ -25,7 +29,6 @@ describe('catálogo de permisos', () => {
   });
 
   it('no incluye permisos de sistema', () => {
-    const system = ['media.process', 'upload.cleanup', 'audit.verify_chain', 'user_index.write'];
-    for (const name of system) expect(PERMISSIONS).not.toContain(name);
+    for (const name of SYSTEM_PERMISSIONS) expect(PERMISSIONS).not.toContain(name);
   });
 });

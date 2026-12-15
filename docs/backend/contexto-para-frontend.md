@@ -1,3 +1,5 @@
+> **Nota:** la lista de permisos válida es `docs/backend/permissions.json`, que genera `pnpm contract:sync`. La tabla de permisos de este documento puede estar desactualizada.
+
 # Contexto del backend para la sesión del frontend
 
 > **Para quién:** la sesión de Claude que construirá el frontend de Innmo MLS en un repo aparte. No verá
