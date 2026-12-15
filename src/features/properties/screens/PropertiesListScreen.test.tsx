@@ -71,6 +71,22 @@ describe('listado de inmuebles', () => {
     expect(within(row).getByText('31/10/2026')).toBeInTheDocument();
   });
 
+  it('lista un inmueble con ubicación aproximada, que llega sin dirección', async () => {
+    useMe();
+    useAgencies();
+    useTerritory();
+    useProperties(() =>
+      HttpResponse.json({
+        items: [propertyListItemFixture({ address: null, addressVisibility: 'approximate' })],
+        nextCursor: null,
+      }),
+    );
+    mountApp('/inmuebles');
+    const link = await screen.findByRole('link', { name: '50C-1557984' });
+    const row = link.closest('tr') as HTMLElement;
+    expect(within(row).getByText('—')).toBeInTheDocument();
+  });
+
   it('abre sin filtros y con limit=50', async () => {
     useMe();
     useAgencies();

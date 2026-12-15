@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { useFormatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
-import type { PropertyListItem } from '../api/property-list-schema';
+import type { PropertyListItem } from '@/lib/api/schemas';
 import { PropertyFiltersBar } from '../components/PropertyFiltersBar';
 import { PropertyStatusBadge } from '../components/PropertyStatusBadge';
 import { useAgencyDirectory } from '../hooks/useAgencyDirectory';
@@ -53,7 +53,7 @@ export function PropertiesListScreen({ filters }: { filters: PropertyFilters }) 
       header: es.properties.list.columns.territory,
       cell: (p) => <TerritoryCell code={p.territorialUnitCode} />,
     },
-    { id: 'address', header: es.properties.list.columns.address, cell: (p) => p.address },
+    { id: 'address', header: es.properties.list.columns.address, cell: (p) => p.address ?? '—' },
     {
       id: 'agency',
       header: es.properties.list.columns.agency,
