@@ -2,7 +2,8 @@
 
 - **Fecha:** 2026-10-31
 - **Estado:** borrador para aprobación
-- **Fuente de verdad del backend:** `docs/backend/contexto-para-frontend.md` (base `origin/main` @ `c947947`)
+- **Fuente de verdad del backend:** `docs/backend/openapi.json` y `docs/backend/permissions.json` (base `origin/main` @ `44e87fc`, sincronizados con `pnpm contract:sync`). `docs/backend/contexto-para-frontend.md` queda como documentación de apoyo.
+- **Actualización 2026-12-15:** el alcance pasa a incluir a `broker`, `agent`, `assistant` y `read_only`, y las fases siguientes siguen el orden de `docs/plan-front-mvp.md` (§9).
 - **Ciclo:** este documento es el spec del **proyecto completo**. No se implementa directamente; cada fase tendrá su propio `brainstorming → spec → plan → ejecución`.
 
 Convención: lo decidido con el usuario va como **Decidido**. Lo que propongo yo va como **Mi propuesta** (se puede cambiar). Lo que depende del backend y no está confirmado va a *Preguntas abiertas* (§10).
@@ -11,7 +12,7 @@ Convención: lo decidido con el usuario va como **Decidido**. Lo que propongo yo
 
 ## 1. Visión e intención
 
-Construir el panel interno (SPA) de **Innmo MLS**, un MLS inmobiliario multi-país donde las inmobiliarias comparten inventario. El panel lo usa el **personal que opera la red**, no las inmobiliarias ni el público.
+Construir el panel interno (SPA) de **Innmo MLS**, un MLS inmobiliario multi-país donde las inmobiliarias comparten inventario. El panel lo usa el **personal que opera la red** y, desde la actualización del 2026-12-15, también las **inmobiliarias** (`broker`, `agent`, `assistant` y `read_only`) para su equipo, sus inmuebles y sus solicitudes. No es un portal público.
 
 **Por qué:** el MLS necesita revisar y aprobar inmobiliarias, supervisar el inventario y los encargos de la red, y administrar la configuración de cada país. Hoy eso solo se puede hacer con el CLI del backend (`ops-cli`) o a mano contra la API.
 
@@ -20,15 +21,14 @@ Construir el panel interno (SPA) de **Innmo MLS**, un MLS inmobiliario multi-pa�
 - Un panel profesional, denso y sobrio para operar el MLS de un país.
 - Una consola de plataforma, dentro de la misma SPA, para el super admin.
 - Autorización por **permisos del servidor** (`/me`), nunca por rol.
-- Arquitectura lista para sumar el portal de Inmobiliaria/Agente **sin reescribir**.
+- Una sola SPA para todos los roles: el menú y las rutas salen de los permisos del servidor, así que sumar un rol no obliga a reescribir.
 - Seguridad y despliegue (Docker + Nginx, mismo origen, configuración en runtime) resueltos desde la Fase 0/1.
 
 ### Non-goals
 
-- Pantallas para `broker`, `agent`, `assistant` o `read_only` (solo se prepara la arquitectura).
 - Portal público o de cliente final.
 - **Crear, aprovisionar o activar países desde la UI.** Hoy es solo CLI; el usuario lo descartó por ahora y no se planifica ni como fase ni como pedido al backend. Queda como idea futura.
-- **Portal de postulación de agencias** (registro de cuenta, formulario `POST /v1/agencies`, estado, editar y reenviar). Es del portal Inmobiliaria/Agente, no de este panel; hoy el backend exige sesión sin membresía (no hay endpoint anónimo). **En espera**: no se planifica ahora; F10 deja el diseño del portal. Un envío sin cuenta previa requeriría un pedido nuevo al backend.
+- **Registro de cuenta (sign-up) desde la UI**: decisión de producto pendiente (fase 2 del plan MVP); hoy el backend exige una sesión previa sin membresía y no hay endpoint anónimo para postular.
 - Reimplementar reglas de negocio del backend: la UI las explica y muestra el error del servidor.
 
 ### Anti-goals (fallaría aunque "funcione")
@@ -46,7 +46,7 @@ Construir el panel interno (SPA) de **Innmo MLS**, un MLS inmobiliario multi-pa�
 |---|---|---|---|
 | **Admin MLS** | `admin` (opera la red; **exige 2FA**), `compliance` (solo lectura) | `<país>.api.<dominio>` | ✅ Se construye. **Decidido:** opera **un solo país** por ahora |
 | **Super admin** | `platform_operator` (rol global, **exige 2FA**) | `admin.api.<dominio>` | ✅ Se construye lo que el backend permite: ver/publicar la configuración de un país existente. **Decidido** |
-| Inmobiliaria / Agente | `broker`, `agent`, `assistant`, `read_only` | host del país | 🔜 Futuro. Solo arquitectura + spec en F10 |
+| Inmobiliaria / Agente | `broker`, `agent`, `assistant`, `read_only` | host del país | ✅ Se construye (fases 2 a 8 del plan MVP). **Decidido el 2026-12-15** |
 | Cliente final | — | — | ❌ Fuera de alcance |
 
 **Decidido:** una sola SPA que habla con **dos hosts de API** (país y plataforma). El menú y las rutas salen de los permisos.
@@ -183,26 +183,48 @@ El prompt original esperaba un admin que "gestiona inmobiliarias, agentes, propi
 
 ---
 
-## 9. Roadmap de fases (ajustado al backend real)
+## 9. Roadmap de fases
 
-Estado: ✅ viable · ⚠️ viable con límites · 🚫 bloqueada por el backend.
+El orden vigente es el de `docs/plan-front-mvp.md`. Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente.
 
-| Fase | Nombre | Entregable | Depende de | Estado |
-|---|---|---|---|---|
-| **F0** | Fundación | Vite + React + TS strict, shadcn init + tokens claro/oscuro, router, TanStack Query, cliente HTTP con 2 hosts, config de runtime, `openapi.json` versionado + generación de tipos/Zod, tooling, tests base, Docker dev/prod + Nginx, CI | — | ✅ |
-| **F1** | Autenticación y seguridad base | Login, logout, sesión, recuperación de contraseña, **flujo de activación de 2FA**, manejo global 401/403/`two_factor_required`/`no_membership`, headers y CSP | F0; Q2, Q4, Q5 | ⚠️ (cuerpos de Better Auth no verificados) |
-| **F2** | Autorización y shell | Catálogo de permisos, `can()`/`<Can>`, navegación por permisos, layout, `DataTable`, estados vacío/error/sin permiso | F1 | ✅ |
-| **F3** | Revisión de agencias ✅ (implementada; pendiente fusionar) | Listado por estado (cursor), detalle, aprobar / devolver / rechazar con motivo y 2FA | F2 | ✅ |
-| **F3.5** | Sistema visual ✅ (implementada; ver ADR-0006) | Pulido del aspecto sobre lo ya construido: tipografía, jerarquía, espaciado, color semántico y patrones de lista, detalle, diálogo y estado vacío/error, aplicados al shell, `DataTable`, tarjeta de detalle y diálogos de F2/F3. Deja las reglas que F4–F6 usan al construir sus pantallas. Se define con su propio brainstorming (qué se siente «pobre» hoy) | F3 | ✅ |
-| **F4** | Miembros | Listado por agencia, terminar miembro (`last_broker`) | F3 | ⚠️ sin paginación y sin `allowedActions` de miembros (se decide por permisos + `status`) |
-| **F5** | Inmuebles (solo lectura) | Listado con filtros en URL, ficha, historial, descarga de soporte, terminar encargo | F2 | ⚠️ lista sin esquema (tipado a mano, `B-n`); sin búsqueda de texto; mostrar nombre de `territorialUnitCode` requiere solución (§10 Q6) |
-| **F6** | Consola de plataforma | Ver/publicar configuración de un país (host `admin.api`) | F1, F2; Q3 | ⚠️ sin `/me` ni lista de países para `platform_operator`; el `code` se configura |
-| **F7** | Dashboard | — | endpoints de métricas | 🚫 |
-| **F8** | Auditoría | — | endpoint de auditoría | 🚫 |
-| **F9** | Hardening y observabilidad | e2e de flujos críticos, accesibilidad y revisión visual final (contraste, consistencia), rendimiento (bundle, Web Vitals), revisión de seguridad, monitoreo de errores | F1–F6 | ✅ |
-| **F10** | Preparación multi-rol *(solo diseño)* | Spec del portal Inmobiliaria/Agente reutilizando features con alcance por organización | F2, F5 | ✅ |
+### Historial (hecho, antes del plan MVP)
 
-**Orden sugerido:** F0 → F1 → F2 → F3 → **F3.5** → F4 → F5 → F6 → F9 → F10. F7 y F8 se retoman cuando el backend exponga los endpoints.
+| Hito | Entregable |
+|---|---|
+| Fundación | Vite + React + TS strict, shadcn, router, TanStack Query, cliente HTTP con 2 hosts, config de runtime, `openapi.json` versionado + generación de tipos/Zod, Docker + Nginx, CI |
+| Autenticación | Login, logout, sesión, recuperación de contraseña, activación de 2FA, manejo global de 401/403 |
+| Autorización y shell | Catálogo de permisos, `can()`/`<Can>`, navegación por permisos, layout, `DataTable`, estados comunes |
+| Revisión de agencias | Listado por estado (cursor), detalle, aprobar / devolver / rechazar con motivo y 2FA |
+| Sistema visual (ADR-0006) | Tipografía, jerarquía, color semántico y patrones de lista, detalle, diálogo y estados |
+
+### Fases del plan MVP
+
+| Fase | Nombre | Depende de | Estado |
+|---|---|---|---|
+| **0** | Cimientos: contrato, permisos y alcance | — | 🔄 (spec y plan del 2026-12-15) |
+| **1** | Panel del MLS completo (admin y compliance): suspender/reactivar agencias, métricas, cola de moderación, suspensión de fichas | 0 | ⬜ |
+| **2** | Alta de la inmobiliaria (registro, estado de la solicitud, aceptar invitación) | 0 | ⬜ |
+| **3** | Equipo de la inmobiliaria (miembros e invitaciones) | 2, B-d | 🔄 (en curso en la rama `fase-04b-equipo-inmobiliaria`) |
+| **4** | Inmuebles en lectura (búsqueda y ficha) | 0, B-b, B-c | ⬜ |
+| **5** | Alta y edición de inmuebles (formulario dinámico, multimedia) | 4 | ⬜ |
+| **6** | Ciclo de vida y encargos en la ficha | 5 | ⬜ |
+| **7** | Solicitudes entre agentes | 4 | ⬜ |
+| **8** | Búsqueda con mapa | 4 | ⬜ |
+| **9** | Consola de plataforma (super admin) | 0, B-a | ⬜ |
+
+**Orden:** 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Los ids F0–F10 de versiones anteriores de este documento ya no se usan.
+
+### Prerrequisitos del backend del plan MVP
+
+| # | Tarea en el backend | Destraba |
+|---|---|---|
+| B-a | `/me` en `admin.api` para `platform_operator` (equivale a B-14 y B-18) | Fase 9 |
+| B-b | R-03: no enviar la dirección exacta cuando `addressVisibility` lo restringe | Fase 4 |
+| B-c | R-02: RLS en las tablas hijas del inmueble | Fase 4 en adelante |
+| B-d | R-11: decidir la paginación de members (arreglo o página) | Fase 3 |
+| B-e | (Opcional) `allowedActions` también para inmobiliarias | Mejora la fase 1 |
+
+**Sin planificar todavía:** auditoría (sin endpoint, B-13), hardening y observabilidad (e2e de flujos críticos, rendimiento, revisión de seguridad, monitoreo; Q9). El dashboard de métricas del MLS entra en la fase 1 con `GET /v1/moderation/metrics`.
 
 ### Pedidos al backend (formato `B-n`)
 
