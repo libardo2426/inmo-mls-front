@@ -21,6 +21,7 @@ import { Route as SinConexionRouteImport } from './routes/sin-conexion'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as ProtegidoIndexRouteImport } from './routes/_protegido/index'
 import { Route as ProtegidoEquipoRouteImport } from './routes/_protegido/equipo'
+import { Route as ProtegidoModeracionRouteImport } from './routes/_protegido/moderacion'
 import { Route as InvitacionesAceptarRouteImport } from './routes/invitaciones/aceptar'
 import { Route as ProtegidoAgenciasIndexRouteImport } from './routes/_protegido/agencias/index'
 import { Route as ProtegidoAgenciasAgencyIdRouteImport } from './routes/_protegido/agencias/$agencyId'
@@ -86,6 +87,11 @@ const ProtegidoEquipoRoute = ProtegidoEquipoRouteImport.update({
   path: '/equipo',
   getParentRoute: () => ProtegidoRoute,
 } as any)
+const ProtegidoModeracionRoute = ProtegidoModeracionRouteImport.update({
+  id: '/moderacion',
+  path: '/moderacion',
+  getParentRoute: () => ProtegidoRoute,
+} as any)
 const InvitacionesAceptarRoute = InvitacionesAceptarRouteImport.update({
   id: '/invitaciones/aceptar',
   path: '/invitaciones/aceptar',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
+  '/moderacion': typeof ProtegidoModeracionRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
+  '/moderacion': typeof ProtegidoModeracionRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/': typeof ProtegidoIndexRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/_protegido/equipo': typeof ProtegidoEquipoRoute
+  '/_protegido/moderacion': typeof ProtegidoModeracionRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/_protegido/': typeof ProtegidoIndexRoute
   '/_protegido/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/sin-conexion'
     | '/verificar'
     | '/equipo'
+    | '/moderacion'
     | '/invitaciones/aceptar'
     | '/agencias/$agencyId'
     | '/inmuebles/$propertyId'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/sin-conexion'
     | '/verificar'
     | '/equipo'
+    | '/moderacion'
     | '/invitaciones/aceptar'
     | '/'
     | '/agencias/$agencyId'
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/sin-conexion'
     | '/verificar'
     | '/_protegido/equipo'
+    | '/_protegido/moderacion'
     | '/invitaciones/aceptar'
     | '/_protegido/'
     | '/_protegido/agencias/$agencyId'
@@ -328,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtegidoEquipoRouteImport
       parentRoute: typeof ProtegidoRoute
     }
+    '/_protegido/moderacion': {
+      id: '/_protegido/moderacion'
+      path: '/moderacion'
+      fullPath: '/moderacion'
+      preLoaderRoute: typeof ProtegidoModeracionRouteImport
+      parentRoute: typeof ProtegidoRoute
+    }
     '/invitaciones/aceptar': {
       id: '/invitaciones/aceptar'
       path: '/invitaciones/aceptar'
@@ -368,6 +387,7 @@ declare module '@tanstack/react-router' {
 
 interface ProtegidoRouteChildren {
   ProtegidoEquipoRoute: typeof ProtegidoEquipoRoute
+  ProtegidoModeracionRoute: typeof ProtegidoModeracionRoute
   ProtegidoIndexRoute: typeof ProtegidoIndexRoute
   ProtegidoAgenciasAgencyIdRoute: typeof ProtegidoAgenciasAgencyIdRoute
   ProtegidoInmueblesPropertyIdRoute: typeof ProtegidoInmueblesPropertyIdRoute
@@ -377,6 +397,7 @@ interface ProtegidoRouteChildren {
 
 const ProtegidoRouteChildren: ProtegidoRouteChildren = {
   ProtegidoEquipoRoute: ProtegidoEquipoRoute,
+  ProtegidoModeracionRoute: ProtegidoModeracionRoute,
   ProtegidoIndexRoute: ProtegidoIndexRoute,
   ProtegidoAgenciasAgencyIdRoute: ProtegidoAgenciasAgencyIdRoute,
   ProtegidoInmueblesPropertyIdRoute: ProtegidoInmueblesPropertyIdRoute,

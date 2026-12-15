@@ -422,6 +422,13 @@ export const es = {
     },
   },
   moderation: {
+    metrics: {
+      title: 'Estado de la red',
+      activeAgencies: 'Inmobiliarias activas',
+      openReports: 'Reportes abiertos',
+      pendingDuplicates: 'Duplicados pendientes',
+      propertiesByStatus: 'Inmuebles por estado',
+    },
     errors: {
       alreadyDecided: 'Otra persona ya decidió este caso. Se actualizó la cola.',
       reportNotFound: 'Este reporte ya no existe.',

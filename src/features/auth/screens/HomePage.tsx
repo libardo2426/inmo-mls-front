@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useHttpClient } from '@/app/app-context';
 import { es } from '@/lib/i18n/es';
 import { meQueryOptions } from '../session/me';
 
 /** Inicio: contenido de la página autenticada mínima; el shell la envuelve. */
-export function HomePage() {
+export function HomePage({ children }: { children?: ReactNode }) {
   const http = useHttpClient();
   const { data: me } = useSuspenseQuery(meQueryOptions(http));
 
@@ -17,6 +18,7 @@ export function HomePage() {
         <dt className="text-muted-foreground">{es.auth.home.country}</dt>
         <dd>{me.tenant.name}</dd>
       </dl>
+      {children}
     </div>
   );
 }
