@@ -88,7 +88,7 @@ export function memberFixture(overrides: Record<string, unknown> = {}) {
 const PROPERTY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b01';
 const AGENCY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 
-/** Un elemento de `GET /v1/properties` (sin esquema en OpenAPI: B-11). */
+/** Un elemento de `GET /v1/properties` válido contra el esquema generado. */
 export function propertyListItemFixture(overrides: Record<string, unknown> = {}) {
   return {
     id: PROPERTY_ID,
@@ -97,7 +97,16 @@ export function propertyListItemFixture(overrides: Record<string, unknown> = {})
     status: 'active',
     territorialUnitCode: '05001',
     address: 'Calle 1 # 2-3',
+    addressVisibility: 'exact',
+    location: { latitude: 6.2, longitude: -75.5 },
+    builtArea: 85.5,
+    landArea: null,
+    bedrooms: 3,
+    bathrooms: 2,
+    prices: [{ operation: 'sale', amountMinor: '35000000000', currency: 'COP' }],
+    coverPhotoUrl: null,
     editorAgencyId: AGENCY_ID,
+    publishedAt: null,
     createdAt: '2026-10-31T16:11:16.000Z',
     ...overrides,
   };

@@ -1,7 +1,7 @@
 import type { HttpClient } from '@/lib/http';
 import type { PropertyFilters } from '../model';
 import { propertyDetailSchema, type PropertyDetail } from './property-detail-schema';
-import { propertyPageSchema, type PropertyPage } from './property-list-schema';
+import { propertyListPageSchema, type PropertyListPage } from '@/lib/api/schemas';
 
 export type PropertyListInput = PropertyFilters & {
   limit?: number;
@@ -10,7 +10,7 @@ export type PropertyListInput = PropertyFilters & {
 };
 
 export type PropertiesApi = {
-  list(input?: PropertyListInput): Promise<PropertyPage>;
+  list(input?: PropertyListInput): Promise<PropertyListPage>;
   get(id: string, signal?: AbortSignal): Promise<PropertyDetail>;
 };
 
@@ -29,7 +29,7 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
           limit,
           cursor,
         },
-        schema: propertyPageSchema,
+        schema: propertyListPageSchema,
         ...(signal ? { signal } : {}),
       }),
     get: (id, signal) =>

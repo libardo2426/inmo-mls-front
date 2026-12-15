@@ -18,6 +18,7 @@ import {
   zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
+  zPropertyListPageResponse,
   zTerritoryPageResponse,
 } from './generated/zod.gen';
 
@@ -35,6 +36,11 @@ export const invitationPreviewSchema = zInvitationPreviewResponse;
 export const acceptedInvitationSchema = zAcceptedInvitationResponse;
 export const territoryPageResponseSchema = zTerritoryPageResponse;
 export const moderationMetricsSchema = zModerationMetricsResponse;
+
+/** `GET /v1/properties`. `status` se tolera como texto para no romper ante valores nuevos. */
+export const propertyListPageSchema = zPropertyListPageResponse.extend({
+  items: z.array(zPropertyListPageResponse.shape.items.element.extend({ status: z.string() })),
+});
 
 /** Lo que el panel de moderación muestra de una ficha. `status` se tolera como texto. */
 export const moderatedPropertySchema = zPropertyDetailResponse
@@ -60,6 +66,8 @@ export const moderationQueuePageSchema = zModerationQueuePageResponse.extend({
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
 export type PropertyDetailResponse = z.infer<typeof propertyDetailResponseSchema>;
+export type PropertyListPage = z.infer<typeof propertyListPageSchema>;
+export type PropertyListItem = PropertyListPage['items'][number];
 export type AgencyApplication = z.infer<typeof agencyApplicationResponseSchema>;
 export type AgencyPage = z.infer<typeof agencyPageResponseSchema>;
 export type AgencySummary = AgencyPage['items'][number];
