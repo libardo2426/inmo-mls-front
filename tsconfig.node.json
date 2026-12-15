@@ -17,6 +17,8 @@
     "vite.proxy.test.ts",
     "vite.zod.ts",
     "vite.zod.test.ts",
+    "scripts/contract.ts",
+    "scripts/contract.test.ts",
     "e2e/**/*.ts"
   ]
 }
