@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { meWithPermissions } from '@/test/fixtures';
-import { matchesName, reviewActionsFor } from './review-rules';
+import { lifecycleActionsFor, matchesName, reviewActionsFor } from './review-rules';
 
 const ALL = meWithPermissions({
   'agency.list': 'network',
@@ -56,5 +56,36 @@ describe('matchesName', () => {
   it('un nombre distinto o vacío no coincide', () => {
     expect(matchesName('Otra', 'Medellin Inmobiliaria')).toBe(false);
     expect(matchesName('   ', 'Medellin Inmobiliaria')).toBe(false);
+  });
+});
+
+describe('lifecycleActionsFor', () => {
+  const admin = meWithPermissions({
+    'agency.list': 'network',
+    'agency.suspend': 'network',
+    'agency.reactivate': 'network',
+  });
+
+  it.each([
+    ['active', true, false],
+    ['suspended', false, true],
+    ['pending', false, false],
+    ['changes_requested', false, false],
+    ['rejected', false, false],
+    ['terminated', false, false],
+  ] as const)('%s → suspender %s, reactivar %s', (status, suspend, reactivate) => {
+    expect(lifecycleActionsFor(admin, { status })).toEqual({ suspend, reactivate });
+  });
+
+  it('compliance (solo lectura) no puede ninguna', () => {
+    expect(lifecycleActionsFor(READ_ONLY, { status: 'active' }).suspend).toBe(false);
+    expect(lifecycleActionsFor(READ_ONLY, { status: 'suspended' }).reactivate).toBe(false);
+  });
+
+  it('cada acción exige su propio permiso, de alcance red', () => {
+    const onlySuspend = meWithPermissions({ 'agency.suspend': 'network' });
+    expect(lifecycleActionsFor(onlySuspend, { status: 'suspended' }).reactivate).toBe(false);
+    const agencyScope = meWithPermissions({ 'agency.suspend': 'agency' });
+    expect(lifecycleActionsFor(agencyScope, { status: 'active' }).suspend).toBe(false);
   });
 });

@@ -303,3 +303,156 @@ describe('miembros en el detalle', () => {
     expect(requested).toBe(false);
   });
 });
+
+describe('suspender y reactivar', () => {
+  const ADMIN = meWithPermissions({
+    'agency.list': 'network',
+    'agency.suspend': 'network',
+    'agency.reactivate': 'network',
+    'member.read': 'network',
+    'member.terminate_any': 'network',
+  });
+  const text = es.agencies.lifecycle;
+
+  /** Backend con estado: el detalle devuelve `status` y la acción lo cambia a `next`. */
+  function mockLifecycle(initial: string, action: string, next: string) {
+    let status = initial;
+    const bodies: string[] = [];
+    server.use(
+      http.get('*/v1/me', () => HttpResponse.json(ADMIN)),
+      http.get(`*/v1/agencies/${ID}`, () => HttpResponse.json(agencyDetailFixture({ status }))),
+      http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json([memberFixture()])),
+      http.post(`*/v1/agencies/${ID}/${action}`, async ({ request }) => {
+        bodies.push(await request.text());
+        status = next;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    return bodies;
+  }
+
+  const button = (name: string) => screen.queryByRole('button', { name });
+
+  it('con la agencia activa ofrece «Suspender» y no «Reactivar»', async () => {
+    mockLifecycle('active', 'suspend', 'suspended');
+    mountApp(PATH);
+    expect(await screen.findByRole('button', { name: text.actions.suspend })).toBeVisible();
+    expect(button(text.actions.reactivate)).not.toBeInTheDocument();
+  });
+
+  it('con la agencia suspendida ofrece «Reactivar» y no «Suspender»', async () => {
+    mockLifecycle('suspended', 'reactivate', 'active');
+    mountApp(PATH);
+    expect(await screen.findByRole('button', { name: text.actions.reactivate })).toBeVisible();
+    expect(button(text.actions.suspend)).not.toBeInTheDocument();
+  });
+
+  it.each(['active', 'suspended'])('compliance no ve acciones con estado %s', async (status) => {
+    mockLifecycle(status, 'suspend', status);
+    useMe(meWithPermissions({ 'agency.list': 'network', 'member.read': 'network' }));
+    mountApp(PATH);
+    expect(await screen.findByText('Luis Demo')).toBeInTheDocument();
+    expect(button(text.actions.suspend)).not.toBeInTheDocument();
+    expect(button(text.actions.reactivate)).not.toBeInTheDocument();
+  });
+
+  it.each(['pending', 'rejected'])('con estado %s no ofrece ninguna', async (status) => {
+    mockLifecycle(status, 'suspend', status);
+    mountApp(PATH);
+    expect(await screen.findByRole('heading', { level: 1 })).toBeVisible();
+    expect(button(text.actions.suspend)).not.toBeInTheDocument();
+    expect(button(text.actions.reactivate)).not.toBeInTheDocument();
+  });
+
+  it('suspender exige motivo y nombre comercial, envía el motivo y se queda en la página ya suspendida', async () => {
+    const bodies = mockLifecycle('active', 'suspend', 'suspended');
+    const { history } = mountApp(PATH);
+    await userEvent.click(await screen.findByRole('button', { name: text.actions.suspend }));
+    const dialog = within(await screen.findByRole('dialog'));
+    const confirm = dialog.getByRole('button', { name: text.actions.suspend });
+    await userEvent.type(
+      dialog.getByRole('textbox', { name: es.agencies.review.reasonLabel }),
+      'Incumplió el reglamento',
+    );
+    expect(confirm).toBeDisabled();
+    await userEvent.type(
+      dialog.getByRole('textbox', {
+        name: es.agencies.review.confirmNameLabel('Inmobiliaria Demo'),
+      }),
+      'inmobiliaria demo',
+    );
+    await userEvent.click(confirm);
+    expect(await screen.findByText(text.done.suspend)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: text.actions.reactivate })).toBeVisible();
+    expect(bodies.map((b) => JSON.parse(b) as unknown)).toEqual([
+      { reason: 'Incumplió el reglamento' },
+    ]);
+    expect(history.location.pathname).toBe(PATH);
+  });
+
+  it('reactivar es una confirmación sin campos y envía POST sin cuerpo', async () => {
+    const bodies = mockLifecycle('suspended', 'reactivate', 'active');
+    mountApp(PATH);
+    await userEvent.click(await screen.findByRole('button', { name: text.actions.reactivate }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
+    await userEvent.click(dialog.getByRole('button', { name: text.actions.reactivate }));
+    expect(await screen.findByText(text.done.reactivate)).toBeInTheDocument();
+    expect(bodies).toEqual(['']);
+  });
+
+  it('409 agency_not_suspended cierra el diálogo, avisa y recarga el detalle', async () => {
+    let status = 'suspended';
+    mockLifecycle('suspended', 'otra', 'active');
+    server.use(
+      http.get(`*/v1/agencies/${ID}`, () => HttpResponse.json(agencyDetailFixture({ status }))),
+      http.post(`*/v1/agencies/${ID}/reactivate`, () => {
+        status = 'active';
+        return HttpResponse.json(
+          { title: 'x', status: 409, code: 'agency_not_suspended' },
+          { status: 409, headers: { 'content-type': 'application/problem+json' } },
+        );
+      }),
+    );
+    mountApp(PATH);
+    await userEvent.click(await screen.findByRole('button', { name: text.actions.reactivate }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: text.actions.reactivate,
+      }),
+    );
+    expect(await screen.findByText(es.agencies.errors.notSuspended)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: text.actions.suspend })).toBeVisible();
+  });
+
+  it('403 two_factor_required lleva a activar la verificación en dos pasos', async () => {
+    mockLifecycle('suspended', 'otra', 'active');
+    server.use(
+      http.post(`*/v1/agencies/${ID}/reactivate`, () =>
+        HttpResponse.json(
+          { title: 'x', status: 403, code: 'two_factor_required' },
+          { status: 403, headers: { 'content-type': 'application/problem+json' } },
+        ),
+      ),
+    );
+    const { history } = mountApp(PATH);
+    // La fixture ya tiene 2FA, así que la guarda de esa pantalla rebota después: se registra el paso.
+    const visited: string[] = [];
+    history.subscribe(() => visited.push(history.location.pathname));
+    await userEvent.click(await screen.findByRole('button', { name: text.actions.reactivate }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: text.actions.reactivate,
+      }),
+    );
+    await vi.waitFor(() => expect(visited).toContain('/activar-2fa'));
+  });
+
+  it('con la agencia suspendida los miembros siguen visibles y no se ofrece terminarlos', async () => {
+    mockLifecycle('suspended', 'reactivate', 'active');
+    mountApp(PATH);
+    expect(await screen.findByText('Luis Demo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Terminar/ })).not.toBeInTheDocument();
+  });
+});

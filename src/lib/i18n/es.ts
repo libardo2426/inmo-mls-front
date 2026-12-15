@@ -14,6 +14,7 @@ export const es = {
     agencies: 'Agencias',
     properties: 'Inmuebles',
     team: 'Equipo',
+    moderation: 'Moderación',
   },
   shell: {
     toggleMenu: 'Plegar o desplegar el menú',
@@ -355,6 +356,19 @@ export const es = {
       },
       none: 'No informado',
     },
+    lifecycle: {
+      actions: { suspend: 'Suspender', reactivate: 'Reactivar' },
+      titles: { suspend: 'Suspender la inmobiliaria', reactivate: 'Reactivar la inmobiliaria' },
+      descriptions: {
+        suspend:
+          'La inmobiliaria y todos sus miembros dejarán de poder operar en el MLS hasta que se reactive.',
+        reactivate: 'La inmobiliaria y sus miembros podrán volver a operar en el MLS.',
+      },
+      done: {
+        suspend: 'La inmobiliaria se suspendió.',
+        reactivate: 'La inmobiliaria se reactivó.',
+      },
+    },
     review: {
       actions: {
         approve: 'Aprobar',
@@ -396,7 +410,125 @@ export const es = {
     errors: {
       notReviewable: 'Otra persona ya revisó esta solicitud. Se actualizó el estado.',
       reasonRequired: 'Escriba el motivo para continuar.',
+      forbidden: 'No tiene permiso para realizar esta acción.',
+      notSuspendable: 'Esta inmobiliaria ya no se puede suspender. Se actualizó el detalle.',
+      notSuspended: 'Esta inmobiliaria ya no está suspendida. Se actualizó el detalle.',
       notFound: 'No se encontró la solicitud.',
+      network: 'No se pudo conectar con el servidor. Revise su conexión.',
+      generic: 'No se pudo completar la acción. Inténtelo de nuevo.',
+      reference: 'Referencia',
+      rateLimited: (seconds?: number): string =>
+        seconds !== undefined && Number.isFinite(seconds) && seconds >= 0
+          ? `Demasiados intentos. Espere ${seconds} s antes de volver a intentarlo.`
+          : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
+    },
+  },
+  moderation: {
+    kinds: { report: 'Reporte', duplicate: 'Posible duplicado' },
+    reasons: {
+      wrong_data: 'Datos incorrectos',
+      already_sold: 'Ya se vendió',
+      duplicate: 'Duplicado',
+      other: 'Otro',
+    },
+    statuses: {
+      open: 'Abierto',
+      pending: 'Pendiente',
+      resolved: 'Resuelto',
+      confirmed: 'Confirmado',
+      dismissed: 'Descartado',
+    },
+    list: {
+      title: 'Moderación',
+      caption: 'Cola de moderación',
+      kindLabel: 'Tipo',
+      kinds: { all: 'Todos', report: 'Reportes', duplicate: 'Posibles duplicados' },
+      stateLabel: 'Estado',
+      states: { pending: 'Pendientes', closed: 'Cerradas' },
+      empty: {
+        pending: 'No hay casos pendientes con este filtro',
+        closed: 'No hay casos cerrados con este filtro',
+      },
+      columns: {
+        kind: 'Tipo',
+        reason: 'Motivo',
+        message: 'Mensaje',
+        status: 'Estado',
+        createdAt: 'Fecha',
+      },
+    },
+    decisions: {
+      actions: { resolve: 'Resolver', dismiss: 'Descartar', confirm: 'Confirmar' },
+      titles: {
+        report: { resolve: 'Resolver el reporte', dismiss: 'Descartar el reporte' },
+        duplicate: {
+          confirm: 'Confirmar el duplicado',
+          dismiss: 'Descartar el posible duplicado',
+        },
+      },
+      descriptions: {
+        report: {
+          resolve: 'El reporte se cerrará como resuelto. La nota queda registrada.',
+          dismiss: 'El reporte se cerrará como descartado. La nota queda registrada.',
+        },
+        duplicate: {
+          confirm: 'Se registrará que los dos inmuebles son el mismo. La nota queda registrada.',
+          dismiss: 'Se registrará que no son el mismo inmueble. La nota queda registrada.',
+        },
+      },
+      done: {
+        report: { resolve: 'El reporte se resolvió.', dismiss: 'El reporte se descartó.' },
+        duplicate: {
+          confirm: 'El duplicado se confirmó.',
+          dismiss: 'El posible duplicado se descartó.',
+        },
+      },
+      noteLabel: 'Nota',
+      noteHelp: (max: number) => `Obligatoria, hasta ${max} caracteres.`,
+      cancel: 'Cancelar',
+    },
+    suspension: {
+      actions: { suspend: 'Suspender ficha', lift: 'Levantar suspensión' },
+      titles: { suspend: 'Suspender la ficha', lift: 'Levantar la suspensión' },
+      descriptions: {
+        suspend:
+          'La ficha dejará de estar disponible en la red hasta que se levante la suspensión.',
+        lift: 'Se retirará la suspensión del MLS sobre esta ficha.',
+      },
+      reasonLabel: 'Motivo',
+      reasonHelp: (max: number) => `Obligatorio, hasta ${max} caracteres.`,
+      cancel: 'Cancelar',
+    },
+    detail: {
+      title: 'Caso de moderación',
+      openProperty: 'Abrir la ficha completa',
+      propertyUnavailable: 'Inmueble no disponible',
+      suspendedSince: (date: string) => `Suspendida por el MLS desde el ${date}`,
+      fields: {
+        status: 'Estado',
+        type: 'Tipo',
+        address: 'Dirección',
+        territory: 'Ubicación',
+        editor: 'Inmobiliaria editora',
+        createdBy: 'Creado por (id de usuario)',
+      },
+    },
+    metrics: {
+      title: 'Estado de la red',
+      activeAgencies: 'Inmobiliarias activas',
+      openReports: 'Reportes abiertos',
+      pendingDuplicates: 'Duplicados pendientes',
+      propertiesByStatus: 'Inmuebles por estado',
+    },
+    errors: {
+      forbidden: 'No tiene permiso para realizar esta acción.',
+      alreadyDecided: 'Otra persona ya decidió este caso. Se actualizó la cola.',
+      reportNotFound: 'Este reporte ya no existe.',
+      duplicateNotFound: 'Este posible duplicado ya no existe.',
+      invalidNote: 'La nota no es válida. Escriba entre 1 y 2000 caracteres.',
+      propertyNotFound: 'Este inmueble ya no está disponible.',
+      alreadySuspended: 'Esta ficha ya está suspendida por el MLS. Se actualizó la ficha.',
+      invalidTransition: 'El estado de la ficha no permite esta acción. Se actualizó la ficha.',
       network: 'No se pudo conectar con el servidor. Revise su conexión.',
       generic: 'No se pudo completar la acción. Inténtelo de nuevo.',
       reference: 'Referencia',

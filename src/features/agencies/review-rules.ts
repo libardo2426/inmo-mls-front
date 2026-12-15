@@ -28,15 +28,17 @@ export function reviewActionsFor(
   };
 }
 
-const normalize = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .trim()
-    .toLowerCase();
+export type LifecycleAction = 'suspend' | 'reactivate';
 
-/** ¿Coincide lo escrito con el nombre? Sin distinguir mayúsculas ni acentos, recortando espacios. */
-export function matchesName(typed: string, tradeName: string): boolean {
-  const normalized = normalize(typed);
-  return normalized !== '' && normalized === normalize(tradeName);
+/** Suspender una inmobiliaria activa o reactivar una suspendida: permiso de red **y** estado. */
+export function lifecycleActionsFor(
+  me: MeResponse,
+  agency: Pick<AgencyApplication, 'status'>,
+): Record<LifecycleAction, boolean> {
+  return {
+    suspend: agency.status === 'active' && can(me, 'agency.suspend', 'network'),
+    reactivate: agency.status === 'suspended' && can(me, 'agency.reactivate', 'network'),
+  };
 }
+
+export { matchesName } from '@/lib/text/matches-name';

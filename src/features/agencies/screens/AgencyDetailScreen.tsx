@@ -11,11 +11,18 @@ import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useMe } from '@/lib/permissions';
 import { AgencyDetailCard } from '../components/AgencyDetailCard';
+import { LifecycleDialog } from '../components/LifecycleDialog';
 import { ReviewDialog } from '../components/ReviewDialog';
+import { LIFECYCLE_MUTATION_KEY } from '../hooks/useLifecycleAgency';
 import { useAgency } from '../hooks/useAgency';
 import type { StatusFilter } from '../hooks/useAgencies';
 import { REVIEW_MUTATION_KEY } from '../hooks/useReviewAgency';
-import { reviewActionsFor, type ReviewAction } from '../review-rules';
+import {
+  lifecycleActionsFor,
+  reviewActionsFor,
+  type LifecycleAction,
+  type ReviewAction,
+} from '../review-rules';
 
 type Props = { agencyId: string; filter: StatusFilter; children?: ReactNode };
 
@@ -27,7 +34,14 @@ export function AgencyDetailScreen({ agencyId, filter, children }: Props) {
   const navigate = useNavigate();
   const [openAction, setOpenAction] = useState<ReviewAction | null>(null);
   const [conflict, setConflict] = useState(false);
-  const busy = useIsMutating({ mutationKey: REVIEW_MUTATION_KEY }) > 0;
+  const [openLifecycle, setOpenLifecycle] = useState<LifecycleAction | null>(null);
+  const [lifecycleResult, setLifecycleResult] = useState<{
+    action: LifecycleAction;
+    conflict: boolean;
+  } | null>(null);
+  const reviewing = useIsMutating({ mutationKey: REVIEW_MUTATION_KEY }) > 0;
+  const changingStatus = useIsMutating({ mutationKey: LIFECYCLE_MUTATION_KEY }) > 0;
+  const busy = reviewing || changingStatus;
 
   const back = (
     <Link to="/agencias" search={{ status: filter }} className="type-data underline">
@@ -64,12 +78,28 @@ export function AgencyDetailScreen({ agencyId, filter, children }: Props) {
     (action) => allowed[action],
   );
 
+  const lifecycle = lifecycleActionsFor(me, agency);
+  const lifecycleActions = (['suspend', 'reactivate'] as const).filter(
+    (action) => lifecycle[action],
+  );
+
   return (
     <div className="flex flex-col gap-4 p-6">
       <PageHeader title={agency.tradeName} backLink={back} />
       {conflict ? (
         <Alert variant="warning">
           <AlertDescription>{es.agencies.review.conflict}</AlertDescription>
+        </Alert>
+      ) : null}
+      {lifecycleResult ? (
+        <Alert variant={lifecycleResult.conflict ? 'warning' : 'default'} role="status">
+          <AlertDescription>
+            {lifecycleResult.conflict
+              ? lifecycleResult.action === 'suspend'
+                ? es.agencies.errors.notSuspendable
+                : es.agencies.errors.notSuspended
+              : es.agencies.lifecycle.done[lifecycleResult.action]}
+          </AlertDescription>
         </Alert>
       ) : null}
       <AgencyDetailCard agency={agency} />
@@ -90,6 +120,37 @@ export function AgencyDetailScreen({ agencyId, filter, children }: Props) {
             </Button>
           ))}
         </div>
+      ) : null}
+      {lifecycleActions.length > 0 ? (
+        <div className="flex gap-2">
+          {lifecycleActions.map((action) => (
+            <Button
+              key={action}
+              variant={action === 'suspend' ? 'destructive' : 'outline'}
+              disabled={busy}
+              onClick={() => {
+                setLifecycleResult(null);
+                setOpenLifecycle(action);
+              }}
+            >
+              {es.agencies.lifecycle.actions[action]}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {openLifecycle ? (
+        <LifecycleDialog
+          key={openLifecycle}
+          action={openLifecycle}
+          agency={agency}
+          open
+          onOpenChange={(open) => (open ? undefined : setOpenLifecycle(null))}
+          onConflict={() => setLifecycleResult({ action: openLifecycle, conflict: true })}
+          onDone={(done) => {
+            setOpenLifecycle(null);
+            setLifecycleResult({ action: done, conflict: false });
+          }}
+        />
       ) : null}
       {openAction ? (
         <ReviewDialog

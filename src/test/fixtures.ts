@@ -256,3 +256,46 @@ export function invitationFixture(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** Un elemento de `GET /v1/moderation/queue`; por defecto, un reporte abierto. */
+export function moderationItemFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    kind: 'report',
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5c01',
+    propertyIds: [PROPERTY_ID],
+    reason: 'wrong_data',
+    message: 'El área publicada no corresponde',
+    status: 'open',
+    createdAt: '2026-11-03T15:00:00.000Z',
+    createdByUserId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a71',
+    ...overrides,
+  };
+}
+
+/** Página de `GET /v1/moderation/queue`. */
+export function moderationQueueFixture(
+  items: object[] = [moderationItemFixture()],
+  nextCursor: string | null = null,
+) {
+  return { items, nextCursor };
+}
+
+/** `GET /v1/moderation/metrics`. */
+export function moderationMetricsFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    propertiesByStatus: {
+      draft: 3,
+      active: 12345,
+      reserved: 7,
+      closed: 21,
+      suspended: 2,
+      withdrawn: 4,
+      expired: 5,
+    },
+    activeAgencies: 48,
+    agentRequestsByWeek: [{ weekStart: '2026-11-30', count: 9 }],
+    reports: { open: 6, resolved: 30, dismissed: 11 },
+    pendingDuplicates: 8,
+    ...overrides,
+  };
+}

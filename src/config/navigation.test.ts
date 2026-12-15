@@ -46,7 +46,13 @@ describe('visibleNavigation', () => {
 
 describe('navigation', () => {
   it('contiene Inicio (sin permiso), Agencias e Inmuebles (en red) y Equipo (member.invite de agencia)', () => {
-    expect(navigation).toHaveLength(4);
+    expect(navigation).toHaveLength(5);
+    expect(navigation[4]).toMatchObject({
+      to: '/moderacion',
+      label: 'Moderación',
+      permission: 'moderation.read',
+      minScope: 'network',
+    });
     expect(navigation[0]).toMatchObject({ to: '/', label: 'Inicio' });
     expect(navigation[0]?.permission).toBeUndefined();
     expect(navigation[1]).toMatchObject({
@@ -76,5 +82,16 @@ describe('menú real', () => {
     expect(labels(brokerMeFixture())).toContain('Equipo');
     expect(labels(agentMeFixture())).not.toContain('Equipo');
     expect(labels(meFixture())).not.toContain('Equipo');
+  });
+});
+
+describe('menú de moderación', () => {
+  it.each([
+    [{ 'moderation.read': 'network' as const }, true],
+    [{ 'moderation.read': 'agency' as const }, false],
+    [{ 'agency.list': 'network' as const }, false],
+  ])('%j → visible: %s', (permissions, visible) => {
+    const labels = visibleNavigation(meWith(permissions)).map((item) => item.label);
+    expect(labels.includes('Moderación')).toBe(visible);
   });
 });
