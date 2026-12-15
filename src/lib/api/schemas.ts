@@ -20,10 +20,8 @@ export const agencyPageResponseSchema = zAgencyPageResponse;
 export const territoryPageResponseSchema = zTerritoryPageResponse;
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
-export type ProblemDetails = z.infer<typeof problemDetailsSchema>;
 export type PropertyDetailResponse = z.infer<typeof propertyDetailResponseSchema>;
 export type AgencyApplication = z.infer<typeof agencyApplicationResponseSchema>;
 export type AgencyPage = z.infer<typeof agencyPageResponseSchema>;
 export type AgencySummary = AgencyPage['items'][number];
 export type AgencyStatus = AgencyApplication['status'];
-export type TerritoryPage = z.infer<typeof territoryPageResponseSchema>;

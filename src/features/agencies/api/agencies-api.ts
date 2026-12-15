@@ -8,7 +8,7 @@ import {
 } from '@/lib/api/schemas';
 import type { HttpClient } from '@/lib/http';
 
-export type AgencyListInput = {
+type AgencyListInput = {
   status?: AgencyStatus;
   limit?: number;
   cursor?: string;

@@ -12,10 +12,6 @@ function useAppContext(): AppContextValue {
   return value;
 }
 
-export function useAppConfig(): AppConfig {
-  return useAppContext().config;
-}
-
 export function useHttpClient(): HttpClient {
   return useAppContext().http;
 }

@@ -1,6 +1,6 @@
 export type Theme = 'light' | 'dark' | 'system';
 
-export const THEME_STORAGE_KEY = 'innmo-theme';
+const THEME_STORAGE_KEY = 'innmo-theme';
 
 const THEMES: readonly string[] = ['light', 'dark', 'system'];
 
