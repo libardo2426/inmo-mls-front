@@ -1,0 +1,46 @@
+name: Contrato con el backend
+
+# Avisa cuando `docs/backend/` ya no coincide con la rama `main` del backend.
+# No bloquea PRs: el chequeo de cada PR (ci.yml) solo verifica que el código
+# generado coincida con la copia. Requiere el secreto BACKEND_READ_TOKEN
+# (ver README, «Contrato del backend»).
+
+on:
+  schedule:
+    - cron: '0 11 * * *' # 06:00 en Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Descargar el backend (solo lectura)
+        uses: actions/checkout@v7
+        with:
+          repository: libardo2426/inmo-mls
+          ref: main
+          path: backend
+          token: ${{ secrets.BACKEND_READ_TOKEN }}
+          fetch-depth: 1
+
+      - name: La copia del contrato coincide con el backend
+        run: pnpm contract:check
+        env:
+          BACKEND_REPO: backend
+          BACKEND_REF: HEAD
