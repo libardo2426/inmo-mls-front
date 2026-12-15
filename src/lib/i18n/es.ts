@@ -14,6 +14,7 @@ export const es = {
     agencies: 'Agencias',
     properties: 'Inmuebles',
     team: 'Equipo',
+    moderation: 'Moderación',
   },
   shell: {
     toggleMenu: 'Plegar o desplegar el menú',
@@ -422,6 +423,39 @@ export const es = {
     },
   },
   moderation: {
+    kinds: { report: 'Reporte', duplicate: 'Posible duplicado' },
+    reasons: {
+      wrong_data: 'Datos incorrectos',
+      already_sold: 'Ya se vendió',
+      duplicate: 'Duplicado',
+      other: 'Otro',
+    },
+    statuses: {
+      open: 'Abierto',
+      pending: 'Pendiente',
+      resolved: 'Resuelto',
+      confirmed: 'Confirmado',
+      dismissed: 'Descartado',
+    },
+    list: {
+      title: 'Moderación',
+      caption: 'Cola de moderación',
+      kindLabel: 'Tipo',
+      kinds: { all: 'Todos', report: 'Reportes', duplicate: 'Posibles duplicados' },
+      stateLabel: 'Estado',
+      states: { pending: 'Pendientes', closed: 'Cerradas' },
+      empty: {
+        pending: 'No hay casos pendientes con este filtro',
+        closed: 'No hay casos cerrados con este filtro',
+      },
+      columns: {
+        kind: 'Tipo',
+        reason: 'Motivo',
+        message: 'Mensaje',
+        status: 'Estado',
+        createdAt: 'Fecha',
+      },
+    },
     metrics: {
       title: 'Estado de la red',
       activeAgencies: 'Inmobiliarias activas',
