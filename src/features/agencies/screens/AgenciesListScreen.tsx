@@ -75,17 +75,9 @@ export function AgenciesListScreen({ filter }: { filter: StatusFilter }) {
           void navigate({ to: '/agencias', search: { status: status as StatusFilter } })
         }
       >
-        <TabsList
-          variant="line"
-          aria-label={es.agencies.list.filterLabel}
-          className="h-auto w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
-        >
+        <TabsList aria-label={es.agencies.list.filterLabel} className="w-full flex-wrap">
           {STATUS_FILTERS.map((option) => (
-            <TabsTrigger
-              key={option}
-              value={option}
-              className="text-muted-foreground flex-none px-3 py-2 data-active:text-primary dark:data-active:text-primary group-data-[variant=line]/tabs-list:data-active:after:bg-primary"
-            >
+            <TabsTrigger key={option} value={option}>
               {filterLabel(option)}
             </TabsTrigger>
           ))}

@@ -120,14 +120,14 @@ describe('listado de agencias', () => {
     );
   });
 
-  it('la lista de pestañas crece con sus filas y las inactivas usan el texto atenuado del tema', async () => {
+  it('la lista de pestañas se parte en filas y las inactivas usan el texto atenuado del tema', async () => {
     useMe();
     useAgencies(() => HttpResponse.json({ items: [], nextCursor: null }));
     mountApp('/agencias');
     await screen.findByText(es.agencies.list.emptyTitle);
-    expect(screen.getByRole('tablist').className).toContain('group-data-horizontal/tabs:h-auto');
+    expect(screen.getByRole('tablist').className).toContain('flex-wrap');
     expect(screen.getByRole('tab', { name: es.agencies.status.active }).className).toContain(
-      'text-muted-foreground',
+      'text-text-muted',
     );
     expect(screen.getByRole('tab', { name: es.agencies.status.active }).className).not.toContain(
       'text-foreground/60',
