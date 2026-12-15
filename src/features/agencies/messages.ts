@@ -2,6 +2,7 @@ import { ApiError, NetworkError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 
 const BY_CODE: Record<string, string> = {
+  forbidden: es.agencies.errors.forbidden,
   agency_not_reviewable: es.agencies.errors.notReviewable,
   review_reason_required: es.agencies.errors.reasonRequired,
   agency_not_found: es.agencies.errors.notFound,

@@ -4,6 +4,7 @@ import { es } from '@/lib/i18n/es';
 const text = es.moderation.errors;
 
 const BY_CODE: Record<string, string> = {
+  forbidden: text.forbidden,
   report_already_closed: text.alreadyDecided,
   duplicate_already_decided: text.alreadyDecided,
   report_not_found: text.reportNotFound,

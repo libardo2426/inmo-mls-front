@@ -63,7 +63,9 @@ export function ModerationDetailSheet({
               {item.reason ? es.moderation.reasons[item.reason] : '—'}
             </DescriptionItem>
             <DescriptionItem label={es.moderation.list.columns.message}>
-              <span className="break-words whitespace-pre-wrap">{item.message ?? '—'}</span>
+              <span className="block min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap">
+                {item.message ?? '—'}
+              </span>
             </DescriptionItem>
             <DescriptionItem label={es.moderation.list.columns.createdAt}>
               {formatDate(item.createdAt)}

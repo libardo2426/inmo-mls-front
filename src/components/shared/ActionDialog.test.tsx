@@ -77,6 +77,17 @@ describe('ActionDialog', () => {
     expect(submit()).toBeDisabled();
   });
 
+  it('al terminar la espera del 429 se habilita el envío y desaparece el aviso de espera', async () => {
+    setup({
+      text: undefined,
+      error: new ApiError({ status: 429, code: 'rate_limited', title: 'x', retryAfterSeconds: 1 }),
+      errorText: (_error, waiting) => `espere ${waiting || 1} s`,
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('espere 1 s');
+    await waitFor(() => expect(submit()).toBeEnabled(), { timeout: 3000 });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('con isPending no se cierra con Escape ni con Cancelar', async () => {
     const { onOpenChange } = setup({ isPending: true });
     await userEvent.keyboard('{Escape}');

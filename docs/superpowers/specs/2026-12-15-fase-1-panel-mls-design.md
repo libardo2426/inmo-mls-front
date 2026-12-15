@@ -169,6 +169,7 @@ Las decisiones se tomaron una a una; se resumen con la alternativa descartada.
 - CLAUDE.md pide «paginación en la URL con cursor», pero ninguna pantalla del repo pone el cursor en la URL (todas usan «Cargar más»). Hay que decidir una sola regla para todas las pantallas y alinear CLAUDE.md o el código.
 - El generador (`@hey-api/openapi-ts`) descarta `nullable` en los enums. En esta fase se corrigió `reason` de la cola en la fachada `lib/api/schemas.ts`; hay que revisar los demás enums `nullable` del contrato.
 - `PropertyDetailScreen.tsx` y `properties/format-money.ts` formatean con `'es-CO'` fijo, en contra de la regla de usar `me.config.locale`. No se tocaron por estar fuera de la fase.
+- Menores de la revisión final, sin corregir: el foco se pierde tras decidir un caso (la fila desaparece); «Abrir la ficha completa» se muestra aunque la sesión no tenga `property.read`; si falla una recarga en segundo plano, la ficha del panel y las métricas muestran el dato anterior sin avisar; «inmobiliarias activas» puede tardar hasta 30 s en reflejar una suspensión; `duplicate_open_report` no tiene mensaje propio; `ErrorState` muestra el `title` del servidor, que puede no venir en español.
 - Backend: la cola solo trae `createdByUserId`; para mostrar quién reportó haría falta el nombre en el ítem.
 - El plan `docs/plan-front-mvp.md` está desactualizado respecto del código (casillas sin marcar; la sección de miembros del detalle de agencia ya existe) y no tiene la sección «Fuera del alcance por ahora».
 

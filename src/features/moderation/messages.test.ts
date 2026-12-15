@@ -25,6 +25,12 @@ describe('moderationErrorMessage', () => {
     expect(moderationErrorMessage(apiError(409, code))).toBe(expected);
   });
 
+  it('403 forbidden dice que falta el permiso y no invita a reintentar', () => {
+    expect(moderationErrorMessage(apiError(403, 'forbidden'))).toBe(
+      'No tiene permiso para realizar esta acción.',
+    );
+  });
+
   it('429 usa los segundos de espera', () => {
     expect(moderationErrorMessage(apiError(429, 'x', { retryAfterSeconds: 12 }))).toContain('12 s');
   });

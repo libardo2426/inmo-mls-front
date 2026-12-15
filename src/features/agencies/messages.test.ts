@@ -28,6 +28,12 @@ describe('agencyErrorMessage', () => {
     expect(agencyErrorMessage(apiError(status, code))).toBe(expected);
   });
 
+  it('403 forbidden dice que falta el permiso y no invita a reintentar', () => {
+    expect(agencyErrorMessage(apiError(403, 'forbidden'))).toBe(
+      'No tiene permiso para realizar esta acción.',
+    );
+  });
+
   it('429 usa retryAfterSeconds', () => {
     expect(agencyErrorMessage(apiError(429, 'x', { retryAfterSeconds: 30 }))).toBe(
       es.agencies.errors.rateLimited(30),

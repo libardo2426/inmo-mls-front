@@ -79,7 +79,14 @@ export function ActionDialog({
     if (canSubmit) onSubmit(text ? trimmed : '');
   };
 
-  const message = error === null || error === undefined ? null : errorText(error, remaining);
+  // Terminada la espera de un 429, el aviso de «espere N s» ya no es cierto.
+  const waitOver =
+    error instanceof ApiError &&
+    error.status === 429 &&
+    Boolean(error.retryAfterSeconds) &&
+    remaining === 0;
+  const message =
+    error === null || error === undefined || waitOver ? null : errorText(error, remaining);
 
   return (
     <Dialog open={open} onOpenChange={(next) => (isPending ? undefined : onOpenChange(next))}>

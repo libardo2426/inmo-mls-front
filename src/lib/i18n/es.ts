@@ -410,6 +410,7 @@ export const es = {
     errors: {
       notReviewable: 'Otra persona ya revisó esta solicitud. Se actualizó el estado.',
       reasonRequired: 'Escriba el motivo para continuar.',
+      forbidden: 'No tiene permiso para realizar esta acción.',
       notSuspendable: 'Esta inmobiliaria ya no se puede suspender. Se actualizó el detalle.',
       notSuspended: 'Esta inmobiliaria ya no está suspendida. Se actualizó el detalle.',
       notFound: 'No se encontró la solicitud.',
@@ -520,6 +521,7 @@ export const es = {
       propertiesByStatus: 'Inmuebles por estado',
     },
     errors: {
+      forbidden: 'No tiene permiso para realizar esta acción.',
       alreadyDecided: 'Otra persona ya decidió este caso. Se actualizó la cola.',
       reportNotFound: 'Este reporte ya no existe.',
       duplicateNotFound: 'Este posible duplicado ya no existe.',
