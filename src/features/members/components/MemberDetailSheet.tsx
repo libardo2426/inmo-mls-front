@@ -7,7 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import type { Member } from '@/lib/api/schemas';
 import { es } from '@/lib/i18n/es';
 import { MemberStatusBadge } from './MemberStatusBadge';
@@ -16,6 +16,7 @@ type Props = { member: Member; onClose: () => void; children?: ReactNode };
 
 /** Detalle de un miembro con los datos de la lista (el backend no tiene endpoint de detalle). */
 export function MemberDetailSheet({ member, onClose, children }: Props) {
+  const formatDate = useFormatDate();
   // Sin `SheetTrigger`, Radix no devuelve el foco: se guarda quién lo tenía al abrir.
   const [opener] = useState(() =>
     document.activeElement instanceof HTMLElement ? document.activeElement : null,

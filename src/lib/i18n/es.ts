@@ -45,6 +45,37 @@ export const es = {
       validation: 'Ingrese su correo y su contraseña.',
       forgot: '¿Olvidó su contraseña?',
     },
+    agencyStatus: {
+      title: 'Estado de su inmobiliaria',
+      retry: 'Volver a intentar',
+      logout: 'Cerrar sesión',
+      generic: {
+        label: 'Su inmobiliaria no está activa',
+        help: 'Comuníquese con el MLS para más información.',
+      },
+      statuses: {
+        pending: {
+          label: 'Pendiente',
+          help: 'Su inmobiliaria está en revisión por el MLS. Le avisaremos cuando termine.',
+        },
+        changes_requested: {
+          label: 'Devuelta',
+          help: 'El MLS pidió cambios en la solicitud de su inmobiliaria.',
+        },
+        rejected: {
+          label: 'Rechazada',
+          help: 'El MLS rechazó la solicitud de su inmobiliaria.',
+        },
+        suspended: {
+          label: 'Suspendida',
+          help: 'El MLS suspendió su inmobiliaria. Comuníquese con el MLS para más información.',
+        },
+        terminated: {
+          label: 'Dada de baja',
+          help: 'Su inmobiliaria fue dada de baja del MLS.',
+        },
+      },
+    },
     invitation: {
       signedIn: 'Sesión iniciada',
       useOtherAccount: 'Usar otra cuenta',

@@ -7,7 +7,7 @@ import { ForbiddenState } from '@/components/shared/ForbiddenState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Section } from '@/components/shared/Section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
@@ -26,7 +26,6 @@ type ListPrice = PropertyDetail['listPrices'][number];
 
 const text = es.properties.detail;
 const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
-const dateRange = (m: Mandate) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`;
 const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024)).toLocaleString('es-CO')} KB`;
 
 function Territory({ code }: { code: string }) {
@@ -41,6 +40,8 @@ export function PropertyDetailScreen({
   propertyId: string;
   filters: PropertyFilters;
 }) {
+  const formatDate = useFormatDate();
+  const dateRange = (m: Mandate) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`;
   const query = useProperty(propertyId);
   const directory = useAgencyDirectory();
   const property = query.data;

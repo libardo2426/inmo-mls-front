@@ -5,7 +5,7 @@ const basePath = z
   .startsWith('/', 'debe empezar con /')
   .refine((value) => !value.endsWith('/'), 'no debe terminar en /');
 
-export const appConfigSchema = z.object({
+const appConfigSchema = z.object({
   APP_ENV: z.enum(['development', 'staging', 'production']),
   API_BASE_PATH: basePath,
   PLATFORM_API_BASE_PATH: basePath,

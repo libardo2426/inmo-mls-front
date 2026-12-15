@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { AuthCard } from '@/components/shared/AuthCard';
 import type { InvitationPreview } from '@/lib/api/schemas';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useInvitationsApi } from '../hooks/useInvitationsApi';
@@ -57,6 +57,7 @@ type Props = {
 
 /** Página pública de aceptación: vista previa de la invitación, autenticación y «Aceptar». */
 export function AcceptInvitationScreen({ session, renderAuth, onAccepted }: Props) {
+  const formatDate = useFormatDate();
   const api = useInvitationsApi();
   const [token] = useState(takeTokenFromUrl);
 

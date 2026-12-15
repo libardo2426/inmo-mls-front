@@ -43,7 +43,7 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 /** Segundos de espera de `Retry-After` / `X-Retry-After`; solo enteros ≥ 0. */
-export function parseRetryAfter(headers: Headers): number | undefined {
+function parseRetryAfter(headers: Headers): number | undefined {
   const raw = headers.get('retry-after') ?? headers.get('x-retry-after');
   if (raw === null || !/^\d+$/.test(raw.trim())) return undefined;
   return Number(raw.trim());

@@ -7,7 +7,8 @@ export const zMeResponse = z.object({
         id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
         email: z.email().regex(/^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/),
         name: z.string(),
-        twoFactorEnabled: z.boolean()
+        twoFactorEnabled: z.boolean(),
+        twoFactorChannel: z.enum(['app', 'email'])
     }),
     tenant: z.object({
         code: z.string(),
@@ -32,6 +33,20 @@ export const zMeResponse = z.object({
         areaUnit: z.enum(['m2', 'ft2']),
         uniqueIdentifierLabel: z.string()
     })
+});
+
+export const zTenantsSummaryResponse = z.object({
+    tenants: z.array(z.object({
+        code: z.string(),
+        status: z.string(),
+        configVersion: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        configPublishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        available: z.boolean(),
+        activeAgencies: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        activeMembers: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        publishedProperties: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        openReports: z.int().gte(-9007199254740991).lte(9007199254740991).nullable()
+    }))
 });
 
 export const zTenantConfigBody = z.object({
@@ -158,10 +173,13 @@ export const zTenantConfigBody = z.object({
     rules: z.object({
         listingUploadBusinessDays: z.int().gt(0).lte(9007199254740991),
         minMandateValidityDays: z.int().gt(0).lte(9007199254740991),
+        maxMandateValidityDays: z.int().gt(0).lte(9007199254740991).optional().default(365),
+        mandateExpiryNoticeDays: z.int().gt(0).lte(9007199254740991).optional().default(15),
         statusUpdateMaxHours: z.int().gt(0).lte(9007199254740991),
         closingReportDays: z.int().gt(0).lte(9007199254740991),
         correctionResponseDays: z.int().gt(0).lte(9007199254740991),
         certificateMaxAgeDays: z.int().gt(0).lte(9007199254740991),
+        publishRequiresReview: z.literal(false).optional().default(false),
         minPhotos: z.object({
             default: z.int().gte(0).lte(9007199254740991),
             byPropertyType: z.record(z.string(), z.int().gte(0).lte(9007199254740991)).optional().default({})
@@ -411,7 +429,7 @@ export const zInvitationPreviewResponse = z.object({
 
 export const zAcceptedInvitationResponse = z.object({
     memberId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
-    agencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    agencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
     role: z.enum([
         'admin',
         'compliance',
@@ -457,6 +475,101 @@ export const zChangeMemberRoleBody = z.object({
 
 export const zTerminateMemberBody = z.object({
     reason: z.string().min(1).max(1000).optional()
+});
+
+export const zMlsStaffResponse = z.object({
+    members: z.array(z.object({
+        memberId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        fullName: z.string(),
+        email: z.string(),
+        role: z.enum([
+            'admin',
+            'compliance',
+            'broker',
+            'agent',
+            'assistant',
+            'read_only'
+        ]),
+        officeId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        status: z.enum([
+            'active',
+            'suspended',
+            'terminated'
+        ]),
+        since: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    })),
+    invitations: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        agencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        officeId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        email: z.string(),
+        fullName: z.string(),
+        role: z.enum([
+            'admin',
+            'compliance',
+            'broker',
+            'agent',
+            'assistant',
+            'read_only'
+        ]),
+        status: z.enum([
+            'pending',
+            'accepted',
+            'cancelled',
+            'expired'
+        ]),
+        expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        invitedByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    }))
+});
+
+export const zInviteMlsStaffBody = z.object({
+    email: z.string().max(254),
+    fullName: z.string().min(1).max(200),
+    role: z.enum([
+        'admin',
+        'compliance',
+        'broker',
+        'agent',
+        'assistant',
+        'read_only'
+    ])
+});
+
+export const zMlsStaffInvitationResponse = z.object({
+    invitation: z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        agencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        officeId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        email: z.string(),
+        fullName: z.string(),
+        role: z.enum([
+            'admin',
+            'compliance',
+            'broker',
+            'agent',
+            'assistant',
+            'read_only'
+        ]),
+        status: z.enum([
+            'pending',
+            'accepted',
+            'cancelled',
+            'expired'
+        ]),
+        expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        invitedByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    }),
+    warnings: z.array(z.object({
+        code: z.enum(['email_not_sent'])
+    }))
+});
+
+export const zTerminateMlsStaffBody = z.object({
+    reason: z.string().min(1).max(1000)
 });
 
 export const zRegisterPropertyBody = z.object({
@@ -512,6 +625,49 @@ export const zRegisterPropertyResponse = z.object({
     possibleDuplicates: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/))
 });
 
+export const zPropertyListPageResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        uniqueIdentifier: z.string(),
+        propertyType: z.string(),
+        status: z.enum([
+            'draft',
+            'active',
+            'reserved',
+            'closed',
+            'suspended',
+            'withdrawn',
+            'expired'
+        ]),
+        territorialUnitCode: z.string(),
+        address: z.string().nullable(),
+        addressVisibility: z.enum([
+            'exact',
+            'approximate',
+            'hidden'
+        ]),
+        location: z.object({
+            latitude: z.number().gte(-90).lte(90),
+            longitude: z.number().gte(-180).lte(180)
+        }).nullable(),
+        builtArea: z.number().nullable(),
+        landArea: z.number().nullable(),
+        bedrooms: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        bathrooms: z.int().gte(-9007199254740991).lte(9007199254740991).nullable(),
+        prices: z.array(z.object({
+            operation: z.enum(['sale', 'lease']),
+            amountMinor: z.string(),
+            currency: z.string()
+        })),
+        coverPhotoUrl: z.string().nullable(),
+        editorAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        publishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        relevance: z.number().optional()
+    })),
+    nextCursor: z.string().nullable()
+});
+
 export const zPropertyDetailResponse = z.object({
     id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
     uniqueIdentifier: z.string(),
@@ -531,6 +687,26 @@ export const zPropertyDetailResponse = z.object({
         'withdrawn',
         'expired'
     ]),
+    mlsSuspension: z.object({
+        since: z.string(),
+        reason: z.string().nullable()
+    }).nullable(),
+    closing: z.object({
+        operation: z.enum(['sale', 'lease']),
+        price: z.object({
+            amountMinor: z.string(),
+            currency: z.string()
+        }),
+        closedOn: z.string(),
+        closingAgency: z.object({
+            id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            name: z.string()
+        }).nullable(),
+        collaborator: z.object({
+            id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+            name: z.string()
+        }).nullable()
+    }).nullable(),
     territorialUnitCode: z.string(),
     address: z.string(),
     addressVisibility: z.enum([
@@ -563,6 +739,21 @@ export const zPropertyDetailResponse = z.object({
             currency: z.string()
         })
     })),
+    offeredCommissions: z.array(z.object({
+        operation: z.enum(['sale', 'lease']),
+        commission: z.union([
+            z.object({
+                kind: z.enum(['percentage']),
+                basisPoints: z.int().gte(-9007199254740991).lte(9007199254740991),
+                percentage: z.string()
+            }),
+            z.object({
+                kind: z.enum(['fixed']),
+                amountMinor: z.string(),
+                currency: z.string()
+            })
+        ])
+    })),
     mandates: z.array(z.object({
         id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
         agency: z.object({
@@ -573,7 +764,11 @@ export const zPropertyDetailResponse = z.object({
         type: z.enum(['exclusive', 'non_exclusive']),
         startDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
         endDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
-        status: z.enum(['active', 'terminated']),
+        status: z.enum([
+            'active',
+            'terminated',
+            'expired'
+        ]),
         active: z.boolean(),
         mine: z.boolean(),
         visitInstructions: z.string().nullable(),
@@ -606,6 +801,7 @@ export const zPropertyDetailResponse = z.object({
     history: z.array(z.object({
         field: z.enum([
             'list_price',
+            'offered_commission',
             'status',
             'editor'
         ]),
@@ -687,7 +883,36 @@ export const zPropertyDetailResponse = z.object({
         setListPrice: z.object({
             sale: z.boolean(),
             lease: z.boolean()
-        })
+        }),
+        setOfferedCommission: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        publish: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        suspend: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        resume: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        reserve: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        cancelReservation: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        close: z.object({
+            sale: z.boolean(),
+            lease: z.boolean()
+        }),
+        moderate: z.boolean()
     })
 });
 
@@ -719,6 +944,17 @@ export const zListPriceBody = z.object({
     amountMinor: z.string().regex(/^\d{1,18}$/)
 });
 
+export const zOfferedCommissionBody = z.union([
+    z.object({
+        kind: z.enum(['percentage']),
+        percentage: z.string().regex(/^\d{1,3}(\.\d{1,2})?$/)
+    }),
+    z.object({
+        kind: z.enum(['fixed']),
+        amountMinor: z.string().regex(/^\d{1,18}$/)
+    })
+]);
+
 export const zLinkMandateBody = z.object({
     operation: z.enum(['sale', 'lease']),
     type: z.enum(['exclusive', 'non_exclusive']),
@@ -743,6 +979,21 @@ export const zLinkMandateBody = z.object({
 
 export const zLinkMandateResponse = z.object({
     mandateId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+export const zTransitionBody = z.object({
+    operation: z.enum(['sale', 'lease'])
+});
+
+export const zClosePropertyBody = z.object({
+    operation: z.enum(['sale', 'lease']),
+    priceMinor: z.string().regex(/^\d{1,18}$/),
+    closedOn: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    collaboratorAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+export const zMlsSuspensionBody = z.object({
+    reason: z.string().min(1).max(500)
 });
 
 export const zPropertyTypesResponse = z.object({
@@ -802,6 +1053,10 @@ export const zPrivateTermsBody = z.object({
     }).nullish()
 });
 
+export const zExtendMandateBody = z.object({
+    endDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)
+});
+
 export const zMediaUploadBody = z.object({
     kind: z.enum(['photo', 'floor_plan']),
     contentType: z.string().min(1).max(100),
@@ -851,6 +1106,160 @@ export const zDocumentDownloadResponse = z.object({
     contentType: z.string()
 });
 
+export const zCreateAgentRequestBody = z.object({
+    propertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    kind: z.enum(['information', 'visit']),
+    message: z.string().min(1).max(2000),
+    proposedVisitAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$/).optional()
+});
+
+export const zAgentRequestResponse = z.object({
+    id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    propertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    propertyUniqueIdentifier: z.string(),
+    kind: z.enum(['information', 'visit']),
+    message: z.string(),
+    proposedVisitAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    status: z.enum([
+        'new',
+        'answered',
+        'closed'
+    ]),
+    requesterUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    requesterAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    targetAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    response: z.string().nullable(),
+    answeredByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+    answeredAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    closedByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+    closedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zAgentRequestPageResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        propertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        propertyUniqueIdentifier: z.string(),
+        kind: z.enum(['information', 'visit']),
+        message: z.string(),
+        proposedVisitAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        status: z.enum([
+            'new',
+            'answered',
+            'closed'
+        ]),
+        requesterUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        requesterAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        targetAgencyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        response: z.string().nullable(),
+        answeredByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        answeredAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        closedByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        closedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    })),
+    nextCursor: z.string().nullable()
+});
+
+export const zAnswerAgentRequestBody = z.object({
+    response: z.string().min(1).max(2000)
+});
+
+export const zCreateReportBody = z.object({
+    reason: z.enum([
+        'wrong_data',
+        'already_sold',
+        'duplicate',
+        'other'
+    ]),
+    message: z.string().min(1).max(2000),
+    relatedPropertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).optional()
+});
+
+export const zCreatedReportResponse = z.object({
+    reportId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)
+});
+
+export const zSentReportPageResponse = z.object({
+    items: z.array(z.object({
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        propertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        reason: z.enum([
+            'wrong_data',
+            'already_sold',
+            'duplicate',
+            'other'
+        ]),
+        message: z.string(),
+        relatedPropertyId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        status: z.enum([
+            'open',
+            'resolved',
+            'dismissed'
+        ]),
+        closeNote: z.string().nullable(),
+        closedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+        reporterUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    })),
+    nextCursor: z.string().nullable()
+});
+
+export const zModerationQueuePageResponse = z.object({
+    items: z.array(z.object({
+        kind: z.enum(['report', 'duplicate']),
+        id: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        propertyIds: z.array(z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)),
+        reason: z.enum([
+            'wrong_data',
+            'already_sold',
+            'duplicate',
+            'other'
+        ]),
+        message: z.string().nullable(),
+        status: z.enum([
+            'open',
+            'resolved',
+            'dismissed',
+            'pending',
+            'confirmed'
+        ]),
+        createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+        createdByUserId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable()
+    })),
+    nextCursor: z.string().nullable()
+});
+
+export const zModerationNoteBody = z.object({
+    note: z.string().min(1).max(2000)
+});
+
+export const zFlagDuplicateBody = z.object({
+    propertyIds: z.tuple([z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/), z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/)]),
+    note: z.string().min(1).max(2000).optional()
+});
+
+export const zFlaggedDuplicateResponse = z.object({
+    candidateId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+    created: z.boolean()
+});
+
+export const zModerationMetricsResponse = z.object({
+    propertiesByStatus: z.record(z.string(), z.int().gte(0).lte(9007199254740991)),
+    activeAgencies: z.int().gte(0).lte(9007199254740991),
+    agentRequestsByWeek: z.array(z.object({
+        weekStart: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+        count: z.int().gte(0).lte(9007199254740991)
+    })),
+    reports: z.object({
+        open: z.int().gte(0).lte(9007199254740991),
+        resolved: z.int().gte(0).lte(9007199254740991),
+        dismissed: z.int().gte(0).lte(9007199254740991)
+    }),
+    pendingDuplicates: z.int().gte(0).lte(9007199254740991)
+});
+
 export const zProblemDetails = z.object({
     type: z.string(),
     title: z.string(),
@@ -895,6 +1304,8 @@ export const zProblemDetails = z.object({
         'already_member',
         'tax_id_in_use',
         'invalid_tax_id',
+        'agency_not_suspendable',
+        'agency_not_suspended',
         'agency_not_reviewable',
         'agency_not_editable',
         'review_reason_required',
@@ -908,11 +1319,40 @@ export const zProblemDetails = z.object({
         'role_not_invitable',
         'office_not_available',
         'last_broker',
+        'agent_request_not_found',
+        'report_not_found',
+        'duplicate_not_found',
+        'duplicate_open_report',
+        'report_already_closed',
+        'duplicate_already_decided',
+        'same_property_pair',
+        'related_property_only_for_duplicate',
+        'invalid_report_message',
+        'invalid_moderation_note',
+        'property_not_requestable',
+        'own_property_request',
+        'duplicate_open_request',
+        'invalid_proposed_visit',
+        'invalid_request_message',
+        'not_request_requester',
+        'invalid_request_transition',
         'member_not_found',
         'member_not_active',
         'termination_reason_required',
         'insufficient_role',
+        'invalid_status_transition',
+        'property_mls_suspended',
+        'property_agency_suspended',
+        'publication_requirements_not_met',
+        'not_publication_leader',
+        'no_active_mandate',
+        'invalid_closing_date',
+        'invalid_collaborator',
+        'invalid_offered_commission',
+        'offered_commission_locked',
         'mandate_too_short',
+        'mandate_too_long',
+        'mandate_end_date_not_later',
         'mandate_not_started',
         'mandate_already_expired',
         'mandate_already_active',
@@ -944,6 +1384,8 @@ export const zProblemDetails = z.object({
 
 export const zMeControllerMeResponse = zMeResponse;
 
+export const zTenantsControllerGetSummaryResponse = zTenantsSummaryResponse;
+
 export const zTenantsControllerGetConfigPath = z.object({
     code: z.string()
 });
@@ -963,7 +1405,8 @@ export const zTerritoryControllerListQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(10),
     cursor: z.string().min(1).max(512).optional(),
     parent: z.string().min(1).max(32).optional(),
-    q: z.string().min(3).max(100).optional()
+    q: z.string().min(3).max(100).optional(),
+    codes: z.string().optional()
 });
 
 export const zTerritoryControllerListResponse = zTerritoryPageResponse;
@@ -1030,6 +1473,20 @@ export const zAgenciesControllerRejectPath = z.object({
 });
 
 export const zAgenciesControllerRejectResponse = z.void();
+
+export const zAgenciesControllerSuspendBody = zReviewReasonBody;
+
+export const zAgenciesControllerSuspendPath = z.object({
+    id: z.string()
+});
+
+export const zAgenciesControllerSuspendResponse = z.void();
+
+export const zAgenciesControllerReactivatePath = z.object({
+    id: z.string()
+});
+
+export const zAgenciesControllerReactivateResponse = z.void();
 
 export const zAgencyInvitationsControllerListPath = z.object({
     agencyId: z.string()
@@ -1102,10 +1559,40 @@ export const zMembersControllerTerminatePath = z.object({
 
 export const zMembersControllerTerminateResponse = z.void();
 
+export const zMlsStaffControllerListPath = z.object({
+    code: z.string()
+});
+
+export const zMlsStaffControllerListResponse = zMlsStaffResponse;
+
+export const zMlsStaffControllerInviteBody = zInviteMlsStaffBody;
+
+export const zMlsStaffControllerInvitePath = z.object({
+    code: z.string()
+});
+
+export const zMlsStaffControllerInviteResponse = zMlsStaffInvitationResponse;
+
+export const zMlsStaffControllerCancelInvitationPath = z.object({
+    code: z.string(),
+    id: z.string()
+});
+
+export const zMlsStaffControllerCancelInvitationResponse = z.void();
+
+export const zMlsStaffControllerTerminateBody = zTerminateMlsStaffBody;
+
+export const zMlsStaffControllerTerminatePath = z.object({
+    code: z.string(),
+    memberId: z.string()
+});
+
+export const zMlsStaffControllerTerminateResponse = z.void();
+
 export const zPropertiesControllerListQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(20),
     cursor: z.string().min(1).max(512).optional(),
-    propertyType: z.string().min(1).optional(),
+    propertyType: z.string().min(1).max(100).optional(),
     status: z.enum([
         'draft',
         'active',
@@ -1115,9 +1602,33 @@ export const zPropertiesControllerListQuery = z.object({
         'withdrawn',
         'expired'
     ]).optional(),
-    territorialUnitCode: z.string().min(1).optional(),
-    agencyId: z.uuid().optional()
+    territorialUnitCode: z.string().min(1).max(100).optional(),
+    agencyId: z.uuid().optional(),
+    operation: z.enum(['sale', 'lease']).optional(),
+    priceMin: z.int().gte(0).lte(9007199254740991).optional(),
+    priceMax: z.int().gte(0).lte(9007199254740991).optional(),
+    builtAreaMin: z.number().gte(0).optional(),
+    builtAreaMax: z.number().gte(0).optional(),
+    landAreaMin: z.number().gte(0).optional(),
+    landAreaMax: z.number().gte(0).optional(),
+    bedroomsMin: z.int().gte(0).lte(1000).optional(),
+    bedroomsMax: z.int().gte(0).lte(1000).optional(),
+    bathroomsMin: z.int().gte(0).lte(1000).optional(),
+    bathroomsMax: z.int().gte(0).lte(1000).optional(),
+    q: z.string().min(2).max(200).optional(),
+    bbox: z.string().optional(),
+    near: z.string().optional(),
+    radiusM: z.number().gte(1).lte(50000).optional(),
+    sort: z.enum([
+        'relevance',
+        'published_desc',
+        'published_asc',
+        'price_asc',
+        'price_desc'
+    ]).optional()
 });
+
+export const zPropertiesControllerListResponse = zPropertyListPageResponse;
 
 export const zPropertiesControllerRegisterBody = zRegisterPropertyBody;
 
@@ -1149,6 +1660,14 @@ export const zPropertiesControllerSetListPricePath = z.object({
 
 export const zPropertiesControllerSetListPriceResponse = z.void();
 
+export const zPropertiesControllerSetOfferedCommissionBody = zOfferedCommissionBody;
+
+export const zPropertiesControllerSetOfferedCommissionPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerSetOfferedCommissionResponse = z.void();
+
 export const zPropertiesControllerLinkMandateBody = zLinkMandateBody;
 
 export const zPropertiesControllerLinkMandatePath = z.object({
@@ -1156,6 +1675,68 @@ export const zPropertiesControllerLinkMandatePath = z.object({
 });
 
 export const zPropertiesControllerLinkMandateResponse = zLinkMandateResponse;
+
+export const zPropertiesControllerPublishBody = zTransitionBody;
+
+export const zPropertiesControllerPublishPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerPublishResponse = z.void();
+
+export const zPropertiesControllerSuspendBody = zTransitionBody;
+
+export const zPropertiesControllerSuspendPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerSuspendResponse = z.void();
+
+export const zPropertiesControllerResumeBody = zTransitionBody;
+
+export const zPropertiesControllerResumePath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerResumeResponse = z.void();
+
+export const zPropertiesControllerReserveBody = zTransitionBody;
+
+export const zPropertiesControllerReservePath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerReserveResponse = z.void();
+
+export const zPropertiesControllerCancelReservationBody = zTransitionBody;
+
+export const zPropertiesControllerCancelReservationPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerCancelReservationResponse = z.void();
+
+export const zPropertiesControllerCloseBody = zClosePropertyBody;
+
+export const zPropertiesControllerClosePath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerCloseResponse = z.void();
+
+export const zPropertiesControllerLiftMlsSuspensionPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerLiftMlsSuspensionResponse = z.void();
+
+export const zPropertiesControllerSuspendByMlsBody = zMlsSuspensionBody;
+
+export const zPropertiesControllerSuspendByMlsPath = z.object({
+    id: z.string()
+});
+
+export const zPropertiesControllerSuspendByMlsResponse = z.void();
 
 export const zPropertyTypesControllerListResponse = zPropertyTypesResponse;
 
@@ -1172,6 +1753,14 @@ export const zMandatesControllerUpdatePrivateTermsPath = z.object({
 });
 
 export const zMandatesControllerUpdatePrivateTermsResponse = z.void();
+
+export const zMandatesControllerExtendBody = zExtendMandateBody;
+
+export const zMandatesControllerExtendPath = z.object({
+    id: z.string()
+});
+
+export const zMandatesControllerExtendResponse = z.void();
 
 export const zMandatesControllerTerminatePath = z.object({
     id: z.string()
@@ -1238,3 +1827,107 @@ export const zDocumentsControllerRemovePath = z.object({
 });
 
 export const zDocumentsControllerRemoveResponse = z.void();
+
+export const zAgentRequestsControllerCreateBody = zCreateAgentRequestBody;
+
+export const zAgentRequestsControllerCreateResponse = zAgentRequestResponse;
+
+export const zAgentRequestsControllerListReceivedQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    cursor: z.string().min(1).max(512).optional(),
+    status: z.enum([
+        'new',
+        'answered',
+        'closed'
+    ]).optional()
+});
+
+export const zAgentRequestsControllerListReceivedResponse = zAgentRequestPageResponse;
+
+export const zAgentRequestsControllerListSentQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    cursor: z.string().min(1).max(512).optional(),
+    status: z.enum([
+        'new',
+        'answered',
+        'closed'
+    ]).optional()
+});
+
+export const zAgentRequestsControllerListSentResponse = zAgentRequestPageResponse;
+
+export const zAgentRequestsControllerAnswerBody = zAnswerAgentRequestBody;
+
+export const zAgentRequestsControllerAnswerPath = z.object({
+    id: z.string()
+});
+
+export const zAgentRequestsControllerAnswerResponse = zAgentRequestResponse;
+
+export const zAgentRequestsControllerClosePath = z.object({
+    id: z.string()
+});
+
+export const zAgentRequestsControllerCloseResponse = zAgentRequestResponse;
+
+export const zPropertyReportsControllerCreateBody = zCreateReportBody;
+
+export const zPropertyReportsControllerCreatePath = z.object({
+    id: z.string()
+});
+
+export const zPropertyReportsControllerCreateResponse = zCreatedReportResponse;
+
+export const zPropertyReportsControllerListSentQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    cursor: z.string().min(1).max(512).optional()
+});
+
+export const zPropertyReportsControllerListSentResponse = zSentReportPageResponse;
+
+export const zModerationControllerQueueQuery = z.object({
+    limit: z.int().gte(1).lte(100).optional().default(20),
+    cursor: z.string().min(1).max(512).optional(),
+    kind: z.enum(['report', 'duplicate']).optional(),
+    state: z.enum(['pending', 'closed']).optional().default('pending')
+});
+
+export const zModerationControllerQueueResponse = zModerationQueuePageResponse;
+
+export const zModerationControllerResolveReportBody = zModerationNoteBody;
+
+export const zModerationControllerResolveReportPath = z.object({
+    id: z.string()
+});
+
+export const zModerationControllerResolveReportResponse = z.void();
+
+export const zModerationControllerDismissReportBody = zModerationNoteBody;
+
+export const zModerationControllerDismissReportPath = z.object({
+    id: z.string()
+});
+
+export const zModerationControllerDismissReportResponse = z.void();
+
+export const zModerationControllerFlagDuplicateBody = zFlagDuplicateBody;
+
+export const zModerationControllerFlagDuplicateResponse = zFlaggedDuplicateResponse;
+
+export const zModerationControllerConfirmDuplicateBody = zModerationNoteBody;
+
+export const zModerationControllerConfirmDuplicatePath = z.object({
+    id: z.string()
+});
+
+export const zModerationControllerConfirmDuplicateResponse = z.void();
+
+export const zModerationControllerDismissDuplicateBody = zModerationNoteBody;
+
+export const zModerationControllerDismissDuplicatePath = z.object({
+    id: z.string()
+});
+
+export const zModerationControllerDismissDuplicateResponse = z.void();
+
+export const zModerationControllerMetricsResponse = zModerationMetricsResponse;

@@ -7,8 +7,6 @@ import {
   type SignInResult,
 } from './schemas';
 
-export type { EnableTwoFactorResult, SignInResult };
-
 export type AuthApi = {
   signInEmail(input: { email: string; password: string }): Promise<SignInResult>;
   signUpEmail(input: { name: string; email: string; password: string }): Promise<void>;

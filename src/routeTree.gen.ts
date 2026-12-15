@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProtegidoRouteImport } from './routes/_protegido'
 import { Route as Activar2faRouteImport } from './routes/activar-2fa'
 import { Route as IniciarSesionRouteImport } from './routes/iniciar-sesion'
+import { Route as InmobiliariaInactivaRouteImport } from './routes/inmobiliaria-inactiva'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
@@ -38,6 +39,11 @@ const Activar2faRoute = Activar2faRouteImport.update({
 const IniciarSesionRoute = IniciarSesionRouteImport.update({
   id: '/iniciar-sesion',
   path: '/iniciar-sesion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InmobiliariaInactivaRoute = InmobiliariaInactivaRouteImport.update({
+  id: '/inmobiliaria-inactiva',
+  path: '/inmobiliaria-inactiva',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MantenimientoRoute = MantenimientoRouteImport.update({
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/': typeof ProtegidoIndexRoute
   '/activar-2fa': typeof Activar2faRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
+  '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/activar-2fa': typeof Activar2faRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
+  '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/_protegido': typeof ProtegidoRouteWithChildren
   '/activar-2fa': typeof Activar2faRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
+  '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
   '/restablecer': typeof RestablecerRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activar-2fa'
     | '/iniciar-sesion'
+    | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
     | '/restablecer'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
   to:
     | '/activar-2fa'
     | '/iniciar-sesion'
+    | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
     | '/restablecer'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/_protegido'
     | '/activar-2fa'
     | '/iniciar-sesion'
+    | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
     | '/restablecer'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   ProtegidoRoute: typeof ProtegidoRouteWithChildren
   Activar2faRoute: typeof Activar2faRoute
   IniciarSesionRoute: typeof IniciarSesionRoute
+  InmobiliariaInactivaRoute: typeof InmobiliariaInactivaRoute
   MantenimientoRoute: typeof MantenimientoRoute
   RecuperarRoute: typeof RecuperarRoute
   RestablecerRoute: typeof RestablecerRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/iniciar-sesion'
       fullPath: '/iniciar-sesion'
       preLoaderRoute: typeof IniciarSesionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inmobiliaria-inactiva': {
+      id: '/inmobiliaria-inactiva'
+      path: '/inmobiliaria-inactiva'
+      fullPath: '/inmobiliaria-inactiva'
+      preLoaderRoute: typeof InmobiliariaInactivaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mantenimiento': {
@@ -372,6 +392,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProtegidoRoute: ProtegidoRouteWithChildren,
   Activar2faRoute: Activar2faRoute,
   IniciarSesionRoute: IniciarSesionRoute,
+  InmobiliariaInactivaRoute: InmobiliariaInactivaRoute,
   MantenimientoRoute: MantenimientoRoute,
   RecuperarRoute: RecuperarRoute,
   RestablecerRoute: RestablecerRoute,

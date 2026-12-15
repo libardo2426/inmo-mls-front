@@ -42,13 +42,28 @@ La configuración de runtime de la app en desarrollo sale de `public/config.js`.
 | `pnpm typecheck`            | TypeScript estricto                                            |
 | `pnpm build`                | Build de producción (sin source maps)                          |
 | `pnpm api:generate`         | Regenera tipos y schemas Zod desde `docs/backend/openapi.json` |
+| `pnpm contract:sync`        | Copia contrato y permisos del backend y regenera el código     |
+| `pnpm contract:check`       | Falla si la copia difiere del backend (no escribe nada)        |
 | `pnpm ci:verify`            | Los mismos pasos que el CI, en local                           |
 
 ### Contrato del backend
 
 `src/lib/api/generated` se genera con `@hey-api/openapi-ts` (solo tipos y Zod, sin cliente) y **se versiona**. El resto del código importa de la fachada `src/lib/api/schemas.ts`.
 
-Para actualizarlo: copie el nuevo `openapi.json` a `docs/backend/openapi.json`, ejecute `pnpm api:generate` y revise el diff (el CI falla si el código generado no coincide).
+Para actualizarlo, con el repositorio del backend clonado al lado (`../innmo-mls`), ejecute `pnpm contract:sync`. Lee `origin/main` del backend con `git show` (nunca modifica su árbol de trabajo), escribe `docs/backend/openapi.json`, `docs/backend/permissions.json` (permisos de usuario del catálogo del backend) y `docs/backend/SOURCE` (commit de origen), y regenera el código. Luego corrija lo que se rompa y revise el diff; el CI falla si el código generado no coincide con la copia.
+
+Variables: `BACKEND_REPO` (ruta del repositorio, por defecto `../innmo-mls`) y `BACKEND_REF` (por defecto `origin/main`). `pnpm contract:check` hace la misma lectura y solo compara.
+
+#### Aviso de desfase en CI
+
+El workflow `.github/workflows/contract-drift.yml` corre cada día (06:00 en Colombia) y a demanda, descarga la rama `main` del backend y ejecuta `pnpm contract:check`. Si falla, la copia está atrasada: ejecute `pnpm contract:sync`, corrija lo que se rompa y abra un PR. No bloquea PRs ni abre PRs solo.
+
+El backend es privado, así que el workflow necesita un token de solo lectura:
+
+1. En GitHub: _Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token_.
+2. _Repository access_: solo el repositorio `inmo-mls`. _Permissions → Repository permissions → Contents_: **Read-only**. Vencimiento: 1 año (anótelo para renovarlo).
+3. En el repositorio del front: _Settings → Secrets and variables → Actions → New repository secret_, con el nombre `BACKEND_READ_TOKEN` y el token como valor.
+4. Compruébelo con _Actions → Contrato con el backend → Run workflow_.
 
 ### Agregar un ítem de menú con su permiso
 

@@ -4,7 +4,7 @@ import { DataTable, type Column } from '@/components/shared/DataTable';
 import { Section } from '@/components/shared/Section';
 import { Button } from '@/components/ui/button';
 import type { AgencyStatus, Member } from '@/lib/api/schemas';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useMe } from '@/lib/permissions';
 import { useMembers } from '../hooks/useMembers';
@@ -38,6 +38,7 @@ export function MembersSection({
   agencyStatus?: AgencyStatus;
   detail?: boolean;
 }) {
+  const formatDate = useFormatDate();
   const query = useMembers(agencyId);
   const me = useMe();
   const busy =

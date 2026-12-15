@@ -15,7 +15,7 @@ export const STATUS_FILTERS: readonly StatusFilter[] = [
   'all',
 ];
 
-export const PAGE_SIZE = 50;
+const PAGE_SIZE = 50;
 
 /** Filtro de la URL: un valor desconocido o ausente se interpreta como `pending`. */
 export function parseStatusFilter(value: unknown): StatusFilter {

@@ -3,13 +3,14 @@ import { Section } from '@/components/shared/Section';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { AgencyApplication } from '@/lib/api/schemas';
 import { es } from '@/lib/i18n/es';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { AgencyStatusBadge } from './AgencyStatusBadge';
 
 const f = es.agencies.detail.fields;
 
 /** Datos de una solicitud, solo lectura. */
 export function AgencyDetailCard({ agency }: { agency: AgencyApplication }) {
+  const formatDate = useFormatDate();
   const location = useTerritoryName(agency.mainOffice.territorialUnitCode);
   return (
     <div className="flex flex-col gap-6">

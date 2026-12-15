@@ -34,7 +34,6 @@ export const acceptedInvitationSchema = zAcceptedInvitationResponse;
 export const territoryPageResponseSchema = zTerritoryPageResponse;
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
-export type ProblemDetails = z.infer<typeof problemDetailsSchema>;
 export type PropertyDetailResponse = z.infer<typeof propertyDetailResponseSchema>;
 export type AgencyApplication = z.infer<typeof agencyApplicationResponseSchema>;
 export type AgencyPage = z.infer<typeof agencyPageResponseSchema>;

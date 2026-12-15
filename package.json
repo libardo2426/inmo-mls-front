@@ -19,6 +19,8 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "api:generate": "openapi-ts",
+    "contract:sync": "node scripts/contract.ts sync",
+    "contract:check": "node scripts/contract.ts check",
     "ci:verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm api:generate && git diff --exit-code src/lib/api/generated && pnpm audit --audit-level=high"
   },
   "lint-staged": {

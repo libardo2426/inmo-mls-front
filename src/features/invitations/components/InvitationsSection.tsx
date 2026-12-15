@@ -15,7 +15,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { Invitation, InvitationStatus, InvitationWithWarnings } from '@/lib/api/schemas';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useCancelInvitation } from '../hooks/useCancelInvitation';
 import { useInvitations } from '../hooks/useInvitations';
@@ -88,6 +88,7 @@ function CancelInvitationDialog({
 
 /** Invitaciones de la inmobiliaria: listado por estado, invitar, reenviar y cancelar. */
 export function InvitationsSection({ agencyId }: { agencyId: string }) {
+  const formatDate = useFormatDate();
   const [status, setStatus] = useState<InvitationStatus>('pending');
   const query = useInvitations(agencyId, status);
   const resend = useResendInvitation(agencyId);

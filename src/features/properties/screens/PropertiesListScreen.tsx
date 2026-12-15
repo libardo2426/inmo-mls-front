@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { formatDate } from '@/lib/format';
+import { useFormatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { PropertyListItem } from '../api/property-list-schema';
@@ -17,6 +17,7 @@ function TerritoryCell({ code }: { code: string }) {
 
 /** Listado de inmuebles de la red (solo lectura); los filtros viven en la URL. */
 export function PropertiesListScreen({ filters }: { filters: PropertyFilters }) {
+  const formatDate = useFormatDate();
   const query = useProperties(filters);
   const directory = useAgencyDirectory();
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];

@@ -112,6 +112,8 @@ export function propertyDetailFixture(overrides: Record<string, unknown> = {}) {
     identifierStatus: 'definitive',
     propertyType: 'apartment',
     status: 'active',
+    mlsSuspension: null,
+    closing: null,
     territorialUnitCode: '05001',
     address: 'Calle 1 # 2-3',
     addressVisibility: 'exact',
@@ -124,6 +126,7 @@ export function propertyDetailFixture(overrides: Record<string, unknown> = {}) {
     description: 'Apartamento luminoso.',
     editor: { id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b02', name: 'Ana Pérez' },
     listPrices: [{ operation: 'sale', price: { amountMinor: '35000000000', currency: 'COP' } }],
+    offeredCommissions: [],
     mandates: [
       {
         id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b03',
@@ -186,6 +189,14 @@ export function propertyDetailFixture(overrides: Record<string, unknown> = {}) {
       manageDocuments: false,
       linkMandate: false,
       setListPrice: { sale: false, lease: false },
+      setOfferedCommission: { sale: false, lease: false },
+      publish: { sale: false, lease: false },
+      suspend: { sale: false, lease: false },
+      resume: { sale: false, lease: false },
+      reserve: { sale: false, lease: false },
+      cancelReservation: { sale: false, lease: false },
+      close: { sale: false, lease: false },
+      moderate: false,
     },
     ...overrides,
   };
