@@ -45,8 +45,8 @@ describe('visibleNavigation', () => {
 });
 
 describe('navigation', () => {
-  it('contiene Inicio (sin permiso), Agencias (agency.list en red) y Equipo (member.invite de agencia)', () => {
-    expect(navigation).toHaveLength(3);
+  it('contiene Inicio (sin permiso), Agencias e Inmuebles (en red) y Equipo (member.invite de agencia)', () => {
+    expect(navigation).toHaveLength(4);
     expect(navigation[0]).toMatchObject({ to: '/', label: 'Inicio' });
     expect(navigation[0]?.permission).toBeUndefined();
     expect(navigation[1]).toMatchObject({
@@ -56,6 +56,12 @@ describe('navigation', () => {
       minScope: 'network',
     });
     expect(navigation[2]).toMatchObject({
+      to: '/inmuebles',
+      label: 'Inmuebles',
+      permission: 'property.read',
+      minScope: 'network',
+    });
+    expect(navigation[3]).toMatchObject({
       to: '/equipo',
       label: 'Equipo',
       permission: 'member.invite',

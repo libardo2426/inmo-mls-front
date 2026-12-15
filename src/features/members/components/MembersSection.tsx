@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { Section } from '@/components/shared/Section';
 import { Button } from '@/components/ui/button';
-import type { Member } from '@/lib/api/schemas';
+import type { AgencyStatus, Member } from '@/lib/api/schemas';
 import { formatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useMe } from '@/lib/permissions';
@@ -30,9 +30,12 @@ function sortMembers(members: readonly Member[]): Member[] {
  */
 export function MembersSection({
   agencyId,
+  agencyStatus,
   detail = false,
 }: {
   agencyId: string;
+  /** Estado de la agencia cuando se conoce (detalle en el MLS): solo se termina con agencia activa. */
+  agencyStatus?: AgencyStatus;
   detail?: boolean;
 }) {
   const query = useMembers(agencyId);
@@ -54,7 +57,7 @@ export function MembersSection({
 
   const rows = useMemo(() => sortMembers(query.data ?? []), [query.data]);
   const showActions = rows.some(
-    (member) => canTerminateMember(me, member) || canChangeRole(me, member),
+    (member) => canTerminateMember(me, member, agencyStatus) || canChangeRole(me, member),
   );
   const dim = (member: Member) => (member.status === 'active' ? '' : 'text-text-muted');
 
@@ -77,7 +80,7 @@ export function MembersSection({
             {es.members.changeRole.action}
           </Button>
         ) : null}
-        {canTerminateMember(me, member) ? (
+        {canTerminateMember(me, member, agencyStatus) ? (
           <Button
             variant="outline"
             size="sm"

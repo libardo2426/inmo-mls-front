@@ -1,4 +1,4 @@
-import type { Member, MeResponse } from '@/lib/api/schemas';
+import type { AgencyStatus, Member, MeResponse } from '@/lib/api/schemas';
 import { can } from '@/lib/permissions';
 
 /** Máximo de caracteres del motivo (`TerminateMemberBody.reason`). */
@@ -10,14 +10,17 @@ export function isSelf(me: MeResponse, member: Pick<Member, 'userId'>): boolean 
 }
 
 /**
- * ¿Se ofrece «Terminar»? Miembro activo, ajeno, y permiso de red (MLS) o de agencia (broker).
- * Es solo UX (el backend aún no manda `allowedActions` de miembros); el servidor decide.
+ * ¿Se ofrece «Terminar»? Miembro activo, ajeno, y permiso de red (MLS) o de agencia (broker). Si se
+ * conoce `agencyStatus` (el detalle de la agencia en el MLS) debe ser `active`. Es solo UX (el backend
+ * aún no manda `allowedActions` de miembros); el servidor decide.
  */
 export function canTerminateMember(
   me: MeResponse,
   member: Pick<Member, 'status' | 'userId'>,
+  agencyStatus?: AgencyStatus,
 ): boolean {
   return (
+    (agencyStatus === undefined || agencyStatus === 'active') &&
     member.status === 'active' &&
     !isSelf(me, member) &&
     (can(me, 'member.terminate_any', 'network') || can(me, 'member.terminate', 'agency'))

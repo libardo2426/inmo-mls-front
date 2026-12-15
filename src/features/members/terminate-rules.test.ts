@@ -40,6 +40,17 @@ describe('canTerminateMember', () => {
     expect(canTerminateMember(agentMeFixture(), { status: 'active', ...other })).toBe(false);
   });
 
+  it.each(['pending', 'changes_requested', 'rejected', 'suspended', 'terminated'] as const)(
+    'no ofrece terminar si la agencia está %s',
+    (agencyStatus) => {
+      expect(canTerminateMember(admin, { status: 'active', ...other }, agencyStatus)).toBe(false);
+    },
+  );
+
+  it('con la agencia activa (detalle en el MLS) sigue ofreciendo terminar', () => {
+    expect(canTerminateMember(admin, { status: 'active', ...other }, 'active')).toBe(true);
+  });
+
   it('el motivo admite hasta 1000 caracteres', () => {
     expect(REASON_MAX).toBe(1000);
   });
