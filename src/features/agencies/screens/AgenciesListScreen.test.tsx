@@ -103,7 +103,7 @@ describe('listado de agencias', () => {
     expect(seen.at(-1)?.searchParams.has('status')).toBe(false);
   });
 
-  it('muestra las columnas con documento, estado y fecha en es-CO', async () => {
+  it('muestra las columnas con documento, estado y fecha', async () => {
     useMe();
     useAgencies(() => HttpResponse.json({ items: [agencySummaryFixture()], nextCursor: null }));
     mountApp('/agencias');

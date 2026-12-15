@@ -4,12 +4,15 @@ import { DataTable, type Column } from '@/components/shared/DataTable';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { AgencySummary } from '@/lib/api/schemas';
 import { es } from '@/lib/i18n/es';
+import { useFormatDate } from '@/lib/format/useFormatDate';
 import { AgencyStatusBadge } from '../components/AgencyStatusBadge';
-import { formatDate } from '../format';
 import type { ReviewAction } from '../review-rules';
 import { STATUS_FILTERS, useAgencies, type StatusFilter } from '../hooks/useAgencies';
 
-const columns = (filter: StatusFilter): Column<AgencySummary>[] => [
+const columns = (
+  filter: StatusFilter,
+  formatDate: (iso: string) => string,
+): Column<AgencySummary>[] => [
   {
     id: 'tradeName',
     header: es.agencies.list.columns.tradeName,
@@ -56,6 +59,7 @@ function useReviewNotice(): ReviewAction | null {
 /** Listado de solicitudes de inmobiliarias; el filtro de estado vive en la URL. */
 export function AgenciesListScreen({ filter }: { filter: StatusFilter }) {
   const navigate = useNavigate();
+  const formatDate = useFormatDate();
   const notice = useReviewNotice();
   const query = useAgencies(filter);
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
@@ -92,7 +96,7 @@ export function AgenciesListScreen({ filter }: { filter: StatusFilter }) {
         </Alert>
       ) : null}
       <DataTable
-        columns={columns(filter)}
+        columns={columns(filter, formatDate)}
         rows={rows}
         getRowKey={(agency) => agency.id}
         caption={es.agencies.list.caption}
