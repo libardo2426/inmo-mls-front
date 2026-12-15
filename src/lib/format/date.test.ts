@@ -18,3 +18,10 @@ describe('formatDate', () => {
     expect(formatDate(iso, { locale: 'es_CO', timeZone: 'Nada/Nada' })).toMatch(/2026/);
   });
 });
+
+describe('formatDate sin locale ni zona (pantallas sin sesión)', () => {
+  it('usa los valores del navegador sin lanzar', () => {
+    expect(() => formatDate(iso, {})).not.toThrow();
+    expect(formatDate(iso, {})).toMatch(/2026/);
+  });
+});

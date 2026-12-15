@@ -201,11 +201,11 @@ El orden vigente es el de `docs/plan-front-mvp.md`. Estado: ✅ hecho · 🔄 en
 
 | Fase | Nombre | Depende de | Estado |
 |---|---|---|---|
-| **0** | Cimientos: contrato, permisos y alcance | — | 🔄 (spec y plan del 2026-12-15) |
+| **0** | Cimientos: contrato, permisos y alcance | — | 🔄 (spec y plan del 2026-12-15; PR #8) |
 | **1** | Panel del MLS completo (admin y compliance): suspender/reactivar agencias, métricas, cola de moderación, suspensión de fichas | 0 | ⬜ |
 | **2** | Alta de la inmobiliaria (registro, estado de la solicitud, aceptar invitación) | 0 | ⬜ |
-| **3** | Equipo de la inmobiliaria (miembros e invitaciones) | 2, B-d | 🔄 (en curso en la rama `fase-04b-equipo-inmobiliaria`) |
-| **4** | Inmuebles en lectura (búsqueda y ficha) | 0, B-b, B-c | ⬜ |
+| **3** | Equipo de la inmobiliaria (miembros e invitaciones) | 2, B-d | ✅ hecho en los PR #5 y #6 (sección «Equipo» en `/equipo`, invitaciones, renuncia, página pública de aceptación). ⚠️ ver B-19…B-24: sin paginación ni `allowedActions` de miembros |
+| **4** | Inmuebles en lectura (búsqueda y ficha) | 0, B-b, B-c | 🔄 listado y ficha en solo lectura hechos (PR #7); faltan los criterios de búsqueda del plan y los prerrequisitos B-b y B-c |
 | **5** | Alta y edición de inmuebles (formulario dinámico, multimedia) | 4 | ⬜ |
 | **6** | Ciclo de vida y encargos en la ficha | 5 | ⬜ |
 | **7** | Solicitudes entre agentes | 4 | ⬜ |
@@ -238,6 +238,12 @@ El orden vigente es el de `docs/plan-front-mvp.md`. Estado: ✅ hecho · 🔄 en
 | B-16 | Consulta de nombre por `territorialUnitCode` — **resuelto** por el backend con el filtro `codes` en `GET /v1/territory/units/{país}/{nivel}` (PR #78 de `inmo-mls`; hasta 100 códigos, siempre `limit=100`) | F3/F5 |
 | B-17 | Publicación versionada del `openapi.json` fuera del artefacto de CI | F0 |
 | B-18 | `GET /me` (o un campo `platformRole`) en `admin.api`: el `platform_operator` inicia sesión por la misma ruta `/v1/auth/sign-in/email`, pero hoy el frontend no puede saber su rol ni sus países sin probar endpoints. Precisa B-14 | F6 |
+| B-19 | `GET /v1/members/{id}`: detalle propio de un miembro (hoy el detalle sale de la fila del listado) | F4 |
+| B-20 | Listar miembros dados de baja (filtro por estado) y devolver fecha y motivo de baja en `MemberResponse` | F4 |
+| B-21 | Paginación por cursor en `GET /v1/agencies/{id}/members` | F4 |
+| B-22 | Endpoint o regla que produzca el estado `suspended` de un miembro (hoy el frontend lo muestra pero no se puede originar) | F4 |
+| B-23 | Comprobar al invitar si el correo ya es miembro de una inmobiliaria (hoy el error aparece al aceptar: `already_member`) | F4 |
+| B-24 | Confirmar los `code` de Better Auth en `sign-up/email` (`USER_ALREADY_EXISTS`, `PASSWORD_TOO_SHORT`, `EMAIL_NOT_VERIFIED`) y si cada entorno exige verificar el correo; el frontend los mapea sin haberlos probado en vivo | F4 |
 
 > La numeración continúa la serie del contexto (B-1…B-10). Es **Mi propuesta**; se confirma al registrarlos.
 

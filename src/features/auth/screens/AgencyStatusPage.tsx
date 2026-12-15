@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
 import { es } from '@/lib/i18n/es';
-import { AuthCard } from '../components/AuthCard';
+import { AuthCard } from '@/components/shared/AuthCard';
 import { LogoutButton } from '../components/LogoutButton';
 import { ME_QUERY_KEY } from '../session/me';
 

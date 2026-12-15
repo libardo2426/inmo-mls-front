@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { invitationFixture, memberFixture } from '@/test/fixtures';
 import me from '@/lib/api/__fixtures__/me.json';
 import {
+  INVITABLE_ROLES,
+  invitationPageSchema,
+  invitationWithWarningsSchema,
+  memberListSchema,
+  memberResponseSchema,
   meResponseSchema,
   problemDetailsSchema,
   propertyDetailResponseSchema,
@@ -63,5 +69,39 @@ describe('propertyDetailResponseSchema', () => {
       { operation: 'sale', price: { amountMinor: 250000000000, currency: 'COP' } },
     ]);
     expect(result.success).toBe(false);
+  });
+});
+
+describe('esquemas de miembros', () => {
+  it('memberListSchema acepta una lista de miembros', () => {
+    const list = memberListSchema.parse([memberFixture()]);
+    expect(list).toHaveLength(1);
+    expect(list[0]?.role).toBe('agent');
+  });
+
+  it('memberResponseSchema rechaza un estado fuera del contrato', () => {
+    expect(memberResponseSchema.safeParse({ ...memberFixture(), status: 'x' }).success).toBe(false);
+  });
+});
+
+describe('esquemas de invitaciones', () => {
+  it('invitationPageSchema acepta una página con una invitación pendiente', () => {
+    const page = invitationPageSchema.parse({ items: [invitationFixture()], nextCursor: null });
+    expect(page.items[0]?.status).toBe('pending');
+  });
+
+  it('invitationWithWarningsSchema acepta email_not_sent y rechaza otros avisos', () => {
+    const base = { invitation: invitationFixture() };
+    expect(
+      invitationWithWarningsSchema.safeParse({ ...base, warnings: [{ code: 'email_not_sent' }] })
+        .success,
+    ).toBe(true);
+    expect(
+      invitationWithWarningsSchema.safeParse({ ...base, warnings: [{ code: 'x' }] }).success,
+    ).toBe(false);
+  });
+
+  it('INVITABLE_ROLES son los cuatro roles de inmobiliaria', () => {
+    expect([...INVITABLE_ROLES]).toEqual(['broker', 'agent', 'assistant', 'read_only']);
   });
 });

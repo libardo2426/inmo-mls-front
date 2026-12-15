@@ -1,8 +1,9 @@
-export type DateFormatOptions = { locale: string; timeZone: string };
+/** Sin `locale` o `timeZone` se usan los del navegador (pantallas sin sesión). */
+export type DateFormatOptions = { locale?: string; timeZone?: string };
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
-function build(locale: string | undefined, timeZone: string): Intl.DateTimeFormat {
+function build(locale: string | undefined, timeZone: string | undefined): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
@@ -12,7 +13,7 @@ function build(locale: string | undefined, timeZone: string): Intl.DateTimeForma
 }
 
 function formatterFor({ locale, timeZone }: DateFormatOptions): Intl.DateTimeFormat {
-  const key = `${locale}|${timeZone}`;
+  const key = `${locale ?? ''}|${timeZone ?? ''}`;
   let formatter = formatters.get(key);
   if (!formatter) {
     // Un locale o una zona inválidos no deben tumbar la pantalla: se cae al locale del
