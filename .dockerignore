@@ -9,6 +9,8 @@ dist
 .env.*
 !.env.example
 docs
+# La prueba del catálogo de permisos importa este archivo y `tsc` lo comprueba al construir.
+!docs/backend/permissions.json
 e2e
 playwright-report
 test-results
