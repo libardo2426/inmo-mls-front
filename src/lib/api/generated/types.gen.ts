@@ -10,6 +10,7 @@ export type MeResponse = {
         email: string;
         name: string;
         twoFactorEnabled: boolean;
+        twoFactorChannel: 'app' | 'email';
     };
     tenant: {
         code: string;
@@ -32,6 +33,20 @@ export type MeResponse = {
         areaUnit: 'm2' | 'ft2';
         uniqueIdentifierLabel: string;
     };
+};
+
+export type TenantsSummaryResponse = {
+    tenants: Array<{
+        code: string;
+        status: string;
+        configVersion: number | null;
+        configPublishedAt: string | null;
+        available: boolean;
+        activeAgencies: number | null;
+        activeMembers: number | null;
+        publishedProperties: number | null;
+        openReports: number | null;
+    }>;
 };
 
 export type TenantConfigBody = {
@@ -138,10 +153,13 @@ export type TenantConfigBody = {
     rules: {
         listingUploadBusinessDays: number;
         minMandateValidityDays: number;
+        maxMandateValidityDays?: number;
+        mandateExpiryNoticeDays?: number;
         statusUpdateMaxHours: number;
         closingReportDays: number;
         correctionResponseDays: number;
         certificateMaxAgeDays: number;
+        publishRequiresReview?: false;
         minPhotos: {
             default: number;
             byPropertyType?: {
@@ -342,7 +360,7 @@ export type InvitationPreviewResponse = {
 
 export type AcceptedInvitationResponse = {
     memberId: string;
-    agencyId: string;
+    agencyId: string | null;
     role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
 };
 
@@ -363,6 +381,59 @@ export type ChangeMemberRoleBody = {
 
 export type TerminateMemberBody = {
     reason?: string;
+};
+
+export type MlsStaffResponse = {
+    members: Array<{
+        memberId: string;
+        userId: string;
+        fullName: string;
+        email: string;
+        role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
+        officeId: string | null;
+        status: 'active' | 'suspended' | 'terminated';
+        since: string;
+    }>;
+    invitations: Array<{
+        id: string;
+        agencyId: string | null;
+        officeId: string | null;
+        email: string;
+        fullName: string;
+        role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
+        status: 'pending' | 'accepted' | 'cancelled' | 'expired';
+        expiresAt: string;
+        invitedByUserId: string;
+        createdAt: string;
+    }>;
+};
+
+export type InviteMlsStaffBody = {
+    email: string;
+    fullName: string;
+    role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
+};
+
+export type MlsStaffInvitationResponse = {
+    invitation: {
+        id: string;
+        agencyId: string | null;
+        officeId: string | null;
+        email: string;
+        fullName: string;
+        role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
+        status: 'pending' | 'accepted' | 'cancelled' | 'expired';
+        expiresAt: string;
+        invitedByUserId: string;
+        createdAt: string;
+    };
+    warnings: Array<{
+        code: 'email_not_sent';
+    }>;
+};
+
+export type TerminateMlsStaffBody = {
+    reason: string;
 };
 
 export type RegisterPropertyBody = {
@@ -412,6 +483,37 @@ export type RegisterPropertyResponse = {
     possibleDuplicates: Array<string>;
 };
 
+export type PropertyListPageResponse = {
+    items: Array<{
+        id: string;
+        uniqueIdentifier: string;
+        propertyType: string;
+        status: 'draft' | 'active' | 'reserved' | 'closed' | 'suspended' | 'withdrawn' | 'expired';
+        territorialUnitCode: string;
+        address: string | null;
+        addressVisibility: 'exact' | 'approximate' | 'hidden';
+        location: {
+            latitude: number;
+            longitude: number;
+        } | null;
+        builtArea: number | null;
+        landArea: number | null;
+        bedrooms: number | null;
+        bathrooms: number | null;
+        prices: Array<{
+            operation: 'sale' | 'lease';
+            amountMinor: string;
+            currency: string;
+        }>;
+        coverPhotoUrl: string | null;
+        editorAgencyId: string | null;
+        publishedAt: string | null;
+        createdAt: string;
+        relevance?: number;
+    }>;
+    nextCursor: string | null;
+};
+
 export type PropertyDetailResponse = {
     id: string;
     uniqueIdentifier: string;
@@ -419,6 +521,26 @@ export type PropertyDetailResponse = {
     identifierStatus: 'definitive' | 'provisional' | 'alternate';
     propertyType: string;
     status: 'draft' | 'active' | 'reserved' | 'closed' | 'suspended' | 'withdrawn' | 'expired';
+    mlsSuspension: {
+        since: string;
+        reason: string | null;
+    } | null;
+    closing: {
+        operation: 'sale' | 'lease';
+        price: {
+            amountMinor: string;
+            currency: string;
+        };
+        closedOn: string;
+        closingAgency: {
+            id: string;
+            name: string;
+        } | null;
+        collaborator: {
+            id: string;
+            name: string;
+        } | null;
+    } | null;
     territorialUnitCode: string;
     address: string;
     addressVisibility: 'exact' | 'approximate' | 'hidden';
@@ -445,6 +567,18 @@ export type PropertyDetailResponse = {
             currency: string;
         };
     }>;
+    offeredCommissions: Array<{
+        operation: 'sale' | 'lease';
+        commission: {
+            kind: 'percentage';
+            basisPoints: number;
+            percentage: string;
+        } | {
+            kind: 'fixed';
+            amountMinor: string;
+            currency: string;
+        };
+    }>;
     mandates: Array<{
         id: string;
         agency: {
@@ -455,7 +589,7 @@ export type PropertyDetailResponse = {
         type: 'exclusive' | 'non_exclusive';
         startDate: string;
         endDate: string;
-        status: 'active' | 'terminated';
+        status: 'active' | 'terminated' | 'expired';
         active: boolean;
         mine: boolean;
         visitInstructions: string | null;
@@ -486,7 +620,7 @@ export type PropertyDetailResponse = {
         };
     }>;
     history: Array<{
-        field: 'list_price' | 'status' | 'editor';
+        field: 'list_price' | 'offered_commission' | 'status' | 'editor';
         oldValue: unknown;
         newValue: unknown;
         agencyId: string | null;
@@ -555,6 +689,35 @@ export type PropertyDetailResponse = {
             sale: boolean;
             lease: boolean;
         };
+        setOfferedCommission: {
+            sale: boolean;
+            lease: boolean;
+        };
+        publish: {
+            sale: boolean;
+            lease: boolean;
+        };
+        suspend: {
+            sale: boolean;
+            lease: boolean;
+        };
+        resume: {
+            sale: boolean;
+            lease: boolean;
+        };
+        reserve: {
+            sale: boolean;
+            lease: boolean;
+        };
+        cancelReservation: {
+            sale: boolean;
+            lease: boolean;
+        };
+        close: {
+            sale: boolean;
+            lease: boolean;
+        };
+        moderate: boolean;
     };
 };
 
@@ -577,6 +740,14 @@ export type UpdatePropertyBody = {
 };
 
 export type ListPriceBody = {
+    amountMinor: string;
+};
+
+export type OfferedCommissionBody = {
+    kind: 'percentage';
+    percentage: string;
+} | {
+    kind: 'fixed';
     amountMinor: string;
 };
 
@@ -604,6 +775,21 @@ export type LinkMandateBody = {
 
 export type LinkMandateResponse = {
     mandateId: string;
+};
+
+export type TransitionBody = {
+    operation: 'sale' | 'lease';
+};
+
+export type ClosePropertyBody = {
+    operation: 'sale' | 'lease';
+    priceMinor: string;
+    closedOn: string;
+    collaboratorAgencyId: string;
+};
+
+export type MlsSuspensionBody = {
+    reason: string;
 };
 
 export type PropertyTypesResponse = {
@@ -656,6 +842,10 @@ export type PrivateTermsBody = {
     } | null;
 };
 
+export type ExtendMandateBody = {
+    endDate: string;
+};
+
 export type MediaUploadBody = {
     kind: 'photo' | 'floor_plan';
     contentType: string;
@@ -699,12 +889,138 @@ export type DocumentDownloadResponse = {
     contentType: string;
 };
 
+export type CreateAgentRequestBody = {
+    propertyId: string;
+    kind: 'information' | 'visit';
+    message: string;
+    proposedVisitAt?: string;
+};
+
+export type AgentRequestResponse = {
+    id: string;
+    propertyId: string;
+    propertyUniqueIdentifier: string;
+    kind: 'information' | 'visit';
+    message: string;
+    proposedVisitAt: string | null;
+    status: 'new' | 'answered' | 'closed';
+    requesterUserId: string;
+    requesterAgencyId: string;
+    targetAgencyId: string;
+    response: string | null;
+    answeredByUserId: string | null;
+    answeredAt: string | null;
+    closedByUserId: string | null;
+    closedAt: string | null;
+    createdAt: string;
+};
+
+export type AgentRequestPageResponse = {
+    items: Array<{
+        id: string;
+        propertyId: string;
+        propertyUniqueIdentifier: string;
+        kind: 'information' | 'visit';
+        message: string;
+        proposedVisitAt: string | null;
+        status: 'new' | 'answered' | 'closed';
+        requesterUserId: string;
+        requesterAgencyId: string;
+        targetAgencyId: string;
+        response: string | null;
+        answeredByUserId: string | null;
+        answeredAt: string | null;
+        closedByUserId: string | null;
+        closedAt: string | null;
+        createdAt: string;
+    }>;
+    nextCursor: string | null;
+};
+
+export type AnswerAgentRequestBody = {
+    response: string;
+};
+
+export type CreateReportBody = {
+    reason: 'wrong_data' | 'already_sold' | 'duplicate' | 'other';
+    message: string;
+    relatedPropertyId?: string;
+};
+
+export type CreatedReportResponse = {
+    reportId: string;
+};
+
+export type SentReportPageResponse = {
+    items: Array<{
+        id: string;
+        propertyId: string;
+        reason: 'wrong_data' | 'already_sold' | 'duplicate' | 'other';
+        message: string;
+        relatedPropertyId: string | null;
+        status: 'open' | 'resolved' | 'dismissed';
+        closeNote: string | null;
+        closedAt: string | null;
+        reporterUserId: string;
+        createdAt: string;
+    }>;
+    nextCursor: string | null;
+};
+
+export type ModerationQueuePageResponse = {
+    items: Array<{
+        kind: 'report' | 'duplicate';
+        id: string;
+        propertyIds: Array<string>;
+        reason: 'wrong_data' | 'already_sold' | 'duplicate' | 'other';
+        message: string | null;
+        status: 'open' | 'resolved' | 'dismissed' | 'pending' | 'confirmed';
+        createdAt: string;
+        createdByUserId: string | null;
+    }>;
+    nextCursor: string | null;
+};
+
+export type ModerationNoteBody = {
+    note: string;
+};
+
+export type FlagDuplicateBody = {
+    propertyIds: [
+        string,
+        string
+    ];
+    note?: string;
+};
+
+export type FlaggedDuplicateResponse = {
+    candidateId: string;
+    created: boolean;
+};
+
+export type ModerationMetricsResponse = {
+    propertiesByStatus: {
+        [key: string]: number;
+    };
+    activeAgencies: number;
+    agentRequestsByWeek: Array<{
+        weekStart: string;
+        count: number;
+    }>;
+    reports: {
+        open: number;
+        resolved: number;
+        dismissed: number;
+    };
+    pendingDuplicates: number;
+};
+
 export type ProblemDetails = {
     type: string;
     title: string;
     status: number;
     instance: string;
-    code: 'bad_request' | 'validation_failed' | 'invalid_cursor' | 'unauthorized' | 'forbidden' | 'no_membership' | 'platform_operator_required' | 'two_factor_required' | 'role_not_allowed' | 'agency_not_active' | 'not_found' | 'tenant_not_found' | 'territory_level_not_found' | 'tenant_unavailable' | 'method_not_allowed' | 'conflict' | 'payload_too_large' | 'unsupported_media_type' | 'rate_limited' | 'unavailable' | 'internal' | 'property_not_found' | 'mandate_not_found' | 'property_already_registered' | 'invalid_identifier' | 'unknown_property_type' | 'operation_not_enabled' | 'unknown_territorial_unit' | 'invalid_attributes' | 'invalid_features' | 'invalid_agency_attributes' | 'office_not_found' | 'main_office_closed' | 'office_closed' | 'role_level_mismatch' | 'already_member' | 'tax_id_in_use' | 'invalid_tax_id' | 'agency_not_reviewable' | 'agency_not_editable' | 'review_reason_required' | 'agency_not_found' | 'invitation_not_found' | 'invitation_not_pending' | 'invitation_expired' | 'invitation_email_mismatch' | 'invitation_already_pending' | 'invalid_invitation_email' | 'role_not_invitable' | 'office_not_available' | 'last_broker' | 'member_not_found' | 'member_not_active' | 'termination_reason_required' | 'insufficient_role' | 'mandate_too_short' | 'mandate_not_started' | 'mandate_already_expired' | 'mandate_already_active' | 'exclusive_mandate_conflict' | 'mandate_conflict_with_exclusive' | 'mandate_not_active' | 'not_property_editor' | 'not_operation_leader' | 'not_mandate_creator' | 'not_mandate_owner' | 'media_not_found' | 'document_not_found' | 'unsupported_file_type' | 'file_too_large' | 'upload_missing' | 'upload_mismatch' | 'invalid_media_link' | 'invalid_media_order' | 'document_not_ready';
+    code: 'bad_request' | 'validation_failed' | 'invalid_cursor' | 'unauthorized' | 'forbidden' | 'no_membership' | 'platform_operator_required' | 'two_factor_required' | 'role_not_allowed' | 'agency_not_active' | 'not_found' | 'tenant_not_found' | 'territory_level_not_found' | 'tenant_unavailable' | 'method_not_allowed' | 'conflict' | 'payload_too_large' | 'unsupported_media_type' | 'rate_limited' | 'unavailable' | 'internal' | 'property_not_found' | 'mandate_not_found' | 'property_already_registered' | 'invalid_identifier' | 'unknown_property_type' | 'operation_not_enabled' | 'unknown_territorial_unit' | 'invalid_attributes' | 'invalid_features' | 'invalid_agency_attributes' | 'office_not_found' | 'main_office_closed' | 'office_closed' | 'role_level_mismatch' | 'already_member' | 'tax_id_in_use' | 'invalid_tax_id' | 'agency_not_suspendable' | 'agency_not_suspended' | 'agency_not_reviewable' | 'agency_not_editable' | 'review_reason_required' | 'agency_not_found' | 'invitation_not_found' | 'invitation_not_pending' | 'invitation_expired' | 'invitation_email_mismatch' | 'invitation_already_pending' | 'invalid_invitation_email' | 'role_not_invitable' | 'office_not_available' | 'last_broker' | 'agent_request_not_found' | 'report_not_found' | 'duplicate_not_found' | 'duplicate_open_report' | 'report_already_closed' | 'duplicate_already_decided' | 'same_property_pair' | 'related_property_only_for_duplicate' | 'invalid_report_message' | 'invalid_moderation_note' | 'property_not_requestable' | 'own_property_request' | 'duplicate_open_request' | 'invalid_proposed_visit' | 'invalid_request_message' | 'not_request_requester' | 'invalid_request_transition' | 'member_not_found' | 'member_not_active' | 'termination_reason_required' | 'insufficient_role' | 'invalid_status_transition' | 'property_mls_suspended' | 'property_agency_suspended' | 'publication_requirements_not_met' | 'not_publication_leader' | 'no_active_mandate' | 'invalid_closing_date' | 'invalid_collaborator' | 'invalid_offered_commission' | 'offered_commission_locked' | 'mandate_too_short' | 'mandate_too_long' | 'mandate_end_date_not_later' | 'mandate_not_started' | 'mandate_already_expired' | 'mandate_already_active' | 'exclusive_mandate_conflict' | 'mandate_conflict_with_exclusive' | 'mandate_not_active' | 'not_property_editor' | 'not_operation_leader' | 'not_mandate_creator' | 'not_mandate_owner' | 'media_not_found' | 'document_not_found' | 'unsupported_file_type' | 'file_too_large' | 'upload_missing' | 'upload_mismatch' | 'invalid_media_link' | 'invalid_media_order' | 'document_not_ready';
     requestId: string;
     errors?: Array<{
         path: string;
@@ -828,6 +1144,19 @@ export type AuthControllerHandlePutResponses = {
     200: unknown;
 };
 
+export type TenantsControllerGetSummaryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/tenants/summary';
+};
+
+export type TenantsControllerGetSummaryResponses = {
+    200: TenantsSummaryResponse;
+};
+
+export type TenantsControllerGetSummaryResponse = TenantsControllerGetSummaryResponses[keyof TenantsControllerGetSummaryResponses];
+
 export type TenantsControllerGetConfigData = {
     body?: never;
     path: {
@@ -865,6 +1194,7 @@ export type TerritoryControllerListData = {
         cursor?: string;
         parent?: string;
         q?: string;
+        codes?: string;
     };
     url: '/v1/territory/units/{country}/{level}';
 };
@@ -1007,6 +1337,36 @@ export type AgenciesControllerRejectResponses = {
 };
 
 export type AgenciesControllerRejectResponse = AgenciesControllerRejectResponses[keyof AgenciesControllerRejectResponses];
+
+export type AgenciesControllerSuspendData = {
+    body: ReviewReasonBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/agencies/{id}/suspend';
+};
+
+export type AgenciesControllerSuspendResponses = {
+    204: void;
+};
+
+export type AgenciesControllerSuspendResponse = AgenciesControllerSuspendResponses[keyof AgenciesControllerSuspendResponses];
+
+export type AgenciesControllerReactivateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/agencies/{id}/reactivate';
+};
+
+export type AgenciesControllerReactivateResponses = {
+    204: void;
+};
+
+export type AgenciesControllerReactivateResponse = AgenciesControllerReactivateResponses[keyof AgenciesControllerReactivateResponses];
 
 export type AgencyInvitationsControllerListData = {
     body?: never;
@@ -1158,6 +1518,68 @@ export type MembersControllerTerminateResponses = {
 
 export type MembersControllerTerminateResponse = MembersControllerTerminateResponses[keyof MembersControllerTerminateResponses];
 
+export type MlsStaffControllerListData = {
+    body?: never;
+    path: {
+        code: string;
+    };
+    query?: never;
+    url: '/v1/admin/tenants/{code}/staff';
+};
+
+export type MlsStaffControllerListResponses = {
+    200: MlsStaffResponse;
+};
+
+export type MlsStaffControllerListResponse = MlsStaffControllerListResponses[keyof MlsStaffControllerListResponses];
+
+export type MlsStaffControllerInviteData = {
+    body: InviteMlsStaffBody;
+    path: {
+        code: string;
+    };
+    query?: never;
+    url: '/v1/admin/tenants/{code}/staff-invitations';
+};
+
+export type MlsStaffControllerInviteResponses = {
+    201: MlsStaffInvitationResponse;
+};
+
+export type MlsStaffControllerInviteResponse = MlsStaffControllerInviteResponses[keyof MlsStaffControllerInviteResponses];
+
+export type MlsStaffControllerCancelInvitationData = {
+    body?: never;
+    path: {
+        code: string;
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/tenants/{code}/staff-invitations/{id}';
+};
+
+export type MlsStaffControllerCancelInvitationResponses = {
+    204: void;
+};
+
+export type MlsStaffControllerCancelInvitationResponse = MlsStaffControllerCancelInvitationResponses[keyof MlsStaffControllerCancelInvitationResponses];
+
+export type MlsStaffControllerTerminateData = {
+    body: TerminateMlsStaffBody;
+    path: {
+        code: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/v1/admin/tenants/{code}/staff/{memberId}';
+};
+
+export type MlsStaffControllerTerminateResponses = {
+    204: void;
+};
+
+export type MlsStaffControllerTerminateResponse = MlsStaffControllerTerminateResponses[keyof MlsStaffControllerTerminateResponses];
+
 export type PropertiesControllerListData = {
     body?: never;
     path?: never;
@@ -1168,13 +1590,37 @@ export type PropertiesControllerListData = {
         status?: 'draft' | 'active' | 'reserved' | 'closed' | 'suspended' | 'withdrawn' | 'expired';
         territorialUnitCode?: string;
         agencyId?: string;
+        operation?: 'sale' | 'lease';
+        priceMin?: number;
+        priceMax?: number;
+        builtAreaMin?: number;
+        builtAreaMax?: number;
+        landAreaMin?: number;
+        landAreaMax?: number;
+        bedroomsMin?: number;
+        bedroomsMax?: number;
+        bathroomsMin?: number;
+        bathroomsMax?: number;
+        q?: string;
+        /**
+         * minLon,minLat,maxLon,maxLat
+         */
+        bbox?: string;
+        /**
+         * lat,lon
+         */
+        near?: string;
+        radiusM?: number;
+        sort?: 'relevance' | 'published_desc' | 'published_asc' | 'price_asc' | 'price_desc';
     };
     url: '/v1/properties';
 };
 
 export type PropertiesControllerListResponses = {
-    200: unknown;
+    200: PropertyListPageResponse;
 };
+
+export type PropertiesControllerListResponse = PropertiesControllerListResponses[keyof PropertiesControllerListResponses];
 
 export type PropertiesControllerRegisterData = {
     body: RegisterPropertyBody;
@@ -1247,6 +1693,21 @@ export type PropertiesControllerSetListPriceResponses = {
 
 export type PropertiesControllerSetListPriceResponse = PropertiesControllerSetListPriceResponses[keyof PropertiesControllerSetListPriceResponses];
 
+export type PropertiesControllerSetOfferedCommissionData = {
+    body: OfferedCommissionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/offered-commissions/{operation}';
+};
+
+export type PropertiesControllerSetOfferedCommissionResponses = {
+    204: void;
+};
+
+export type PropertiesControllerSetOfferedCommissionResponse = PropertiesControllerSetOfferedCommissionResponses[keyof PropertiesControllerSetOfferedCommissionResponses];
+
 export type PropertiesControllerLinkMandateData = {
     body: LinkMandateBody;
     path: {
@@ -1261,6 +1722,126 @@ export type PropertiesControllerLinkMandateResponses = {
 };
 
 export type PropertiesControllerLinkMandateResponse = PropertiesControllerLinkMandateResponses[keyof PropertiesControllerLinkMandateResponses];
+
+export type PropertiesControllerPublishData = {
+    body: TransitionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/publish';
+};
+
+export type PropertiesControllerPublishResponses = {
+    204: void;
+};
+
+export type PropertiesControllerPublishResponse = PropertiesControllerPublishResponses[keyof PropertiesControllerPublishResponses];
+
+export type PropertiesControllerSuspendData = {
+    body: TransitionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/suspend';
+};
+
+export type PropertiesControllerSuspendResponses = {
+    204: void;
+};
+
+export type PropertiesControllerSuspendResponse = PropertiesControllerSuspendResponses[keyof PropertiesControllerSuspendResponses];
+
+export type PropertiesControllerResumeData = {
+    body: TransitionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/resume';
+};
+
+export type PropertiesControllerResumeResponses = {
+    204: void;
+};
+
+export type PropertiesControllerResumeResponse = PropertiesControllerResumeResponses[keyof PropertiesControllerResumeResponses];
+
+export type PropertiesControllerReserveData = {
+    body: TransitionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/reserve';
+};
+
+export type PropertiesControllerReserveResponses = {
+    204: void;
+};
+
+export type PropertiesControllerReserveResponse = PropertiesControllerReserveResponses[keyof PropertiesControllerReserveResponses];
+
+export type PropertiesControllerCancelReservationData = {
+    body: TransitionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/cancel-reservation';
+};
+
+export type PropertiesControllerCancelReservationResponses = {
+    204: void;
+};
+
+export type PropertiesControllerCancelReservationResponse = PropertiesControllerCancelReservationResponses[keyof PropertiesControllerCancelReservationResponses];
+
+export type PropertiesControllerCloseData = {
+    body: ClosePropertyBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/close';
+};
+
+export type PropertiesControllerCloseResponses = {
+    204: void;
+};
+
+export type PropertiesControllerCloseResponse = PropertiesControllerCloseResponses[keyof PropertiesControllerCloseResponses];
+
+export type PropertiesControllerLiftMlsSuspensionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/mls-suspension';
+};
+
+export type PropertiesControllerLiftMlsSuspensionResponses = {
+    204: void;
+};
+
+export type PropertiesControllerLiftMlsSuspensionResponse = PropertiesControllerLiftMlsSuspensionResponses[keyof PropertiesControllerLiftMlsSuspensionResponses];
+
+export type PropertiesControllerSuspendByMlsData = {
+    body: MlsSuspensionBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/mls-suspension';
+};
+
+export type PropertiesControllerSuspendByMlsResponses = {
+    204: void;
+};
+
+export type PropertiesControllerSuspendByMlsResponse = PropertiesControllerSuspendByMlsResponses[keyof PropertiesControllerSuspendByMlsResponses];
 
 export type PropertyTypesControllerListData = {
     body?: never;
@@ -1304,6 +1885,21 @@ export type MandatesControllerUpdatePrivateTermsResponses = {
 };
 
 export type MandatesControllerUpdatePrivateTermsResponse = MandatesControllerUpdatePrivateTermsResponses[keyof MandatesControllerUpdatePrivateTermsResponses];
+
+export type MandatesControllerExtendData = {
+    body: ExtendMandateBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/mandates/{id}/extend';
+};
+
+export type MandatesControllerExtendResponses = {
+    204: void;
+};
+
+export type MandatesControllerExtendResponse = MandatesControllerExtendResponses[keyof MandatesControllerExtendResponses];
 
 export type MandatesControllerTerminateData = {
     body?: never;
@@ -1452,3 +2048,215 @@ export type DocumentsControllerRemoveResponses = {
 };
 
 export type DocumentsControllerRemoveResponse = DocumentsControllerRemoveResponses[keyof DocumentsControllerRemoveResponses];
+
+export type AgentRequestsControllerCreateData = {
+    body: CreateAgentRequestBody;
+    path?: never;
+    query?: never;
+    url: '/v1/agent-requests';
+};
+
+export type AgentRequestsControllerCreateResponses = {
+    201: AgentRequestResponse;
+};
+
+export type AgentRequestsControllerCreateResponse = AgentRequestsControllerCreateResponses[keyof AgentRequestsControllerCreateResponses];
+
+export type AgentRequestsControllerListReceivedData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'new' | 'answered' | 'closed';
+    };
+    url: '/v1/agent-requests/received';
+};
+
+export type AgentRequestsControllerListReceivedResponses = {
+    200: AgentRequestPageResponse;
+};
+
+export type AgentRequestsControllerListReceivedResponse = AgentRequestsControllerListReceivedResponses[keyof AgentRequestsControllerListReceivedResponses];
+
+export type AgentRequestsControllerListSentData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'new' | 'answered' | 'closed';
+    };
+    url: '/v1/agent-requests/sent';
+};
+
+export type AgentRequestsControllerListSentResponses = {
+    200: AgentRequestPageResponse;
+};
+
+export type AgentRequestsControllerListSentResponse = AgentRequestsControllerListSentResponses[keyof AgentRequestsControllerListSentResponses];
+
+export type AgentRequestsControllerAnswerData = {
+    body: AnswerAgentRequestBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/agent-requests/{id}/answer';
+};
+
+export type AgentRequestsControllerAnswerResponses = {
+    200: AgentRequestResponse;
+};
+
+export type AgentRequestsControllerAnswerResponse = AgentRequestsControllerAnswerResponses[keyof AgentRequestsControllerAnswerResponses];
+
+export type AgentRequestsControllerCloseData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/agent-requests/{id}/close';
+};
+
+export type AgentRequestsControllerCloseResponses = {
+    200: AgentRequestResponse;
+};
+
+export type AgentRequestsControllerCloseResponse = AgentRequestsControllerCloseResponses[keyof AgentRequestsControllerCloseResponses];
+
+export type PropertyReportsControllerCreateData = {
+    body: CreateReportBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{id}/reports';
+};
+
+export type PropertyReportsControllerCreateResponses = {
+    201: CreatedReportResponse;
+};
+
+export type PropertyReportsControllerCreateResponse = PropertyReportsControllerCreateResponses[keyof PropertyReportsControllerCreateResponses];
+
+export type PropertyReportsControllerListSentData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        cursor?: string;
+    };
+    url: '/v1/property-reports/sent';
+};
+
+export type PropertyReportsControllerListSentResponses = {
+    200: SentReportPageResponse;
+};
+
+export type PropertyReportsControllerListSentResponse = PropertyReportsControllerListSentResponses[keyof PropertyReportsControllerListSentResponses];
+
+export type ModerationControllerQueueData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        cursor?: string;
+        kind?: 'report' | 'duplicate';
+        state?: 'pending' | 'closed';
+    };
+    url: '/v1/moderation/queue';
+};
+
+export type ModerationControllerQueueResponses = {
+    200: ModerationQueuePageResponse;
+};
+
+export type ModerationControllerQueueResponse = ModerationControllerQueueResponses[keyof ModerationControllerQueueResponses];
+
+export type ModerationControllerResolveReportData = {
+    body: ModerationNoteBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/moderation/reports/{id}/resolve';
+};
+
+export type ModerationControllerResolveReportResponses = {
+    204: void;
+};
+
+export type ModerationControllerResolveReportResponse = ModerationControllerResolveReportResponses[keyof ModerationControllerResolveReportResponses];
+
+export type ModerationControllerDismissReportData = {
+    body: ModerationNoteBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/moderation/reports/{id}/dismiss';
+};
+
+export type ModerationControllerDismissReportResponses = {
+    204: void;
+};
+
+export type ModerationControllerDismissReportResponse = ModerationControllerDismissReportResponses[keyof ModerationControllerDismissReportResponses];
+
+export type ModerationControllerFlagDuplicateData = {
+    body: FlagDuplicateBody;
+    path?: never;
+    query?: never;
+    url: '/v1/moderation/duplicates';
+};
+
+export type ModerationControllerFlagDuplicateResponses = {
+    201: FlaggedDuplicateResponse;
+};
+
+export type ModerationControllerFlagDuplicateResponse = ModerationControllerFlagDuplicateResponses[keyof ModerationControllerFlagDuplicateResponses];
+
+export type ModerationControllerConfirmDuplicateData = {
+    body: ModerationNoteBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/moderation/duplicates/{id}/confirm';
+};
+
+export type ModerationControllerConfirmDuplicateResponses = {
+    204: void;
+};
+
+export type ModerationControllerConfirmDuplicateResponse = ModerationControllerConfirmDuplicateResponses[keyof ModerationControllerConfirmDuplicateResponses];
+
+export type ModerationControllerDismissDuplicateData = {
+    body: ModerationNoteBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/moderation/duplicates/{id}/dismiss';
+};
+
+export type ModerationControllerDismissDuplicateResponses = {
+    204: void;
+};
+
+export type ModerationControllerDismissDuplicateResponse = ModerationControllerDismissDuplicateResponses[keyof ModerationControllerDismissDuplicateResponses];
+
+export type ModerationControllerMetricsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/moderation/metrics';
+};
+
+export type ModerationControllerMetricsResponses = {
+    200: ModerationMetricsResponse;
+};
+
+export type ModerationControllerMetricsResponse = ModerationControllerMetricsResponses[keyof ModerationControllerMetricsResponses];
