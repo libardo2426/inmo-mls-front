@@ -6,8 +6,8 @@ import { agencyPageResponseSchema, type AgencySummary } from '@/lib/api/schemas'
 const DIRECTORY_LIMIT = 100;
 
 /**
- * Agencias para traducir ids a nombres (columna e historial) y poblar el selector. Sin filtro de
- * estado, para no perder las suspendidas o terminadas; el selector usa solo `active`.
+ * Agencias para traducir ids a nombres (columna e historial) y poblar el selector. Pide `status=all`
+ * (sin `status` el backend da solo `pending`), para no perder las suspendidas o terminadas; el selector usa solo `active`.
  * Pide el endpoint directo: una feature no importa de otra (regla de lint). Un fallo aquí no debe bloquear a quien lo consume: `isError` avisa y `byId` queda vacío.
  */
 export function useAgencyDirectory(): {
@@ -24,7 +24,7 @@ export function useAgencyDirectory(): {
       http.request({
         host: 'country',
         path: '/agencies',
-        query: { limit: DIRECTORY_LIMIT },
+        query: { status: 'all', limit: DIRECTORY_LIMIT },
         schema: agencyPageResponseSchema,
         signal,
       }),

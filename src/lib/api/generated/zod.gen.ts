@@ -1422,7 +1422,8 @@ export const zAgenciesControllerListQuery = z.object({
         'active',
         'rejected',
         'suspended',
-        'terminated'
+        'terminated',
+        'all'
     ]).optional()
 });
 

@@ -22,7 +22,7 @@ export function parseStatusFilter(value: unknown): StatusFilter {
   return STATUS_FILTERS.find((filter) => filter === value) ?? 'pending';
 }
 
-/** Listado paginado por cursor; «Todos» no envía `status`. */
+/** Listado paginado por cursor. «Todos» envía `status=all`: sin `status` el backend da `pending`. */
 export function useAgencies(filter: StatusFilter) {
   const api = useAgenciesApi();
   return useInfiniteQuery({
@@ -31,7 +31,7 @@ export function useAgencies(filter: StatusFilter) {
     queryFn: ({ pageParam, signal }) =>
       api.list({
         limit: PAGE_SIZE,
-        ...(filter === 'all' ? {} : { status: filter }),
+        status: filter,
         ...(pageParam ? { cursor: pageParam } : {}),
         signal,
       }),

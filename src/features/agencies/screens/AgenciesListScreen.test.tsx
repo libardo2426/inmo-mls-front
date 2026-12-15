@@ -134,7 +134,7 @@ describe('listado de agencias', () => {
     );
   });
 
-  it('cambiar a «Todos» pone status=all en la URL y no envía status', async () => {
+  it('cambiar a «Todos» pone status=all en la URL y lo envía (sin status el backend da pending)', async () => {
     useMe();
     const seen = useAgencies(() => HttpResponse.json({ items: [], nextCursor: null }));
     const { history } = mountApp('/agencias');
@@ -142,7 +142,7 @@ describe('listado de agencias', () => {
     await userEvent.click(screen.getByRole('tab', { name: es.agencies.list.filterAll }));
     await screen.findByText(es.agencies.list.emptyTitle);
     expect(history.location.search).toContain('status=all');
-    expect(seen.at(-1)?.searchParams.has('status')).toBe(false);
+    expect(seen.at(-1)?.searchParams.get('status')).toBe('all');
   });
 
   it('muestra las columnas con documento, estado y fecha', async () => {

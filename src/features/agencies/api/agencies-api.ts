@@ -9,7 +9,7 @@ import {
 import type { HttpClient } from '@/lib/http';
 
 type AgencyListInput = {
-  status?: AgencyStatus;
+  status?: AgencyStatus | 'all';
   limit?: number;
   cursor?: string;
   signal?: AbortSignal;
