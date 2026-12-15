@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { es } from '@/lib/i18n/es';
 import { agencyDetailFixture, agencySummaryFixture, meWithPermissions } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
@@ -85,3 +85,30 @@ async function waitForDialogClosed() {
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 }
+
+describe('accesibilidad de suspender una inmobiliaria', () => {
+  it('el diálogo se abre con teclado, tiene nombre y devuelve el foco al botón', async () => {
+    useBackend();
+    server.use(
+      http.get('*/v1/me', () =>
+        HttpResponse.json(
+          meWithPermissions({ 'agency.list': 'network', 'agency.suspend': 'network' }),
+        ),
+      ),
+      http.get(`*/v1/agencies/${ID}`, () =>
+        HttpResponse.json(agencyDetailFixture({ status: 'active' })),
+      ),
+    );
+    mountApp(`/agencias/${ID}`);
+    const opener = await screen.findByRole('button', {
+      name: es.agencies.lifecycle.actions.suspend,
+    });
+    opener.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(
+      await screen.findByRole('dialog', { name: es.agencies.lifecycle.titles.suspend }),
+    ).toHaveAccessibleDescription(es.agencies.lifecycle.descriptions.suspend);
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(opener).toHaveFocus());
+  });
+});
