@@ -2,7 +2,7 @@
  * Fachada estable sobre el código generado desde `docs/backend/openapi.json`.
  * El resto de la aplicación importa de aquí, nunca de `./generated`.
  */
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   zAgencyApplicationResponse,
   zAgencyPageResponse,
@@ -14,6 +14,8 @@ import {
   zMeResponse,
   zMemberResponse,
   zMembersControllerListResponse,
+  zModerationMetricsResponse,
+  zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
   zTerritoryPageResponse,
@@ -32,6 +34,29 @@ export const invitationWithWarningsSchema = zInvitationWithWarningsResponse;
 export const invitationPreviewSchema = zInvitationPreviewResponse;
 export const acceptedInvitationSchema = zAcceptedInvitationResponse;
 export const territoryPageResponseSchema = zTerritoryPageResponse;
+export const moderationMetricsSchema = zModerationMetricsResponse;
+
+/** Lo que el panel de moderación muestra de una ficha. `status` se tolera como texto. */
+export const moderatedPropertySchema = zPropertyDetailResponse
+  .pick({
+    id: true,
+    uniqueIdentifier: true,
+    identifierLabel: true,
+    propertyType: true,
+    territorialUnitCode: true,
+    address: true,
+    editor: true,
+    mlsSuspension: true,
+    allowedActions: true,
+  })
+  .extend({ status: z.string() });
+
+// El contrato declara `reason` como enum `nullable` (un duplicado no tiene motivo), pero el
+// generador descarta `nullable` en los enums: se restituye aquí.
+const moderationItem = zModerationQueuePageResponse.shape.items.element;
+export const moderationQueuePageSchema = zModerationQueuePageResponse.extend({
+  items: z.array(moderationItem.extend({ reason: moderationItem.shape.reason.nullable() })),
+});
 
 export type MeResponse = z.infer<typeof meResponseSchema>;
 export type PropertyDetailResponse = z.infer<typeof propertyDetailResponseSchema>;
@@ -53,3 +78,7 @@ export type AcceptedInvitation = z.infer<typeof acceptedInvitationSchema>;
 export const INVITABLE_ROLES = ['broker', 'agent', 'assistant', 'read_only'] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 export type TerritoryPage = z.infer<typeof territoryPageResponseSchema>;
+export type ModerationMetrics = z.infer<typeof moderationMetricsSchema>;
+export type ModerationQueuePage = z.infer<typeof moderationQueuePageSchema>;
+export type ModerationItem = ModerationQueuePage['items'][number];
+export type ModeratedProperty = z.infer<typeof moderatedPropertySchema>;

@@ -421,6 +421,24 @@ export const es = {
           : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
     },
   },
+  moderation: {
+    errors: {
+      alreadyDecided: 'Otra persona ya decidió este caso. Se actualizó la cola.',
+      reportNotFound: 'Este reporte ya no existe.',
+      duplicateNotFound: 'Este posible duplicado ya no existe.',
+      invalidNote: 'La nota no es válida. Escriba entre 1 y 2000 caracteres.',
+      propertyNotFound: 'Este inmueble ya no está disponible.',
+      alreadySuspended: 'Esta ficha ya está suspendida por el MLS. Se actualizó la ficha.',
+      invalidTransition: 'El estado de la ficha no permite esta acción. Se actualizó la ficha.',
+      network: 'No se pudo conectar con el servidor. Revise su conexión.',
+      generic: 'No se pudo completar la acción. Inténtelo de nuevo.',
+      reference: 'Referencia',
+      rateLimited: (seconds?: number): string =>
+        seconds !== undefined && Number.isFinite(seconds) && seconds >= 0
+          ? `Demasiados intentos. Espere ${seconds} s antes de volver a intentarlo.`
+          : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
+    },
+  },
   members: {
     title: 'Miembros',
     caption: 'Miembros de la inmobiliaria',
