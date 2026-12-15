@@ -108,3 +108,30 @@ describe('acciones de revisión', () => {
     expect(body).toEqual({ reason: 'Falta el RUT' });
   });
 });
+
+describe('suspender y reactivar', () => {
+  function capture(action: string) {
+    const bodies: string[] = [];
+    server.use(
+      http.post(`${origin}/v1/agencies/${ID}/${action}`, async ({ request }) => {
+        bodies.push(await request.text());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    return bodies;
+  }
+
+  it('suspend envía POST /suspend con el motivo', async () => {
+    const bodies = capture('suspend');
+    await api.suspend(ID, 'Incumplió el reglamento');
+    expect(bodies.map((b) => JSON.parse(b) as unknown)).toEqual([
+      { reason: 'Incumplió el reglamento' },
+    ]);
+  });
+
+  it('reactivate envía POST /reactivate sin cuerpo', async () => {
+    const bodies = capture('reactivate');
+    await api.reactivate(ID);
+    expect(bodies).toEqual(['']);
+  });
+});

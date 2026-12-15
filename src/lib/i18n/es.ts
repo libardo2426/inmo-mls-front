@@ -355,6 +355,19 @@ export const es = {
       },
       none: 'No informado',
     },
+    lifecycle: {
+      actions: { suspend: 'Suspender', reactivate: 'Reactivar' },
+      titles: { suspend: 'Suspender la inmobiliaria', reactivate: 'Reactivar la inmobiliaria' },
+      descriptions: {
+        suspend:
+          'La inmobiliaria y todos sus miembros dejarán de poder operar en el MLS hasta que se reactive.',
+        reactivate: 'La inmobiliaria y sus miembros podrán volver a operar en el MLS.',
+      },
+      done: {
+        suspend: 'La inmobiliaria se suspendió.',
+        reactivate: 'La inmobiliaria se reactivó.',
+      },
+    },
     review: {
       actions: {
         approve: 'Aprobar',
@@ -396,6 +409,8 @@ export const es = {
     errors: {
       notReviewable: 'Otra persona ya revisó esta solicitud. Se actualizó el estado.',
       reasonRequired: 'Escriba el motivo para continuar.',
+      notSuspendable: 'Esta inmobiliaria ya no se puede suspender. Se actualizó el detalle.',
+      notSuspended: 'Esta inmobiliaria ya no está suspendida. Se actualizó el detalle.',
       notFound: 'No se encontró la solicitud.',
       network: 'No se pudo conectar con el servidor. Revise su conexión.',
       generic: 'No se pudo completar la acción. Inténtelo de nuevo.',

@@ -14,6 +14,16 @@ describe('agencyErrorMessage', () => {
     [409, 'agency_not_reviewable', es.agencies.errors.notReviewable],
     [422, 'review_reason_required', es.agencies.errors.reasonRequired],
     [404, 'agency_not_found', es.agencies.errors.notFound],
+    [
+      409,
+      'agency_not_suspendable',
+      'Esta inmobiliaria ya no se puede suspender. Se actualizó el detalle.',
+    ],
+    [
+      409,
+      'agency_not_suspended',
+      'Esta inmobiliaria ya no está suspendida. Se actualizó el detalle.',
+    ],
   ])('%s %s → texto propio', (status, code, expected) => {
     expect(agencyErrorMessage(apiError(status, code))).toBe(expected);
   });

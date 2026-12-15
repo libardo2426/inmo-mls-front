@@ -21,6 +21,8 @@ export type AgenciesApi = {
   approve(id: string): Promise<void>;
   requestChanges(id: string, reason: string): Promise<void>;
   reject(id: string, reason: string): Promise<void>;
+  suspend(id: string, reason: string): Promise<void>;
+  reactivate(id: string): Promise<void>;
 };
 
 /** Cuerpo vacío (204). */
@@ -57,5 +59,7 @@ export function createAgenciesApi(http: HttpClient): AgenciesApi {
     approve: (id) => review(id, 'approve'),
     requestChanges: (id, reason) => review(id, 'request-changes', { reason }),
     reject: (id, reason) => review(id, 'reject', { reason }),
+    suspend: (id, reason) => review(id, 'suspend', { reason }),
+    reactivate: (id) => review(id, 'reactivate'),
   };
 }

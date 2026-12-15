@@ -28,4 +28,17 @@ export function reviewActionsFor(
   };
 }
 
+export type LifecycleAction = 'suspend' | 'reactivate';
+
+/** Suspender una inmobiliaria activa o reactivar una suspendida: permiso de red **y** estado. */
+export function lifecycleActionsFor(
+  me: MeResponse,
+  agency: Pick<AgencyApplication, 'status'>,
+): Record<LifecycleAction, boolean> {
+  return {
+    suspend: agency.status === 'active' && can(me, 'agency.suspend', 'network'),
+    reactivate: agency.status === 'suspended' && can(me, 'agency.reactivate', 'network'),
+  };
+}
+
 export { matchesName } from '@/lib/text/matches-name';
