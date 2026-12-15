@@ -1,4 +1,7 @@
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { DescriptionItem, DescriptionList } from '@/components/shared/DescriptionList';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
@@ -9,6 +12,8 @@ import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import { useModeratedProperty } from '../hooks/useModeratedProperty';
+import { suspensionActionFor, type SuspensionAction } from '../model';
+import { SuspensionDialog } from './SuspensionDialog';
 
 const text = es.moderation.detail;
 const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
@@ -22,6 +27,8 @@ export function PropertySummary({ propertyId }: { propertyId: string }) {
   const query = useModeratedProperty(propertyId);
   const formatDate = useFormatDate();
   const property = query.data;
+  const [dialog, setDialog] = useState<SuspensionAction | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   if (query.isPending) {
     return (
@@ -40,6 +47,8 @@ export function PropertySummary({ propertyId }: { propertyId: string }) {
       <ErrorState error={query.error} onRetry={() => void query.refetch()} />
     );
   }
+
+  const action = suspensionActionFor(property);
 
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded-xl border p-3">
@@ -70,6 +79,33 @@ export function PropertySummary({ propertyId }: { propertyId: string }) {
             <p className="break-words">{property.mlsSuspension.reason}</p>
           ) : null}
         </div>
+      ) : null}
+      {notice ? (
+        <Alert variant="warning" role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
+      {action ? (
+        <Button
+          className="self-start"
+          variant={action === 'suspend' ? 'destructive' : 'outline'}
+          disabled={query.isFetching}
+          onClick={() => {
+            setNotice(null);
+            setDialog(action);
+          }}
+        >
+          {es.moderation.suspension.actions[action]}
+        </Button>
+      ) : null}
+      {dialog ? (
+        <SuspensionDialog
+          key={dialog}
+          propertyId={propertyId}
+          action={dialog}
+          onOpenChange={(open) => (open ? undefined : setDialog(null))}
+          onStale={setNotice}
+        />
       ) : null}
       <Link
         to="/inmuebles/$propertyId"

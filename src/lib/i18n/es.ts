@@ -486,6 +486,18 @@ export const es = {
       noteHelp: (max: number) => `Obligatoria, hasta ${max} caracteres.`,
       cancel: 'Cancelar',
     },
+    suspension: {
+      actions: { suspend: 'Suspender ficha', lift: 'Levantar suspensión' },
+      titles: { suspend: 'Suspender la ficha', lift: 'Levantar la suspensión' },
+      descriptions: {
+        suspend:
+          'La ficha dejará de estar disponible en la red hasta que se levante la suspensión.',
+        lift: 'Se retirará la suspensión del MLS sobre esta ficha.',
+      },
+      reasonLabel: 'Motivo',
+      reasonHelp: (max: number) => `Obligatorio, hasta ${max} caracteres.`,
+      cancel: 'Cancelar',
+    },
     detail: {
       title: 'Caso de moderación',
       openProperty: 'Abrir la ficha completa',
