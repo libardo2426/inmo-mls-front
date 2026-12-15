@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ModerationItem } from '@/lib/api/schemas';
 import { useFormatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
+import { ModerationDetailSheet } from '../components/ModerationDetailSheet';
 import { ModerationStatusBadge } from '../components/ModerationStatusBadge';
 import { useModerationQueue } from '../hooks/useModerationQueue';
 import {
@@ -63,7 +64,7 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
   const navigate = useNavigate();
   const formatDate = useFormatDate();
   const query = useModerationQueue(filters);
-  const [, setSelected] = useState<ModerationItem | null>(null);
+  const [selected, setSelected] = useState<ModerationItem | null>(null);
   const kindId = useId();
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -114,6 +115,9 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
           />
         </TabsContent>
       </Tabs>
+      {selected ? (
+        <ModerationDetailSheet item={selected} onClose={() => setSelected(null)} />
+      ) : null}
     </div>
   );
 }

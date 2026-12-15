@@ -456,6 +456,20 @@ export const es = {
         createdAt: 'Fecha',
       },
     },
+    detail: {
+      title: 'Caso de moderación',
+      openProperty: 'Abrir la ficha completa',
+      propertyUnavailable: 'Inmueble no disponible',
+      suspendedSince: (date: string) => `Suspendida por el MLS desde el ${date}`,
+      fields: {
+        status: 'Estado',
+        type: 'Tipo',
+        address: 'Dirección',
+        territory: 'Ubicación',
+        editor: 'Inmobiliaria editora',
+        createdBy: 'Creado por (id de usuario)',
+      },
+    },
     metrics: {
       title: 'Estado de la red',
       activeAgencies: 'Inmobiliarias activas',
