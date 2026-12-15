@@ -456,6 +456,36 @@ export const es = {
         createdAt: 'Fecha',
       },
     },
+    decisions: {
+      actions: { resolve: 'Resolver', dismiss: 'Descartar', confirm: 'Confirmar' },
+      titles: {
+        report: { resolve: 'Resolver el reporte', dismiss: 'Descartar el reporte' },
+        duplicate: {
+          confirm: 'Confirmar el duplicado',
+          dismiss: 'Descartar el posible duplicado',
+        },
+      },
+      descriptions: {
+        report: {
+          resolve: 'El reporte se cerrará como resuelto. La nota queda registrada.',
+          dismiss: 'El reporte se cerrará como descartado. La nota queda registrada.',
+        },
+        duplicate: {
+          confirm: 'Se registrará que los dos inmuebles son el mismo. La nota queda registrada.',
+          dismiss: 'Se registrará que no son el mismo inmueble. La nota queda registrada.',
+        },
+      },
+      done: {
+        report: { resolve: 'El reporte se resolvió.', dismiss: 'El reporte se descartó.' },
+        duplicate: {
+          confirm: 'El duplicado se confirmó.',
+          dismiss: 'El posible duplicado se descartó.',
+        },
+      },
+      noteLabel: 'Nota',
+      noteHelp: (max: number) => `Obligatoria, hasta ${max} caracteres.`,
+      cancel: 'Cancelar',
+    },
     detail: {
       title: 'Caso de moderación',
       openProperty: 'Abrir la ficha completa',

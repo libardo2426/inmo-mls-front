@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -65,7 +66,12 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
   const formatDate = useFormatDate();
   const query = useModerationQueue(filters);
   const [selected, setSelected] = useState<ModerationItem | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const kindId = useId();
+  const select = (item: ModerationItem) => {
+    setNotice(null);
+    setSelected(item);
+  };
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
 
   const setFilters = (next: Partial<Record<keyof ModerationFilters, string>>) =>
@@ -74,6 +80,11 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
   return (
     <div className="flex flex-col gap-4 p-6">
       <PageHeader title={text.title} />
+      {notice ? (
+        <Alert role="status">
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
       <div className="flex flex-col gap-1 sm:max-w-xs">
         <Label htmlFor={kindId}>{text.kindLabel}</Label>
         <NativeSelect
@@ -98,7 +109,7 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
         </TabsList>
         <TabsContent value={filters.state}>
           <DataTable
-            columns={columns(formatDate, setSelected)}
+            columns={columns(formatDate, select)}
             rows={rows}
             getRowKey={(item) => `${item.kind}-${item.id}`}
             caption={text.caption}
@@ -108,7 +119,7 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
               void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())
             }
             empty={{ title: text.empty[filters.state] }}
-            onRowActivate={setSelected}
+            onRowActivate={select}
             hasMore={query.hasNextPage}
             onLoadMore={() => void query.fetchNextPage()}
             isLoadingMore={query.isFetchingNextPage}
@@ -116,7 +127,14 @@ export function ModerationScreen({ filters }: { filters: ModerationFilters }) {
         </TabsContent>
       </Tabs>
       {selected ? (
-        <ModerationDetailSheet item={selected} onClose={() => setSelected(null)} />
+        <ModerationDetailSheet
+          item={selected}
+          onClose={() => setSelected(null)}
+          onClosedCase={(message) => {
+            setSelected(null);
+            setNotice(message);
+          }}
+        />
       ) : null}
     </div>
   );
