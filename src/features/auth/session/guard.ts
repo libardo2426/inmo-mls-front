@@ -2,7 +2,8 @@ import type { SessionState } from './me';
 
 export type { SessionState };
 
-export type GuardRule = 'protected' | 'public-only' | 'two-factor-setup' | 'no-access';
+export type GuardRule =
+  'protected' | 'public-only' | 'two-factor-setup' | 'no-access' | 'agency-inactive';
 export type GuardTarget = { to: string; search?: { redirect: string } } | null;
 
 /**
@@ -46,6 +47,24 @@ export function guardTarget(rule: GuardRule, state: SessionState, returnTo: stri
       if (state.status === 'authenticated') return { to: '/' };
       if (state.status === 'two-factor-required') return { to: '/activar-2fa' };
       return null;
+    case 'agency-inactive':
+      switch (state.status) {
+        case 'authenticated': {
+          // Solo se queda quien tiene una inmobiliaria que no está activa.
+          const status = state.me.membership?.agencyStatus ?? null;
+          return status === null || status === 'active' ? { to: '/' } : null;
+        }
+        case 'anonymous':
+          return toLogin;
+        case 'two-factor-required':
+          return { to: '/activar-2fa' };
+        case 'no-membership':
+          return { to: '/sin-acceso' };
+        case 'unavailable':
+          return { to: '/mantenimiento' };
+        case 'offline':
+          return { to: '/sin-conexion' };
+      }
   }
 }
 

@@ -6,6 +6,7 @@ import { Providers } from '@/app/providers';
 import { createQueryClient } from '@/app/query-client';
 import { createAppRouter } from '@/app/router';
 import { installAuthHandlers } from '@/features/auth/session/handlers';
+import { publicPaths } from '@/features/auth/session/public-paths';
 import { ConfigError, loadConfig } from '@/lib/config';
 import { createHttpClient } from '@/lib/http';
 
@@ -28,6 +29,7 @@ export function renderApp(
       queryClient,
       navigate: (target) => void router.navigate(target as Parameters<typeof router.navigate>[0]),
       currentPath: () => router.state.location.href,
+      publicPaths: publicPaths(router.routeTree),
     });
     root.render(
       <StrictMode>

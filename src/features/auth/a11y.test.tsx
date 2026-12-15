@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { es } from '@/lib/i18n/es';
+import { meFixture } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
 
@@ -13,7 +14,7 @@ function problem(status: number, code: string) {
   );
 }
 
-type Me = 'anonymous' | 'two-factor' | 'no-membership';
+type Me = 'anonymous' | 'two-factor' | 'no-membership' | 'agency-suspended';
 
 /** Responde `/me` según el estado y cuenta los envíos de cada ruta de Better Auth. */
 function backend(me: Me, overrides: Record<string, () => Response> = {}) {
@@ -22,6 +23,18 @@ function backend(me: Me, overrides: Record<string, () => Response> = {}) {
     anonymous: () => problem(401, 'unauthorized'),
     'two-factor': () => problem(403, 'two_factor_required'),
     'no-membership': () => problem(403, 'no_membership'),
+    'agency-suspended': () =>
+      HttpResponse.json(
+        meFixture({
+          membership: {
+            role: 'broker',
+            agencyId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c',
+            agencyStatus: 'suspended',
+            permissions: {},
+            twoFactorRequired: false,
+          },
+        }),
+      ),
   };
   server.use(
     http.get('*/v1/me', () => answers[me]()),
@@ -64,6 +77,11 @@ const PAGES: Array<{ path: string; me: Me; title: string }> = [
   { path: '/restablecer', me: 'anonymous', title: es.auth.reset.title },
   { path: '/activar-2fa', me: 'two-factor', title: es.auth.activate.title },
   { path: '/sin-acceso', me: 'no-membership', title: es.auth.noAccess.title },
+  {
+    path: '/inmobiliaria-inactiva',
+    me: 'agency-suspended',
+    title: es.auth.agencyStatus.title,
+  },
 ];
 
 describe('estructura', () => {

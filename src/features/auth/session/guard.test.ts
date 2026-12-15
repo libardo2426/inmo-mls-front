@@ -10,6 +10,12 @@ const unavailable: SessionState = { status: 'unavailable' };
 const offline: SessionState = { status: 'offline' };
 const back = '/propiedades?x=1';
 
+function withAgencyStatus(agencyStatus: string | null): SessionState {
+  const me = meFixture();
+  if (!me.membership) throw new Error('la fixture debe traer membresía');
+  return { status: 'authenticated', me: { ...me, membership: { ...me.membership, agencyStatus } } };
+}
+
 describe('guardTarget', () => {
   it.each([
     ['protected', anonymous, { to: '/iniciar-sesion', search: { redirect: back } }],
@@ -28,6 +34,15 @@ describe('guardTarget', () => {
     ['two-factor-setup', authenticated, { to: '/' }],
     ['no-access', noMembership, null],
     ['no-access', anonymous, { to: '/iniciar-sesion', search: { redirect: back } }],
+    ['agency-inactive', anonymous, { to: '/iniciar-sesion', search: { redirect: back } }],
+    ['agency-inactive', noMembership, { to: '/sin-acceso' }],
+    ['agency-inactive', twoFactor, { to: '/activar-2fa' }],
+    ['agency-inactive', unavailable, { to: '/mantenimiento' }],
+    ['agency-inactive', offline, { to: '/sin-conexion' }],
+    ['agency-inactive', withAgencyStatus('pending'), null],
+    ['agency-inactive', withAgencyStatus('suspended'), null],
+    ['agency-inactive', withAgencyStatus('active'), { to: '/' }],
+    ['agency-inactive', withAgencyStatus(null), { to: '/' }],
     ['no-access', authenticated, { to: '/' }],
   ] as const)('%s con %j → %j', (rule, state, expected) => {
     expect(guardTarget(rule, state, back)).toEqual(expected);
