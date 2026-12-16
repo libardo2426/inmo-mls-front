@@ -74,11 +74,12 @@ describe('AgencyStatusPage', () => {
     const { history } = mountApp('/inmobiliaria-inactiva');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: es.members.leave.menu }));
-    await user.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: es.members.leave.submit,
-      }),
+    const dialog = await screen.findByRole('dialog');
+    await user.type(
+      within(dialog).getByRole('textbox', { name: es.members.leave.confirmLabel }),
+      'RENUNCIAR',
     );
+    await user.click(within(dialog).getByRole('button', { name: es.members.leave.submit }));
     await waitFor(() => expect(history.location.pathname).toBe('/sin-acceso'));
   });
 
