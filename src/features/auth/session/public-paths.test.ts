@@ -29,6 +29,7 @@ describe('publicPaths', () => {
     '/mantenimiento',
     '/sin-conexion',
     '/inmobiliaria-inactiva',
+    '/crear-cuenta',
   ])('incluye %s', (path) => {
     expect(paths.has(path)).toBe(true);
   });

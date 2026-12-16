@@ -128,6 +128,9 @@ export function LoginPage({ redirectTo, passwordChanged = false }: LoginPageProp
           <Link to="/recuperar" className="text-sm underline underline-offset-4">
             {es.auth.login.forgot}
           </Link>
+          <Link to="/crear-cuenta" className="text-sm underline underline-offset-4">
+            {es.auth.login.createAccount}
+          </Link>
         </FieldGroup>
       </form>
     </AuthCard>

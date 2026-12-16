@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProtegidoRouteImport } from './routes/_protegido'
 import { Route as Activar2faRouteImport } from './routes/activar-2fa'
+import { Route as CrearCuentaRouteImport } from './routes/crear-cuenta'
 import { Route as IniciarSesionRouteImport } from './routes/iniciar-sesion'
 import { Route as InmobiliariaInactivaRouteImport } from './routes/inmobiliaria-inactiva'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
@@ -35,6 +36,11 @@ const ProtegidoRoute = ProtegidoRouteImport.update({
 const Activar2faRoute = Activar2faRouteImport.update({
   id: '/activar-2fa',
   path: '/activar-2fa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrearCuentaRoute = CrearCuentaRouteImport.update({
+  id: '/crear-cuenta',
+  path: '/crear-cuenta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IniciarSesionRoute = IniciarSesionRouteImport.update({
@@ -123,6 +129,7 @@ const ProtegidoInmueblesPropertyIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof ProtegidoIndexRoute
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_protegido': typeof ProtegidoRouteWithChildren
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_protegido'
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
@@ -243,6 +255,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   ProtegidoRoute: typeof ProtegidoRouteWithChildren
   Activar2faRoute: typeof Activar2faRoute
+  CrearCuentaRoute: typeof CrearCuentaRoute
   IniciarSesionRoute: typeof IniciarSesionRoute
   InmobiliariaInactivaRoute: typeof InmobiliariaInactivaRoute
   MantenimientoRoute: typeof MantenimientoRoute
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/activar-2fa'
       fullPath: '/activar-2fa'
       preLoaderRoute: typeof Activar2faRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crear-cuenta': {
+      id: '/crear-cuenta'
+      path: '/crear-cuenta'
+      fullPath: '/crear-cuenta'
+      preLoaderRoute: typeof CrearCuentaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iniciar-sesion': {
@@ -412,6 +432,7 @@ const ProtegidoRouteWithChildren = ProtegidoRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   ProtegidoRoute: ProtegidoRouteWithChildren,
   Activar2faRoute: Activar2faRoute,
+  CrearCuentaRoute: CrearCuentaRoute,
   IniciarSesionRoute: IniciarSesionRoute,
   InmobiliariaInactivaRoute: InmobiliariaInactivaRoute,
   MantenimientoRoute: MantenimientoRoute,

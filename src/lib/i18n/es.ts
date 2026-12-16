@@ -45,6 +45,7 @@ export const es = {
       pending: 'Entrando…',
       validation: 'Ingrese su correo y su contraseña.',
       forgot: '¿Olvidó su contraseña?',
+      createAccount: '¿No tiene cuenta? Créela aquí',
     },
     agencyStatus: {
       title: 'Estado de su inmobiliaria',
@@ -94,6 +95,19 @@ export const es = {
       switchToSignIn: 'Ya tengo cuenta, iniciar sesión',
       twoFactorRequired:
         'Su cuenta pide verificación en dos pasos. Inicie sesión desde la pantalla de acceso y vuelva a abrir el enlace.',
+    },
+    signUp: {
+      title: 'Crear cuenta',
+      intro: 'Con su cuenta podrá registrar su inmobiliaria o aceptar una invitación.',
+      name: 'Nombre completo',
+      email: 'Correo electrónico',
+      password: 'Contraseña',
+      passwordHint: 'Mínimo 12 caracteres.',
+      passwordShort: 'La contraseña debe tener al menos 12 caracteres.',
+      validation: 'Ingrese su nombre y un correo electrónico válido.',
+      submit: 'Crear cuenta',
+      pending: 'Creando cuenta…',
+      haveAccount: 'Ya tengo cuenta, iniciar sesión',
     },
     noAccess: {
       title: 'Sin acceso a este país',
