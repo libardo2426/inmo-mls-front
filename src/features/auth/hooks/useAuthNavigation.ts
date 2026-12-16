@@ -9,7 +9,8 @@ export type AuthPath =
   | '/recuperar'
   | '/restablecer'
   | '/sin-acceso'
-  | '/crear-cuenta';
+  | '/crear-cuenta'
+  | '/registrar-inmobiliaria';
 
 type GoOptions = { search?: Record<string, string>; replace?: boolean };
 

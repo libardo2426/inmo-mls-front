@@ -110,8 +110,13 @@ export const es = {
       haveAccount: 'Ya tengo cuenta, iniciar sesión',
     },
     noAccess: {
-      title: 'Sin acceso a este país',
-      help: 'Su cuenta no tiene una membresía en este país. Pida a un administrador que le dé acceso.',
+      title: '¿Cómo quiere continuar?',
+      help: 'Su cuenta todavía no pertenece a ninguna inmobiliaria en este país.',
+      register: {
+        title: 'Registrar mi inmobiliaria',
+        help: 'Envíe la solicitud de su inmobiliaria para que el MLS la revise.',
+        action: 'Registrar mi inmobiliaria',
+      },
       logout: 'Cerrar sesión',
     },
     home: {
@@ -702,6 +707,13 @@ export const es = {
         seconds !== undefined && Number.isFinite(seconds) && seconds >= 0
           ? `Demasiados intentos. Espere ${seconds} s antes de volver a intentarlo.`
           : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
+    },
+    paste: {
+      title: 'Tengo una invitación',
+      label: 'Enlace de la invitación',
+      help: 'Copie y pegue el enlace que le llegó al correo.',
+      submit: 'Continuar',
+      invalid: 'Ese no parece un enlace de invitación. Cópielo completo desde el correo.',
     },
     accept: {
       title: 'Invitación a una inmobiliaria',
