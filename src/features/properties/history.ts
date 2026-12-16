@@ -10,7 +10,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Texto de un valor del historial (`oldValue`/`newValue` llegan sin tipo). Nunca devuelve
  * `[object Object]`: lo que no se reconoce se muestra como «—».
  */
-export function formatHistoryValue(field: string, value: unknown): string {
+export function formatHistoryValue(field: string, value: unknown, locale: string): string {
   if (value === null || value === undefined) return NONE;
   if (typeof value === 'string') {
     if (field === 'status') {
@@ -21,7 +21,7 @@ export function formatHistoryValue(field: string, value: unknown): string {
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   if (isRecord(value)) {
     if (typeof value.amountMinor === 'string' && typeof value.currency === 'string') {
-      return formatMinorAmount(value.amountMinor, value.currency);
+      return formatMinorAmount(value.amountMinor, value.currency, locale);
     }
     if (typeof value.name === 'string') return value.name;
   }

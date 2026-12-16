@@ -41,6 +41,54 @@ describe('list', () => {
     }
   });
 
+  it('manda todos los filtros con los nombres del backend y el precio en centavos', async () => {
+    const seen: URL[] = [];
+    server.use(
+      http.get(`${origin}/v1/properties`, ({ request }) => {
+        seen.push(new URL(request.url));
+        return HttpResponse.json({ items: [], nextCursor: null });
+      }),
+    );
+    await api.list({
+      q: 'casa',
+      operation: 'sale',
+      priceMin: 100,
+      priceMax: 450_000_000,
+      type: 'house',
+      territory: '05001',
+      agency: AGENCY,
+      builtAreaMin: 10,
+      builtAreaMax: 20,
+      landAreaMin: 30,
+      landAreaMax: 40,
+      bedroomsMin: 1,
+      bedroomsMax: 3,
+      bathroomsMin: 0,
+      bathroomsMax: 2,
+      sort: 'price_desc',
+      cursor: 'c1',
+    });
+    expect(Object.fromEntries(seen[0]?.searchParams ?? [])).toEqual({
+      q: 'casa',
+      operation: 'sale',
+      priceMin: '10000',
+      priceMax: '45000000000',
+      propertyType: 'house',
+      territorialUnitCode: '05001',
+      agencyId: AGENCY,
+      builtAreaMin: '10',
+      builtAreaMax: '20',
+      landAreaMin: '30',
+      landAreaMax: '40',
+      bedroomsMin: '1',
+      bedroomsMax: '3',
+      bathroomsMin: '0',
+      bathroomsMax: '2',
+      sort: 'price_desc',
+      cursor: 'c1',
+    });
+  });
+
   it('una respuesta inválida lanza ValidationError', async () => {
     server.use(http.get(`${origin}/v1/properties`, () => HttpResponse.json({ items: 'mal' })));
     await expect(api.list({})).rejects.toBeInstanceOf(ValidationError);

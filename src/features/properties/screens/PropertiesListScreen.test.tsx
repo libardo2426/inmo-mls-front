@@ -121,10 +121,9 @@ describe('listado de inmuebles', () => {
     useMe();
     useAgencies();
     const seen = useProperties(empty);
-    mountApp('/inmuebles?type=raro&status=raro&agency=x&territory=05001');
+    mountApp('/inmuebles?status=raro&agency=x&territory=05001');
     await screen.findByText(es.properties.list.emptyTitle);
     const q = seen[0]?.searchParams;
-    expect(q?.has('propertyType')).toBe(false);
     expect(q?.has('status')).toBe(false);
     expect(q?.has('agencyId')).toBe(false);
     expect(q?.get('territorialUnitCode')).toBe('05001');

@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFormatDate } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
+import { useMe } from '@/lib/permissions';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { PropertyDetail } from '../api/property-detail-schema';
 import { PropertyStatusBadge } from '../components/PropertyStatusBadge';
@@ -41,6 +42,7 @@ export function PropertyDetailScreen({
   filters: PropertyFilters;
 }) {
   const formatDate = useFormatDate();
+  const locale = useMe().config.locale;
   const dateRange = (m: Mandate) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`;
   const query = useProperty(propertyId);
   const directory = useAgencyDirectory();
@@ -93,7 +95,7 @@ export function PropertyDetailScreen({
     {
       id: 'price',
       header: es.properties.detail.sections.prices,
-      cell: (p) => formatMinorAmount(p.price.amountMinor, p.price.currency),
+      cell: (p) => formatMinorAmount(p.price.amountMinor, p.price.currency, locale),
     },
   ];
   const mandateColumns: Column<Mandate>[] = [
@@ -126,7 +128,7 @@ export function PropertyDetailScreen({
       id: 'change',
       header: text.history.columns.change,
       cell: (h) =>
-        `${formatHistoryValue(h.field, h.oldValue)} → ${formatHistoryValue(h.field, h.newValue)}`,
+        `${formatHistoryValue(h.field, h.oldValue, locale)} → ${formatHistoryValue(h.field, h.newValue, locale)}`,
     },
     { id: 'agency', header: text.history.columns.agency, cell: (h) => agencyName(h.agencyId) },
   ];
