@@ -5,7 +5,7 @@ import {
   INVITABLE_ROLES,
   invitationPageSchema,
   invitationWithWarningsSchema,
-  memberListSchema,
+  memberPageSchema,
   memberResponseSchema,
   meResponseSchema,
   problemDetailsSchema,
@@ -73,10 +73,10 @@ describe('propertyDetailResponseSchema', () => {
 });
 
 describe('esquemas de miembros', () => {
-  it('memberListSchema acepta una lista de miembros', () => {
-    const list = memberListSchema.parse([memberFixture()]);
-    expect(list).toHaveLength(1);
-    expect(list[0]?.role).toBe('agent');
+  it('memberPageSchema acepta una página de miembros', () => {
+    const page = memberPageSchema.parse({ items: [memberFixture()], nextCursor: null });
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]?.role).toBe('agent');
   });
 
   it('memberResponseSchema rechaza un estado fuera del contrato', () => {

@@ -7,7 +7,7 @@ import { es } from '@/lib/i18n/es';
 import {
   agencyDetailFixture,
   brokerMeFixture,
-  memberFixture,
+  memberPageFixture,
   meWithPermissions,
   moderationItemFixture,
   moderationMetricsFixture,
@@ -53,7 +53,7 @@ function backend(me: MeResponse, moderate: boolean) {
     http.get(`*/v1/agencies/${AGENCY_ID}`, () =>
       HttpResponse.json(agencyDetailFixture({ status: 'active' })),
     ),
-    http.get(`*/v1/agencies/${AGENCY_ID}/members`, () => HttpResponse.json([memberFixture()])),
+    http.get(`*/v1/agencies/${AGENCY_ID}/members`, () => HttpResponse.json(memberPageFixture())),
   );
 }
 

@@ -9,7 +9,7 @@ import {
   BROKER_AGENCY_ID,
   brokerMeFixture,
   invitationFixture,
-  memberFixture,
+  memberPageFixture,
   meWithPermissions,
 } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
@@ -21,7 +21,7 @@ function backend(me: MeResponse) {
     http.get('*/v1/me', () => HttpResponse.json(me)),
     http.get(`*/v1/agencies/${BROKER_AGENCY_ID}/members`, () => {
       seen.members += 1;
-      return HttpResponse.json([memberFixture()]);
+      return HttpResponse.json(memberPageFixture());
     }),
     http.get(`*/v1/agencies/${BROKER_AGENCY_ID}/invitations`, () => {
       seen.invitations += 1;

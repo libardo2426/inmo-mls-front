@@ -16,14 +16,6 @@ import { TerminateMemberDialog } from './TerminateMemberDialog';
 
 type Pending = { kind: 'terminate' | 'role'; member: Member };
 
-/** Activos primero y, dentro de cada grupo, los más antiguos primero. */
-function sortMembers(members: readonly Member[]): Member[] {
-  const rank = (member: Member) => (member.status === 'active' ? 0 : 1);
-  return [...members].sort(
-    (a, b) => rank(a) - rank(b) || Date.parse(a.since) - Date.parse(b.since),
-  );
-}
-
 /**
  * Miembros de una inmobiliaria. Las acciones salen de los permisos de la sesión: el `admin` del
  * MLS termina, el `broker` termina y cambia roles. Con `detail` el nombre abre un panel lateral.
@@ -56,7 +48,8 @@ export function MembersSection({
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const rows = useMemo(() => sortMembers(query.data ?? []), [query.data]);
+  // En el orden del servidor: reordenar en el cliente movería filas al cargar otra página.
+  const rows = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
   const showActions = rows.some(
     (member) => canTerminateMember(me, member, agencyStatus) || canChangeRole(me, member),
   );
@@ -170,6 +163,9 @@ export function MembersSection({
         error={query.error}
         onRetry={() => void query.refetch()}
         empty={{ title: es.members.empty.title, description: es.members.empty.description }}
+        hasMore={query.hasNextPage}
+        onLoadMore={() => void query.fetchNextPage()}
+        isLoadingMore={query.isFetchingNextPage}
       />
       {detailMember ? (
         <MemberDetailSheet member={detailMember} onClose={() => setDetailMember(null)}>

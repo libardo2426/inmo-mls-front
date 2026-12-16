@@ -8,7 +8,12 @@ import { loadConfig } from '@/lib/config';
 import { createHttpClient } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { PermissionsProvider } from '@/lib/permissions/PermissionsProvider';
-import { BROKER_AGENCY_ID, brokerMeFixture, memberFixture } from '@/test/fixtures';
+import {
+  BROKER_AGENCY_ID,
+  brokerMeFixture,
+  memberFixture,
+  memberPageFixture,
+} from '@/test/fixtures';
 import { validConfig } from '@/test/mount';
 import { server } from '@/test/server';
 import { MembersSection } from './MembersSection';
@@ -32,9 +37,11 @@ const ana = memberFixture({
   since: '2026-10-05T12:00:00.000Z',
 });
 
-function useList(members: object[]) {
+function useList(members: ReturnType<typeof memberFixture>[]) {
   server.use(
-    http.get(`*/v1/agencies/${BROKER_AGENCY_ID}/members`, () => HttpResponse.json(members)),
+    http.get(`*/v1/agencies/${BROKER_AGENCY_ID}/members`, () =>
+      HttpResponse.json(memberPageFixture(members)),
+    ),
   );
 }
 

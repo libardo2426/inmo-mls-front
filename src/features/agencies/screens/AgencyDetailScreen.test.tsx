@@ -3,7 +3,12 @@ import { http, HttpResponse } from 'msw';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { es } from '@/lib/i18n/es';
-import { agencyDetailFixture, memberFixture, meWithPermissions } from '@/test/fixtures';
+import {
+  agencyDetailFixture,
+  memberFixture,
+  memberPageFixture,
+  meWithPermissions,
+} from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
 
@@ -281,7 +286,9 @@ describe('miembros en el detalle', () => {
   it('con member.read aparece la región «Miembros» con la tabla', async () => {
     useMe(meWithPermissions({ 'agency.list': 'network', 'member.read': 'network' }));
     useDetail();
-    server.use(http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json(members)));
+    server.use(
+      http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json(memberPageFixture(members))),
+    );
     mountApp(PATH);
     const region = await screen.findByRole('region', { name: es.members.title });
     expect(await within(region).findByText('Luis Demo')).toBeInTheDocument();
@@ -294,7 +301,7 @@ describe('miembros en el detalle', () => {
     server.use(
       http.get(`*/v1/agencies/${ID}/members`, () => {
         requested = true;
-        return HttpResponse.json(members);
+        return HttpResponse.json(memberPageFixture(members));
       }),
     );
     mountApp(PATH);
@@ -321,7 +328,7 @@ describe('suspender y reactivar', () => {
     server.use(
       http.get('*/v1/me', () => HttpResponse.json(ADMIN)),
       http.get(`*/v1/agencies/${ID}`, () => HttpResponse.json(agencyDetailFixture({ status }))),
-      http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json([memberFixture()])),
+      http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json(memberPageFixture())),
       http.post(`*/v1/agencies/${ID}/${action}`, async ({ request }) => {
         bodies.push(await request.text());
         status = next;

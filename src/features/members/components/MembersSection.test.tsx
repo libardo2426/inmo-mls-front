@@ -9,7 +9,7 @@ import { loadConfig } from '@/lib/config';
 import { createHttpClient } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { PermissionsProvider } from '@/lib/permissions/PermissionsProvider';
-import { memberFixture, meWithPermissions } from '@/test/fixtures';
+import { memberFixture, memberPageFixture, meWithPermissions } from '@/test/fixtures';
 import { validConfig } from '@/test/mount';
 import { server } from '@/test/server';
 import { MembersSection } from './MembersSection';
@@ -63,7 +63,7 @@ const table = async () => {
 
 describe('MembersSection', () => {
   it('admin ve la tabla con rol y fecha traducidos y «Terminar» solo en el activo', async () => {
-    useMembers(() => HttpResponse.json([active, suspended, terminated]));
+    useMembers(() => HttpResponse.json(memberPageFixture([active, suspended, terminated])));
     setup();
     const grid = await table();
     expect(screen.getByRole('region', { name: es.members.title })).toBeVisible();
@@ -77,7 +77,7 @@ describe('MembersSection', () => {
   });
 
   it('compliance (solo member.read) ve la tabla sin columna de acciones', async () => {
-    useMembers(() => HttpResponse.json([active]));
+    useMembers(() => HttpResponse.json(memberPageFixture([active])));
     setup(COMPLIANCE);
     const grid = await table();
     expect(within(grid).queryByRole('button')).not.toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('MembersSection', () => {
   it.each(['pending', 'suspended'] as const)(
     'con la agencia %s no se ofrece «Terminar»',
     async (agencyStatus) => {
-      useMembers(() => HttpResponse.json([active]));
+      useMembers(() => HttpResponse.json(memberPageFixture([active])));
       setup(ADMIN, agencyStatus);
       const grid = await table();
       expect(within(grid).queryByRole('button')).not.toBeInTheDocument();
@@ -97,7 +97,7 @@ describe('MembersSection', () => {
   );
 
   it('una agencia sin miembros muestra el estado vacío', async () => {
-    useMembers(() => HttpResponse.json([]));
+    useMembers(() => HttpResponse.json(memberPageFixture([])));
     setup();
     expect(await screen.findByText(es.members.empty.title)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -109,26 +109,50 @@ describe('MembersSection', () => {
     expect(await screen.findByRole('button', { name: es.states.retry })).toBeInTheDocument();
   });
 
-  it('ordena a los activos primero y luego por antigüedad', async () => {
+  it('conserva el orden del servidor', async () => {
     const later = memberFixture({
       memberId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a74',
       fullName: 'Zoe Reciente',
       since: '2026-10-05T12:00:00.000Z',
     });
-    useMembers(() => HttpResponse.json([terminated, later, active]));
+    useMembers(() => HttpResponse.json(memberPageFixture([terminated, later, active])));
     setup();
     const grid = await table();
     const names = within(grid)
       .getAllByRole('row')
       .slice(1)
       .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
-    expect(names).toEqual(['Luis Demo', 'Zoe Reciente', 'Pedro Terminado']);
+    expect(names).toEqual(['Pedro Terminado', 'Zoe Reciente', 'Luis Demo']);
+  });
+
+  it('«Cargar más» pide la página siguiente con el cursor y la añade al final', async () => {
+    const cursors: (string | null)[] = [];
+    server.use(
+      http.get(`*/v1/agencies/${AID}/members`, ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor');
+        cursors.push(cursor);
+        return HttpResponse.json(
+          cursor ? memberPageFixture([suspended]) : memberPageFixture([active], 'c2'),
+        );
+      }),
+    );
+    setup();
+    const grid = await table();
+    await userEvent.click(screen.getByRole('button', { name: es.states.loadMore }));
+    expect(await within(grid).findByText('Ana Suspendida')).toBeInTheDocument();
+    expect(within(grid).getAllByRole('row')).toHaveLength(3);
+    expect(cursors).toEqual([null, 'c2']);
+    expect(screen.queryByRole('button', { name: es.states.loadMore })).not.toBeInTheDocument();
   });
 
   it('terminar a un miembro: envía el motivo, cierra el diálogo, avisa y recarga el listado', async () => {
     let done = false;
     let body = '';
-    useMembers(() => HttpResponse.json([done ? memberFixture({ status: 'terminated' }) : active]));
+    useMembers(() =>
+      HttpResponse.json(
+        memberPageFixture([done ? memberFixture({ status: 'terminated' }) : active]),
+      ),
+    );
     server.use(
       http.post(`*/v1/members/${active.memberId}/terminate`, async ({ request }) => {
         body = await request.text();
@@ -164,7 +188,7 @@ describe('MembersSection', () => {
     let listCalls = 0;
     useMembers(() => {
       listCalls += 1;
-      return HttpResponse.json([active]);
+      return HttpResponse.json(memberPageFixture([active]));
     });
     server.use(
       http.post(`*/v1/members/${active.memberId}/terminate`, () =>
