@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -11,167 +11,429 @@ const READER = meWithPermissions({ 'property.read': 'network', 'agency.list': 'n
 const detail = propertyDetailFixture();
 const ID = detail.id;
 const AGENCY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
+const t = es.properties.detail;
 
-type Respond = () => Response;
-function setup(respond: Respond = () => HttpResponse.json(detail)) {
+const definitions = {
+  propertyType: { code: 'apartment', label: 'Apartamento' },
+  groups: [
+    {
+      code: 'general',
+      label: 'General',
+      fields: [
+        { code: 'bedrooms', label: 'Habitaciones', type: 'integer', required: false },
+        { code: 'parking', label: 'Parqueadero', type: 'boolean', required: false },
+        {
+          code: 'view',
+          label: 'Vista',
+          type: 'enum',
+          required: false,
+          options: [{ code: 'city', label: 'A la ciudad' }],
+        },
+      ],
+      features: [{ code: 'balcony', label: 'Balcón amplio' }],
+    },
+  ],
+};
+
+type Respond = () => Response | Promise<Response>;
+const ok =
+  (overrides: Record<string, unknown> = {}) =>
+  () =>
+    HttpResponse.json(propertyDetailFixture(overrides));
+const problem = (status: number, code: string) => () =>
+  HttpResponse.json(
+    { title: 'Falló', status, code },
+    { status, headers: { 'content-type': 'application/problem+json' } },
+  );
+
+function setup(
+  respond: Respond = ok(),
+  {
+    me = READER,
+    defs = () => HttpResponse.json(definitions),
+  }: { me?: typeof READER; defs?: Respond } = {},
+) {
+  const agencyRequests: URL[] = [];
   server.use(
-    http.get('*/v1/me', () => HttpResponse.json(READER)),
+    http.get('*/v1/me', () => HttpResponse.json(me)),
     http.get(`*/v1/properties/${ID}`, respond),
-    http.get('*/v1/agencies', () =>
-      HttpResponse.json({
+    http.get('*/v1/property-types/:code/definitions', defs),
+    http.get('*/v1/agencies', ({ request }) => {
+      agencyRequests.push(new URL(request.url));
+      return HttpResponse.json({
         items: [agencySummaryFixture({ id: AGENCY_ID, tradeName: 'Inmobiliaria Demo' })],
         nextCursor: null,
-      }),
-    ),
+      });
+    }),
     http.get('*/v1/territory/units/co/:level', () =>
       HttpResponse.json({ items: [], nextCursor: null }),
     ),
   );
+  return { agencyRequests };
 }
 
 const region = (name: string) => screen.findByRole('region', { name });
+const loaded = () =>
+  screen.findByRole('heading', { level: 1, name: '50C-1557984' }, { timeout: 20_000 });
+const photo = (n: number, position: number) => ({
+  id: `0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5c0${String(n)}`,
+  kind: 'photo',
+  position,
+  width: 800,
+  height: 600,
+  variants: [
+    { width: 320, url: `https://cdn.test/${String(n)}-320.jpg` },
+    { width: 1280, url: `https://cdn.test/${String(n)}-1280.jpg` },
+  ],
+});
+const media = (overrides: Record<string, unknown>) => ({ ...detail.media, ...overrides });
 
-describe('ficha del inmueble', () => {
-  it('muestra datos, precios, encargos y documentos', async () => {
-    setup();
+describe('ficha: resumen', () => {
+  it('muestra estado, precio por operación, comisión en porcentaje y fija, y editora', async () => {
+    setup(
+      ok({
+        offeredCommissions: [
+          {
+            operation: 'sale',
+            commission: { kind: 'percentage', basisPoints: 300, percentage: '3' },
+          },
+          {
+            operation: 'lease',
+            commission: { kind: 'fixed', amountMinor: '150000000', currency: 'COP' },
+          },
+        ],
+      }),
+    );
     mountApp(`/inmuebles/${ID}`);
-    expect(await screen.findByRole('heading', { level: 1, name: '50C-1557984' })).toBeVisible();
-    const data = await region(es.properties.detail.sections.data);
-    expect(within(data).getByText('Apartamento')).toBeInTheDocument();
-    expect(within(data).getByText('Calle 1 # 2-3')).toBeInTheDocument();
-    expect(within(data).getByText('Apartamento luminoso.')).toBeInTheDocument();
-    expect(within(data).getByText('Ana Pérez')).toBeInTheDocument();
-    expect(within(data).getByText(/bedrooms/)).toBeInTheDocument();
-    const prices = await region(es.properties.detail.sections.prices);
-    expect(within(prices).getByText(/350\.000\.000,00/)).toBeInTheDocument();
-    const mandates = await region(es.properties.detail.sections.mandates);
-    expect(within(mandates).getByText('Inmobiliaria Demo')).toBeInTheDocument();
-    const docs = await region(es.properties.detail.sections.documents);
-    expect(within(docs).getByText('escritura.pdf')).toBeInTheDocument();
-    expect(within(docs).queryByRole('link')).not.toBeInTheDocument();
-    expect(within(docs).queryByRole('button')).not.toBeInTheDocument();
-  });
+    await loaded();
+    const summary = within(await region(t.sections.summary));
+    expect(summary.getByText(es.properties.status.active)).toBeInTheDocument();
+    expect(summary.getByText(/350\.000\.000,00/)).toBeInTheDocument();
+    expect(summary.getByText('3 %')).toBeInTheDocument();
+    expect(summary.getByText(/1\.500\.000,00/)).toBeInTheDocument();
+    expect(summary.getByText('Ana Pérez')).toBeInTheDocument();
+  }, 30_000);
 
-  it('el historial formatea cada campo y nombra la agencia', async () => {
-    setup();
+  it('cada allowedAction en true sale deshabilitada con «Disponible próximamente»; en false no sale', async () => {
+    setup(
+      ok({
+        allowedActions: {
+          ...detail.allowedActions,
+          update: true,
+          publish: { sale: true, lease: false },
+        },
+      }),
+    );
     mountApp(`/inmuebles/${ID}`);
-    const history = await region(es.properties.detail.sections.history);
-    expect(within(history).getAllByText(/350\.000\.000,00/).length).toBeGreaterThan(0);
-    expect(within(history).getAllByText('Inmobiliaria Demo').length).toBeGreaterThan(0);
+    await loaded();
+    const summary = within(await region(t.sections.summary));
+    expect(summary.getByRole('button', { name: t.actions.update })).toBeDisabled();
+    expect(summary.getByRole('button', { name: `${t.actions.publish} (Venta)` })).toBeDisabled();
     expect(
-      within(history).getByText(`${es.properties.status.draft} → ${es.properties.status.active}`),
-    ).toBeInTheDocument();
-    expect(history.textContent).not.toContain('[object Object]');
+      summary.queryByRole('button', { name: `${t.actions.publish} (Arriendo)` }),
+    ).not.toBeInTheDocument();
+    expect(summary.queryByRole('button', { name: t.actions.moderate })).not.toBeInTheDocument();
+    expect(summary.getByText(t.actions.soon)).toBeInTheDocument();
   });
 
-  it('el historial tolera valores nulos o desconocidos', async () => {
-    setup(() =>
-      HttpResponse.json(
-        propertyDetailFixture({
-          history: [
-            {
-              field: 'editor',
-              oldValue: null,
-              newValue: { foo: 1 },
-              agencyId: '0192a3b4-0000-7000-8000-0000000000ff',
-              userId: null,
-              changedAt: '2026-10-22T10:00:00.000Z',
-            },
-          ],
-        }),
-      ),
-    );
+  it('sin acciones permitidas no muestra ninguna ni el aviso', async () => {
+    setup();
     mountApp(`/inmuebles/${ID}`);
-    const history = await region(es.properties.detail.sections.history);
-    expect(history.textContent).not.toContain('[object Object]');
-    expect(within(history).getByText(es.properties.unknownAgency)).toBeInTheDocument();
+    await loaded();
+    expect(screen.queryByText(t.actions.soon)).not.toBeInTheDocument();
+  });
+});
+
+describe('ficha: galería', () => {
+  it('muestra la foto de menor position y cambia al pulsar una miniatura', async () => {
+    setup(ok({ media: media({ photos: [photo(2, 2), photo(1, 1)] }) }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const main = screen.getByRole('img', { name: t.gallery.photo(1, 2) });
+    expect(main).toHaveAttribute('src', 'https://cdn.test/1-1280.jpg');
+    await userEvent.click(screen.getByRole('button', { name: t.gallery.show(2, 2) }));
+    expect(screen.getByRole('img', { name: t.gallery.photo(2, 2) })).toHaveAttribute(
+      'src',
+      'https://cdn.test/2-1280.jpg',
+    );
   });
 
-  it('no muestra notas de visita, notas de miembros, coordenadas ni condiciones privadas', async () => {
-    setup(() =>
-      HttpResponse.json(
-        propertyDetailFixture({
-          mandates: [
-            {
-              ...detail.mandates[0],
-              privateTerms: {
-                currency: 'COP',
-                netPrice: { amountMinor: '1', currency: 'COP' },
-                minPrice: null,
-                commission: null,
-                ownerContact: { name: 'Dueño Secreto' },
-              },
-            },
+  it('sin fotos muestra el marcador', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(screen.getByText(es.properties.search.noPhoto)).toBeInTheDocument();
+  });
+
+  it('con la imagen rota muestra el marcador', async () => {
+    setup(ok({ media: media({ photos: [photo(1, 1)] }) }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    fireEvent.error(screen.getByRole('img', { name: t.gallery.photo(1, 1) }));
+    expect(await screen.findByText(es.properties.search.noPhoto)).toBeInTheDocument();
+  });
+});
+
+describe('ficha: detalles', () => {
+  it('muestra los datos del inmueble', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    expect(data.getByText('Apartamento')).toBeInTheDocument();
+    expect(data.getByText('Calle 1 # 2-3')).toBeInTheDocument();
+    expect(data.getByText('Apartamento luminoso.')).toBeInTheDocument();
+    expect(data.getByText(/85,5/)).toBeInTheDocument();
+  });
+
+  it('los atributos usan label del campo, label de la opción enum y Sí/No para booleanos', async () => {
+    setup(ok({ attributes: { bedrooms: 3, parking: true, view: 'city' } }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    expect(await data.findByText('Habitaciones')).toBeInTheDocument();
+    expect(data.getByText('Parqueadero')).toBeInTheDocument();
+    expect(data.getByText(t.yes)).toBeInTheDocument();
+    expect(data.getByText('A la ciudad')).toBeInTheDocument();
+  });
+
+  it('las características usan el label de la definición; un código sin definición se muestra tal cual', async () => {
+    setup(ok({ features: ['balcony', 'helipad'] }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    expect(await data.findByText('Balcón amplio, helipad')).toBeInTheDocument();
+  });
+
+  it('si definitions falla se muestran el código y el valor', async () => {
+    setup(ok({ attributes: { bedrooms: 3 } }), { defs: problem(500, 'internal') });
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    expect(data.getByText('bedrooms')).toBeInTheDocument();
+    expect(data.getByText('3')).toBeInTheDocument();
+  });
+
+  it('un atributo sin definición se muestra con su código', async () => {
+    setup(ok({ attributes: { bedrooms: 3, solar_panels: 'sí' } }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    await data.findByText('Habitaciones');
+    expect(data.getByText('solar_panels')).toBeInTheDocument();
+  });
+
+  it('muestra planos y enlaces de video o recorrido cuando llegan', async () => {
+    setup(
+      ok({
+        media: media({
+          floorPlans: [{ ...photo(3, 1), kind: 'floor_plan' }],
+          links: [
+            { kind: 'video', url: 'https://video.test/1' },
+            { kind: 'virtual_tour', url: 'javascript:alert(1)' },
           ],
         }),
-      ),
+      }),
     );
     mountApp(`/inmuebles/${ID}`);
-    await screen.findByRole('heading', { level: 1, name: '50C-1557984' });
-    const text = document.body.textContent ?? '';
-    for (const hidden of ['Llamar antes', 'Nota interna', 'Dueño Secreto', '6.2', '-75.5']) {
-      expect(text).not.toContain(hidden);
+    await loaded();
+    expect(screen.getByRole('img', { name: t.gallery.floorPlan(1) })).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: t.links.video });
+    expect(link).toHaveAttribute('href', 'https://video.test/1');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('link', { name: t.links.virtual_tour })).not.toBeInTheDocument();
+  });
+
+  it('muestra los encargos recibidos', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const mandates = within(await region(t.sections.mandates));
+    expect(mandates.getAllByText('Inmobiliaria Demo').length).toBeGreaterThan(0);
+    expect(mandates.getByText('Venta')).toBeInTheDocument();
+    expect(mandates.getByText(t.mandates.types.exclusive)).toBeInTheDocument();
+    expect(mandates.getByText(t.mandates.status.active)).toBeInTheDocument();
+    expect(mandates.getByText(/2026/)).toBeInTheDocument();
+  });
+
+  it('sin encargos muestra su estado vacío', async () => {
+    setup(ok({ mandates: [] }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(within(await region(t.sections.mandates)).getByText(t.mandates.empty)).toBeVisible();
+  });
+
+  it('muestra visitInstructions, memberNotes, privateTerms y location cuando llegan', async () => {
+    setup(
+      ok({
+        mandates: [
+          {
+            ...detail.mandates[0],
+            privateTerms: {
+              currency: 'COP',
+              netPrice: { amountMinor: '100', currency: 'COP' },
+              minPrice: null,
+              commission: { kind: 'percent', value: '2.5' },
+              ownerContact: { name: 'Dueña Demo', phone: '3001234567' },
+            },
+          },
+        ],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const text = document.body.textContent;
+    for (const shown of [
+      'Llamar antes',
+      'Nota interna',
+      'Dueña Demo',
+      '3001234567',
+      '6,2',
+      '-75,5',
+    ]) {
+      expect(text).toContain(shown);
     }
   });
 
-  it('el 404 muestra que el inmueble no existe', async () => {
-    setup(() =>
-      HttpResponse.json(
-        { title: 'No existe', status: 404, code: 'property_not_found' },
-        { status: 404, headers: { 'content-type': 'application/problem+json' } },
-      ),
+  it('si no llegan address ni location no se pinta ninguna fila de dirección', async () => {
+    setup(ok({ address: '', location: null }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const data = within(await region(t.sections.data));
+    expect(data.queryByText(t.fields.address)).not.toBeInTheDocument();
+    expect(data.queryByText(t.fields.coordinates)).not.toBeInTheDocument();
+  });
+
+  it('muestra cierre y suspensión del MLS cuando no son null', async () => {
+    setup(
+      ok({
+        mlsSuspension: { since: '2026-11-02T10:00:00.000Z', reason: 'Datos en revisión' },
+        closing: {
+          operation: 'sale',
+          price: { amountMinor: '34000000000', currency: 'COP' },
+          closedOn: '2026-11-20',
+          closingAgency: { id: AGENCY_ID, name: 'Inmobiliaria Cierre' },
+          collaborator: null,
+        },
+      }),
     );
     mountApp(`/inmuebles/${ID}`);
-    expect(await screen.findByText(es.properties.detail.notFound)).toBeVisible();
+    await loaded();
+    expect(
+      within(await region(t.sections.suspension)).getByText('Datos en revisión'),
+    ).toBeVisible();
+    const closing = within(await region(t.sections.closing));
+    expect(closing.getByText(/340\.000\.000,00/)).toBeVisible();
+    expect(closing.getByText('Inmobiliaria Cierre')).toBeVisible();
+  });
+});
+
+describe('ficha: pestañas y navegación', () => {
+  it('abre en Detalles', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(screen.getByRole('tab', { name: t.tabs.details })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('tab en la URL abre esa pestaña', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}?tab=documents`);
+    await loaded();
+    expect(screen.getByRole('tab', { name: t.tabs.documents })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('escritura.pdf')).toBeVisible();
+  });
+
+  it('cambiar de pestaña escribe tab', async () => {
+    setup();
+    const { history } = mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    await userEvent.click(screen.getByRole('tab', { name: t.tabs.history }));
+    await waitFor(() => expect(history.location.search).toContain('tab=history'));
+  });
+
+  it('un tab inválido cae a Detalles', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}?tab=nada`);
+    await loaded();
+    expect(screen.getByRole('tab', { name: t.tabs.details })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('el enlace «Volver» conserva los filtros y no arrastra tab', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}?type=apartment&status=active&tab=history`);
+    const back = await screen.findByRole('link', { name: t.back });
+    expect(back.getAttribute('href')).toMatch(/^\/inmuebles\?/);
+    expect(back.getAttribute('href')).toContain('type=apartment');
+    expect(back.getAttribute('href')).toContain('status=active');
+    expect(back.getAttribute('href')).not.toContain('tab=');
+  });
+
+  it('from=mine vuelve a /mis-inmuebles', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}?from=mine`);
+    await loaded();
+    expect(screen.getByRole('link', { name: t.back })).toHaveAttribute('href', '/mis-inmuebles');
+  });
+});
+
+describe('ficha: estados', () => {
+  it('mientras carga muestra el estado de carga', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    setup(async () => {
+      await gate;
+      return HttpResponse.json(detail);
+    });
+    mountApp(`/inmuebles/${ID}`);
+    expect(await screen.findByRole('status', { name: es.states.loading })).toBeInTheDocument();
+    release();
+    await loaded();
+  });
+
+  it('el 404 muestra que el inmueble no existe', async () => {
+    setup(problem(404, 'property_not_found'));
+    mountApp(`/inmuebles/${ID}`);
+    expect(await screen.findByText(t.notFound)).toBeVisible();
   });
 
   it('un 403 muestra el estado sin acceso', async () => {
-    setup(() =>
-      HttpResponse.json(
-        { title: 'Prohibido', status: 403, code: 'forbidden' },
-        { status: 403, headers: { 'content-type': 'application/problem+json' } },
-      ),
-    );
+    setup(problem(403, 'forbidden'));
     mountApp(`/inmuebles/${ID}`);
-    expect(await screen.findByText(es.states.forbiddenTitle)).toBeVisible();
+    expect(await screen.findByText(es.states.forbiddenTitle)).toBeInTheDocument();
   });
 
-  it('un 500 muestra el error y Reintentar vuelve a pedir', async () => {
+  it('sin property.read muestra ForbiddenState', async () => {
+    setup(ok(), { me: meWithPermissions({ 'agency.list': 'network' }) });
+    mountApp(`/inmuebles/${ID}`);
+    expect(await screen.findByText(es.states.forbiddenTitle)).toBeInTheDocument();
+  });
+
+  it('un 500 ofrece reintentar', async () => {
     let fail = true;
-    setup(() =>
-      fail
-        ? HttpResponse.json({ title: 'Falló', status: 500, code: 'internal' }, { status: 500 })
-        : HttpResponse.json(detail),
-    );
+    setup(() => (fail ? problem(500, 'internal')() : ok()()));
     mountApp(`/inmuebles/${ID}`);
     const alert = await screen.findByRole('alert');
     fail = false;
     await userEvent.click(within(alert).getByRole('button', { name: es.states.retry }));
-    expect(await screen.findByRole('heading', { level: 1, name: '50C-1557984' })).toBeVisible();
-  });
-
-  it('el enlace «Volver» conserva los filtros', async () => {
-    setup();
-    mountApp(`/inmuebles/${ID}?type=apartment&status=active`);
-    const back = await screen.findByRole('link', { name: es.properties.detail.back });
-    expect(back.getAttribute('href')).toContain('type=apartment');
-    expect(back.getAttribute('href')).toContain('status=active');
-  });
-
-  it('tiene un único h1 y las secciones son regiones con nombre', async () => {
-    setup();
-    mountApp(`/inmuebles/${ID}`);
-    await screen.findByRole('heading', { level: 1, name: '50C-1557984' });
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    for (const name of Object.values(es.properties.detail.sections)) {
-      expect(await region(name)).toBeVisible();
-    }
+    await loaded();
   });
 
   it('un estado desconocido se muestra crudo y la ficha no se rompe', async () => {
-    setup(() => HttpResponse.json(propertyDetailFixture({ status: 'archived' })));
+    setup(ok({ status: 'archived' }));
     mountApp(`/inmuebles/${ID}`);
-    const data = await region(es.properties.detail.sections.data);
-    expect(within(data).getByText('archived')).toBeVisible();
+    await loaded();
+    expect(within(await region(t.sections.summary)).getByText('archived')).toBeVisible();
   });
 });

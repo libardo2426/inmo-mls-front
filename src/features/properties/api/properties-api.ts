@@ -3,8 +3,10 @@ import { MINOR_UNIT_DECIMALS } from '../format-money';
 import type { PropertyFilters } from '../model';
 import { propertyDetailSchema, type PropertyDetail } from './property-detail-schema';
 import {
+  propertyDefinitionsSchema,
   propertyListPageSchema,
   propertyTypesSchema,
+  type PropertyDefinitions,
   type PropertyListPage,
   type PropertyTypeOption,
 } from '@/lib/api/schemas';
@@ -21,6 +23,7 @@ export type PropertiesApi = {
   list(input?: PropertyListInput): Promise<PropertyListPage>;
   get(id: string, signal?: AbortSignal): Promise<PropertyDetail>;
   types(signal?: AbortSignal): Promise<PropertyTypeOption[]>;
+  definitions(code: string, signal?: AbortSignal): Promise<PropertyDefinitions>;
 };
 
 /** Cliente de `/v1/properties*` (solo lectura) sobre el cliente HTTP único. */
@@ -50,6 +53,13 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
           ...(signal ? { signal } : {}),
         })
       ).items,
+    definitions: (code, signal) =>
+      http.request({
+        host: 'country',
+        path: `/property-types/${encodeURIComponent(code)}/definitions`,
+        schema: propertyDefinitionsSchema,
+        ...(signal ? { signal } : {}),
+      }),
     get: (id, signal) =>
       http.request({
         host: 'country',

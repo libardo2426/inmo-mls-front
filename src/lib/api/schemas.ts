@@ -20,6 +20,7 @@ import {
   zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
+  zPropertyDefinitionsResponse,
   zPropertyListPageResponse,
   zPropertyTypesResponse,
   zTerritoryPageResponse,
@@ -29,6 +30,8 @@ export const meResponseSchema = zMeResponse;
 export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
 export const propertyTypesSchema = zPropertyTypesResponse;
+export const propertyDefinitionsSchema = zPropertyDefinitionsResponse;
+export type PropertyDefinitions = z.infer<typeof propertyDefinitionsSchema>;
 export type PropertyTypeOption = z.infer<typeof propertyTypesSchema>['items'][number];
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;

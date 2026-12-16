@@ -144,3 +144,18 @@ const STATUS_TONE: Record<(typeof PROPERTY_STATUSES)[number], Tone> = {
 export function propertyStatusTone(status: string): Tone {
   return (STATUS_TONE as Record<string, Tone>)[status] ?? 'neutral';
 }
+
+export const DETAIL_TABS = ['details', 'history', 'documents'] as const;
+export type DetailTab = (typeof DETAIL_TABS)[number];
+
+/** Search de la ficha: la pestaña abierta, de dónde se llegó y los filtros para volver. */
+export type DetailSearch = PropertyFilters & { tab?: DetailTab; from?: 'mine' };
+
+export function parseDetailSearch(search: Record<string, unknown>): DetailSearch {
+  const tab = oneOf(search.tab, DETAIL_TABS);
+  return {
+    ...parsePropertyFilters(search),
+    ...(tab ? { tab } : {}),
+    ...(search.from === 'mine' ? { from: 'mine' as const } : {}),
+  };
+}

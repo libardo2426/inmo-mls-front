@@ -1,66 +1,66 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { DataTable, type Column } from '@/components/shared/DataTable';
-import { DescriptionItem, DescriptionList } from '@/components/shared/DescriptionList';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Section } from '@/components/shared/Section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useFormatDate } from '@/lib/format';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useFormatDate, useFormatNumber } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useCan, useMe } from '@/lib/permissions';
-import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { PropertyDetail } from '../api/property-detail-schema';
-import { PropertyStatusBadge } from '../components/PropertyStatusBadge';
-import { formatMinorAmount } from '../format-money';
+import { PropertyDetailsTab } from '../components/PropertyDetailsTab';
+import { PropertyGallery } from '../components/PropertyGallery';
+import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { formatHistoryValue } from '../history';
 import { useAgencyDirectory } from '../hooks/useAgencyDirectory';
 import { useProperty } from '../hooks/useProperty';
-import type { PropertyFilters } from '../model';
+import { DETAIL_TABS, type DetailSearch, type DetailTab } from '../model';
 
-type Mandate = PropertyDetail['mandates'][number];
 type HistoryEntry = PropertyDetail['history'][number];
 type PropertyDocument = PropertyDetail['documents'][number];
-type ListPrice = PropertyDetail['listPrices'][number];
 
 const text = es.properties.detail;
 const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
-const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024)).toLocaleString('es-CO')} KB`;
 
-function Territory({ code }: { code: string }) {
-  return <>{useTerritoryName(code).label}</>;
-}
-
-/** Ficha de un inmueble en solo lectura; `filters` vuelve con el enlace al listado. */
+/** Ficha de un inmueble. `search` trae la pestaña y los filtros para volver al listado. */
 export function PropertyDetailScreen({
   propertyId,
-  filters,
+  search,
 }: {
   propertyId: string;
-  filters: PropertyFilters;
+  search: DetailSearch;
 }) {
+  const navigate = useNavigate();
   const formatDate = useFormatDate();
+  const formatNumber = useFormatNumber();
   const locale = useMe().config.locale;
-  const dateRange = (m: Mandate) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`;
   const can = useCan();
   const query = useProperty(propertyId);
   const directory = useAgencyDirectory({ enabled: can('agency.list') });
   const property = query.data;
 
-  const back = (
-    <Link to="/inmuebles" search={filters} className="type-data underline">
-      {text.back}
-    </Link>
-  );
+  const { tab = 'details', from, ...filters } = search;
+  const back =
+    from === 'mine' ? (
+      <Link to="/mis-inmuebles" className="type-data underline">
+        {text.back}
+      </Link>
+    ) : (
+      <Link to="/inmuebles" search={filters} className="type-data underline">
+        {text.back}
+      </Link>
+    );
 
   if (query.isPending) {
     return (
       <div role="status" aria-label={es.states.loading} className="flex flex-col gap-3 p-6">
         <Skeleton className="h-6 w-64" />
-        <Skeleton className="h-4 w-96" />
-        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+        <Skeleton className="h-4 w-80 max-w-full" />
       </div>
     );
   }
@@ -83,41 +83,7 @@ export function PropertyDetailScreen({
 
   const agencyName = (id: string | null) =>
     (id ? directory.byId.get(id) : undefined) ?? es.properties.unknownAgency;
-  const area = (value: number | null) =>
-    value === null ? null : `${value.toLocaleString('es-CO')} ${property.areaUnit}`;
-  const attributes = Object.entries(property.attributes);
 
-  const priceColumns: Column<ListPrice>[] = [
-    {
-      id: 'op',
-      header: text.mandates.columns.operation,
-      cell: (p) => lookup(text.operations, p.operation),
-    },
-    {
-      id: 'price',
-      header: es.properties.detail.sections.prices,
-      cell: (p) => formatMinorAmount(p.price.amountMinor, p.price.currency, locale),
-    },
-  ];
-  const mandateColumns: Column<Mandate>[] = [
-    { id: 'agency', header: text.mandates.columns.agency, cell: (m) => m.agency.name },
-    {
-      id: 'op',
-      header: text.mandates.columns.operation,
-      cell: (m) => lookup(text.operations, m.operation),
-    },
-    {
-      id: 'type',
-      header: text.mandates.columns.type,
-      cell: (m) => lookup(text.mandates.types, m.type),
-    },
-    { id: 'period', header: text.mandates.columns.period, cell: dateRange },
-    {
-      id: 'status',
-      header: text.mandates.columns.status,
-      cell: (m) => lookup(text.mandates.status, m.status),
-    },
-  ];
   const historyColumns: Column<HistoryEntry>[] = [
     { id: 'date', header: text.history.columns.date, cell: (h) => formatDate(h.changedAt) },
     {
@@ -145,85 +111,63 @@ export function PropertyDetailScreen({
       header: text.documents.columns.visibility,
       cell: (d) => lookup(text.documents.visibility, d.visibility),
     },
-    { id: 'size', header: text.documents.columns.size, cell: (d) => kb(d.size) },
+    {
+      id: 'size',
+      header: text.documents.columns.size,
+      cell: (d) => `${formatNumber(Math.max(1, Math.round(d.size / 1024)))} KB`,
+    },
     { id: 'date', header: text.documents.columns.date, cell: (d) => formatDate(d.createdAt) },
   ];
 
+  const changeTab = (next: string) =>
+    void navigate({
+      to: '/inmuebles/$propertyId',
+      params: { propertyId },
+      search: { ...search, tab: next as DetailTab },
+      replace: true,
+    });
+
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-4 p-4 md:p-6">
       <PageHeader title={property.uniqueIdentifier} backLink={back} />
-      <Section title={text.sections.data}>
-        <DescriptionList>
-          <DescriptionItem label={text.fields.identifier}>
-            {property.identifierLabel} ({lookup(text.identifierStatus, property.identifierStatus)})
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.type}>
-            {lookup(es.properties.types, property.propertyType)}
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.status}>
-            <PropertyStatusBadge status={property.status} />
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.location}>
-            <Territory code={property.territorialUnitCode} />
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.address}>{property.address}</DescriptionItem>
-          {property.addressVisibility !== 'exact' ? (
-            <DescriptionItem label={text.fields.addressVisibility}>
-              {lookup(text.addressVisibility, property.addressVisibility)}
-            </DescriptionItem>
-          ) : null}
-          <DescriptionItem label={text.fields.builtArea}>
-            {area(property.builtArea)}
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.landArea}>{area(property.landArea)}</DescriptionItem>
-          <DescriptionItem label={text.fields.description}>{property.description}</DescriptionItem>
-          <DescriptionItem label={text.fields.features}>
-            {property.features.length > 0 ? property.features.join(', ') : null}
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.attributes}>
-            {attributes.length > 0
-              ? attributes.map(([key, value]) => `${key}: ${String(value)}`).join(', ')
-              : null}
-          </DescriptionItem>
-          <DescriptionItem label={text.fields.editor}>{property.editor?.name}</DescriptionItem>
-        </DescriptionList>
-      </Section>
-      <Section title={text.sections.prices}>
-        <DataTable
-          columns={priceColumns}
-          rows={property.listPrices}
-          getRowKey={(p) => p.operation}
-          caption={text.prices.caption}
-          empty={{ title: text.prices.empty }}
-        />
-      </Section>
-      <Section title={text.sections.mandates}>
-        <DataTable
-          columns={mandateColumns}
-          rows={property.mandates}
-          getRowKey={(m) => m.id}
-          caption={text.mandates.caption}
-          empty={{ title: text.mandates.empty }}
-        />
-      </Section>
-      <Section title={text.sections.history}>
-        <DataTable
-          columns={historyColumns}
-          rows={property.history}
-          getRowKey={(h) => `${h.changedAt}-${h.field}`}
-          caption={text.history.caption}
-          empty={{ title: text.history.empty }}
-        />
-      </Section>
-      <Section title={text.sections.documents}>
-        <DataTable
-          columns={documentColumns}
-          rows={property.documents}
-          getRowKey={(d) => d.id}
-          caption={text.documents.caption}
-          empty={{ title: text.documents.empty }}
-        />
-      </Section>
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start">
+        <PropertyGallery photos={property.media.photos} />
+        <PropertySummaryPanel property={property} />
+      </div>
+      <Tabs value={tab} onValueChange={changeTab}>
+        <TabsList className="max-w-full overflow-x-auto">
+          {DETAIL_TABS.map((key) => (
+            <TabsTrigger key={key} value={key}>
+              {text.tabs[key]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="details">
+          <PropertyDetailsTab property={property} />
+        </TabsContent>
+        <TabsContent value="history">
+          <Section title={text.sections.history}>
+            <DataTable
+              columns={historyColumns}
+              rows={property.history}
+              getRowKey={(h) => `${h.changedAt}-${h.field}`}
+              caption={text.history.caption}
+              empty={{ title: text.history.empty }}
+            />
+          </Section>
+        </TabsContent>
+        <TabsContent value="documents">
+          <Section title={text.sections.documents}>
+            <DataTable
+              columns={documentColumns}
+              rows={property.documents}
+              getRowKey={(d) => d.id}
+              caption={text.documents.caption}
+              empty={{ title: text.documents.empty }}
+            />
+          </Section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
