@@ -4,11 +4,14 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { InvitationsSection } from '@/features/invitations/components/InvitationsSection';
 import { MembersSection } from '@/features/members/components/MembersSection';
+import { invitationStatusSchema } from '@/lib/api/schemas';
 import { es } from '@/lib/i18n/es';
 import { assertCan, PermissionDeniedError, useMe } from '@/lib/permissions';
 
 const searchSchema = z.object({
   tab: z.enum(['miembros', 'invitaciones']).catch('miembros'),
+  // Ausente o inválido: `pending`, el mismo valor por defecto del backend.
+  estado: invitationStatusSchema.optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_protegido/equipo')({
@@ -23,7 +26,7 @@ export const Route = createFileRoute('/_protegido/equipo')({
 
 function TeamRoute() {
   const me = useMe();
-  const { tab } = Route.useSearch();
+  const { tab, estado } = Route.useSearch();
   const navigate = Route.useNavigate();
   // `beforeLoad` garantiza que la sesión tiene inmobiliaria; nunca se toma de la URL.
   const agencyId = me.membership?.agencyId ?? '';
@@ -34,7 +37,12 @@ function TeamRoute() {
       <Tabs
         value={tab}
         onValueChange={(next) =>
-          void navigate({ search: { tab: next === 'invitaciones' ? 'invitaciones' : 'miembros' } })
+          void navigate({
+            search: (prev) => ({
+              ...prev,
+              tab: next === 'invitaciones' ? 'invitaciones' : 'miembros',
+            }),
+          })
         }
       >
         <TabsList>
@@ -45,7 +53,13 @@ function TeamRoute() {
           <MembersSection agencyId={agencyId} detail />
         </TabsContent>
         <TabsContent value="invitaciones">
-          <InvitationsSection agencyId={agencyId} />
+          <InvitationsSection
+            agencyId={agencyId}
+            status={estado ?? 'pending'}
+            onStatusChange={(next) =>
+              void navigate({ search: (prev) => ({ ...prev, estado: next }) })
+            }
+          />
         </TabsContent>
       </Tabs>
     </div>

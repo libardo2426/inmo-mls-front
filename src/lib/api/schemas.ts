@@ -36,6 +36,7 @@ export const memberPageSchema = zMemberPageResponse;
 export const memberResponseSchema = zMemberPageResponse.shape.items.element;
 export const inviteMemberBodySchema = zInviteMemberBody;
 export const invitationPageSchema = zInvitationPageResponse;
+export const invitationStatusSchema = invitationPageSchema.shape.items.element.shape.status;
 export const invitationWithWarningsSchema = zInvitationWithWarningsResponse;
 export const invitationPreviewSchema = zInvitationPreviewResponse;
 export const acceptedInvitationSchema = zAcceptedInvitationResponse;
