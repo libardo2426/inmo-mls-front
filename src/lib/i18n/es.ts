@@ -225,6 +225,16 @@ export const es = {
     },
   },
   properties: {
+    errors: {
+      forbidden: 'No tiene permiso para hacer esto.',
+      notFound: 'Ya no está disponible. Recargue la página.',
+      network: 'No pudimos conectarnos. Revise su conexión e intente de nuevo.',
+      generic: 'Algo salió mal. Intente de nuevo.',
+      rateLimited: (seconds: number) =>
+        seconds > 0
+          ? `Demasiados intentos. Espere ${seconds} s e intente de nuevo.`
+          : 'Demasiados intentos. Espere un momento e intente de nuevo.',
+    },
     mine: { title: 'Mis inmuebles' },
     search: {
       query: 'Buscar inmuebles',
@@ -412,12 +422,15 @@ export const es = {
       documents: {
         caption: 'Documentos del inmueble',
         empty: 'Sin documentos',
+        download: 'Descargar',
+        downloadFor: (fileName: string) => `Descargar ${fileName}`,
         columns: {
           name: 'Archivo',
           kind: 'Tipo',
           visibility: 'Visibilidad',
           size: 'Tamaño',
           date: 'Fecha',
+          actions: 'Acciones',
         },
         kinds: {
           mandate_support: 'Soporte del encargo',

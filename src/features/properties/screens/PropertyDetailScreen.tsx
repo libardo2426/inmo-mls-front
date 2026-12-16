@@ -1,27 +1,21 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { DataTable, type Column } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { Section } from '@/components/shared/Section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useFormatDate, useFormatNumber } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
-import type { PropertyDetail } from '../api/property-detail-schema';
 import { PropertyDetailsTab } from '../components/PropertyDetailsTab';
+import { PropertyDocumentsTab } from '../components/PropertyDocumentsTab';
 import { PropertyGallery } from '../components/PropertyGallery';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { PropertyTimeline } from '../components/PropertyTimeline';
 import { useProperty } from '../hooks/useProperty';
 import { DETAIL_TABS, type DetailSearch, type DetailTab } from '../model';
 
-type PropertyDocument = PropertyDetail['documents'][number];
-
 const text = es.properties.detail;
-const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
 
 /** Ficha de un inmueble. `search` trae la pestaña y los filtros para volver al listado. */
 export function PropertyDetailScreen({
@@ -32,8 +26,6 @@ export function PropertyDetailScreen({
   search: DetailSearch;
 }) {
   const navigate = useNavigate();
-  const formatDate = useFormatDate();
-  const formatNumber = useFormatNumber();
   const query = useProperty(propertyId);
   const property = query.data;
 
@@ -75,26 +67,6 @@ export function PropertyDetailScreen({
     );
   }
 
-  const documentColumns: Column<PropertyDocument>[] = [
-    { id: 'name', header: text.documents.columns.name, cell: (d) => d.fileName },
-    {
-      id: 'kind',
-      header: text.documents.columns.kind,
-      cell: (d) => lookup(text.documents.kinds, d.kind),
-    },
-    {
-      id: 'visibility',
-      header: text.documents.columns.visibility,
-      cell: (d) => lookup(text.documents.visibility, d.visibility),
-    },
-    {
-      id: 'size',
-      header: text.documents.columns.size,
-      cell: (d) => `${formatNumber(Math.max(1, Math.round(d.size / 1024)))} KB`,
-    },
-    { id: 'date', header: text.documents.columns.date, cell: (d) => formatDate(d.createdAt) },
-  ];
-
   const changeTab = (next: string) =>
     void navigate({
       to: '/inmuebles/$propertyId',
@@ -125,15 +97,7 @@ export function PropertyDetailScreen({
           <PropertyTimeline property={property} />
         </TabsContent>
         <TabsContent value="documents">
-          <Section title={text.sections.documents}>
-            <DataTable
-              columns={documentColumns}
-              rows={property.documents}
-              getRowKey={(d) => d.id}
-              caption={text.documents.caption}
-              empty={{ title: text.documents.empty }}
-            />
-          </Section>
+          <PropertyDocumentsTab documents={property.documents} />
         </TabsContent>
       </Tabs>
     </div>

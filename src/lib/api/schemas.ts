@@ -20,6 +20,7 @@ import {
   zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
+  zDocumentDownloadResponse,
   zPropertyDefinitionsResponse,
   zPropertyListPageResponse,
   zPropertyTypesResponse,
@@ -30,6 +31,8 @@ export const meResponseSchema = zMeResponse;
 export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
 export const propertyTypesSchema = zPropertyTypesResponse;
+export const documentDownloadSchema = zDocumentDownloadResponse;
+export type DocumentDownload = z.infer<typeof documentDownloadSchema>;
 export const propertyDefinitionsSchema = zPropertyDefinitionsResponse;
 export type PropertyDefinitions = z.infer<typeof propertyDefinitionsSchema>;
 export type PropertyTypeOption = z.infer<typeof propertyTypesSchema>['items'][number];

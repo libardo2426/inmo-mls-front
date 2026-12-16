@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { es } from '@/lib/i18n/es';
 import { agencySummaryFixture, meWithPermissions, propertyDetailFixture } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
@@ -468,6 +468,112 @@ describe('ficha: historial', () => {
     mountApp(`/inmuebles/${ID}?tab=history`);
     await loaded();
     expect(within(await region(t.sections.history)).getByText(t.history.empty)).toBeVisible();
+  });
+});
+
+describe('ficha: documentos', () => {
+  const doc = detail.documents[0];
+  if (!doc) throw new Error('la fixture debe traer un documento');
+  const name = t.documents.downloadFor(doc.fileName);
+  function downloads(
+    respond: Respond = () =>
+      HttpResponse.json({
+        url: 'https://files.test/escritura.pdf?sig=1',
+        expiresInSeconds: 60,
+        fileName: 'escritura.pdf',
+        contentType: 'application/pdf',
+      }),
+  ) {
+    const calls: string[] = [];
+    server.use(
+      http.get('*/v1/documents/:id/download', ({ params }) => {
+        calls.push(String(params.id));
+        return respond();
+      }),
+    );
+    return calls;
+  }
+  const open = async () => {
+    mountApp(`/inmuebles/${ID}?tab=documents`);
+    await loaded();
+    return region(t.sections.documents);
+  };
+
+  it('lista exactamente los documentos recibidos, con tipo, visibilidad, tamaño y fecha', async () => {
+    setup();
+    const docs = within(await open());
+    expect(docs.getAllByRole('row')).toHaveLength(2);
+    expect(docs.getByText('escritura.pdf')).toBeInTheDocument();
+    expect(docs.getByText(t.documents.kinds.deed)).toBeInTheDocument();
+    expect(docs.getByText(t.documents.visibility.agency)).toBeInTheDocument();
+    expect(docs.getByText('117 KB')).toBeInTheDocument();
+    expect(docs.getByText(/2026/)).toBeInTheDocument();
+  });
+
+  it('no llama a /download hasta que se pulsa Descargar', async () => {
+    setup();
+    const calls = downloads();
+    await open();
+    expect(calls).toEqual([]);
+  });
+
+  it('Descargar abre la url recibida', async () => {
+    setup();
+    downloads();
+    const clicked: HTMLAnchorElement[] = [];
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push(this);
+    });
+    try {
+      const docs = within(await open());
+      await userEvent.click(docs.getByRole('button', { name }));
+      await waitFor(() => expect(clicked).toHaveLength(1));
+      expect(clicked[0]?.href).toBe('https://files.test/escritura.pdf?sig=1');
+      expect(clicked[0]?.download).toBe('escritura.pdf');
+      expect(clicked[0]?.target).toBe('_blank');
+      expect(clicked[0]?.rel).toBe('noopener noreferrer');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('dos descargas del mismo documento hacen dos peticiones', async () => {
+    setup();
+    const calls = downloads();
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    try {
+      const docs = within(await open());
+      const button = docs.getByRole('button', { name });
+      await userEvent.click(button);
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+      expect(calls).toEqual([doc.id, doc.id]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it.each([
+    [403, 'forbidden'],
+    [404, 'not_found'],
+  ])('un %s muestra un mensaje en español y la lista sigue visible', async (status, code) => {
+    setup();
+    downloads(problem(status, code));
+    const docs = within(await open());
+    await userEvent.click(docs.getByRole('button', { name }));
+    expect(await docs.findByRole('alert')).toHaveTextContent(
+      status === 403 ? es.properties.errors.forbidden : es.properties.errors.notFound,
+    );
+    expect(docs.getByText('escritura.pdf')).toBeVisible();
+  });
+
+  it('sin documentos muestra el estado vacío', async () => {
+    setup(ok({ documents: [] }));
+    expect(within(await open()).getByText(t.documents.empty)).toBeVisible();
   });
 });
 
