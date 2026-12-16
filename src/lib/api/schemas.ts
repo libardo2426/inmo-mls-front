@@ -20,13 +20,28 @@ import {
   zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
+  zCreatedReportResponse,
+  zCreateReportBody,
+  zDocumentDownloadResponse,
+  zPropertyDefinitionsResponse,
   zPropertyListPageResponse,
+  zPropertyTypesResponse,
   zTerritoryPageResponse,
 } from './generated/zod.gen';
 
 export const meResponseSchema = zMeResponse;
 export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
+export const propertyTypesSchema = zPropertyTypesResponse;
+export const createReportBodySchema = zCreateReportBody;
+export const createdReportSchema = zCreatedReportResponse;
+export type CreateReportBody = z.infer<typeof createReportBodySchema>;
+export type CreatedReport = z.infer<typeof createdReportSchema>;
+export const documentDownloadSchema = zDocumentDownloadResponse;
+export type DocumentDownload = z.infer<typeof documentDownloadSchema>;
+export const propertyDefinitionsSchema = zPropertyDefinitionsResponse;
+export type PropertyDefinitions = z.infer<typeof propertyDefinitionsSchema>;
+export type PropertyTypeOption = z.infer<typeof propertyTypesSchema>['items'][number];
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;
 export const agencyWithWarningsSchema = zAgencyWithWarningsResponse;

@@ -15,7 +15,7 @@ import {
   type AgencyFormField,
   type AgencyFormValues,
 } from '../model';
-import { MunicipalitySelect } from './MunicipalitySelect';
+import { MunicipalitySelect } from '@/lib/territory/MunicipalitySelect';
 
 const t = es.onboarding.form;
 const REQUIRED: AgencyFormField[] = [

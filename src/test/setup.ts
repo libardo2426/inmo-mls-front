@@ -30,6 +30,9 @@ beforeAll(() => {
     disconnect() {}
   };
   Element.prototype.scrollIntoView ??= () => undefined;
+  // jsdom no implementa la captura de puntero; Radix Select la usa al abrir.
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.releasePointerCapture ??= () => undefined;
   server.listen({ onUnhandledFrame: 'error' });
 });
 

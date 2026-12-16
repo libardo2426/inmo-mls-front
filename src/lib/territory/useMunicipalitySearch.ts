@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useOnboardingApi } from './useOnboardingApi';
+import { useAppConfig, useHttpClient } from '@/app/app-context';
+import { searchMunicipalities } from './territory-api';
 
 export const MIN_QUERY_LENGTH = 3;
 const DEBOUNCE_MS = 300;
 
 /** Municipios cuyo nombre contiene `input`. La clave lleva el texto: una respuesta vieja no pisa a la nueva. */
 export function useMunicipalitySearch(input: string) {
-  const api = useOnboardingApi();
+  const http = useHttpClient();
+  // El país sale de la configuración: quien registra su inmobiliaria aún no tiene membresía.
+  const country = useAppConfig().TENANT_CODE;
   const text = input.trim();
   const [q, setQ] = useState(text);
   useEffect(() => {
@@ -16,8 +19,8 @@ export function useMunicipalitySearch(input: string) {
   }, [text]);
 
   const query = useQuery({
-    queryKey: ['onboarding', 'municipalities', q],
-    queryFn: ({ signal }) => api.searchMunicipalities(q, signal),
+    queryKey: ['territory', country, 'municipality-search', q],
+    queryFn: ({ signal }) => searchMunicipalities(http, country, q, signal),
     enabled: q.length >= MIN_QUERY_LENGTH,
     staleTime: Infinity,
     retry: false,

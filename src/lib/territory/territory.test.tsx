@@ -10,7 +10,7 @@ import { PermissionsProvider } from '@/lib/permissions';
 import { meFixture } from '@/test/fixtures';
 import { validConfig } from '@/test/mount';
 import { server } from '@/test/server';
-import { fetchTerritoryUnits, MAX_CODES } from './territory-api';
+import { fetchTerritoryUnits, MAX_CODES, searchMunicipalities } from './territory-api';
 import { useTerritoryName } from './useTerritoryName';
 
 const origin = 'http://localhost:3000';
@@ -86,6 +86,35 @@ describe('fetchTerritoryUnits', () => {
     );
     const map = await fetchTerritoryUnits(client, 'co', 'municipality', ['05001']);
     expect(map.size).toBe(0);
+  });
+});
+
+describe('searchMunicipalities', () => {
+  it('busca por nombre y arma «Municipio, Departamento»', async () => {
+    let q: string | null = null;
+    server.use(
+      http.get(`${origin}/v1/territory/units/co/municipality`, ({ request }) => {
+        q = new URL(request.url).searchParams.get('q');
+        return page([MEDELLIN]);
+      }),
+      http.get(`${origin}/v1/territory/units/co/department`, () => page([ANTIOQUIA])),
+    );
+    await expect(searchMunicipalities(client, 'co', 'med')).resolves.toEqual([
+      { code: '05001', label: 'Medellín, Antioquia' },
+    ]);
+    expect(q).toBe('med');
+  });
+
+  it('si el departamento no se resuelve, deja solo el municipio', async () => {
+    server.use(
+      http.get(`${origin}/v1/territory/units/co/municipality`, () => page([MEDELLIN])),
+      http.get(`${origin}/v1/territory/units/co/department`, () =>
+        HttpResponse.json({ title: 'x' }, { status: 500 }),
+      ),
+    );
+    await expect(searchMunicipalities(client, 'co', 'med')).resolves.toEqual([
+      { code: '05001', label: 'Medellín' },
+    ]);
   });
 });
 
