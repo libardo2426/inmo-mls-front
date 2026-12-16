@@ -23,6 +23,13 @@ beforeAll(() => {
       removeListener: () => undefined,
       dispatchEvent: () => false,
     }) satisfies MediaQueryList;
+  // jsdom no implementa ResizeObserver ni scrollIntoView; cmdk (selector de municipio) los usa.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  Element.prototype.scrollIntoView ??= () => undefined;
   server.listen({ onUnhandledFrame: 'error' });
 });
 

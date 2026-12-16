@@ -16,6 +16,7 @@ import { Route as IniciarSesionRouteImport } from './routes/iniciar-sesion'
 import { Route as InmobiliariaInactivaRouteImport } from './routes/inmobiliaria-inactiva'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
+import { Route as RegistrarInmobiliariaRouteImport } from './routes/registrar-inmobiliaria'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
 import { Route as SinAccesoRouteImport } from './routes/sin-acceso'
 import { Route as SinConexionRouteImport } from './routes/sin-conexion'
@@ -61,6 +62,11 @@ const MantenimientoRoute = MantenimientoRouteImport.update({
 const RecuperarRoute = RecuperarRouteImport.update({
   id: '/recuperar',
   path: '/recuperar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrarInmobiliariaRoute = RegistrarInmobiliariaRouteImport.update({
+  id: '/registrar-inmobiliaria',
+  path: '/registrar-inmobiliaria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RestablecerRoute = RestablecerRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
@@ -260,6 +272,7 @@ export interface RootRouteChildren {
   InmobiliariaInactivaRoute: typeof InmobiliariaInactivaRoute
   MantenimientoRoute: typeof MantenimientoRoute
   RecuperarRoute: typeof RecuperarRoute
+  RegistrarInmobiliariaRoute: typeof RegistrarInmobiliariaRoute
   RestablecerRoute: typeof RestablecerRoute
   SinAccesoRoute: typeof SinAccesoRoute
   SinConexionRoute: typeof SinConexionRoute
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/recuperar'
       fullPath: '/recuperar'
       preLoaderRoute: typeof RecuperarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrar-inmobiliaria': {
+      id: '/registrar-inmobiliaria'
+      path: '/registrar-inmobiliaria'
+      fullPath: '/registrar-inmobiliaria'
+      preLoaderRoute: typeof RegistrarInmobiliariaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/restablecer': {
@@ -437,6 +457,7 @@ const rootRouteChildren: RootRouteChildren = {
   InmobiliariaInactivaRoute: InmobiliariaInactivaRoute,
   MantenimientoRoute: MantenimientoRoute,
   RecuperarRoute: RecuperarRoute,
+  RegistrarInmobiliariaRoute: RegistrarInmobiliariaRoute,
   RestablecerRoute: RestablecerRoute,
   SinAccesoRoute: SinAccesoRoute,
   SinConexionRoute: SinConexionRoute,

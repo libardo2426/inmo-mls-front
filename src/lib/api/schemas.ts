@@ -6,6 +6,9 @@ import { z } from 'zod';
 import {
   zAgencyApplicationResponse,
   zAgencyPageResponse,
+  zAgencyWithWarningsResponse,
+  zRegisterAgencyBody,
+  zUpdateAgencyBody,
   zAcceptedInvitationResponse,
   zInvitationPageResponse,
   zInvitationPreviewResponse,
@@ -26,6 +29,9 @@ export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;
+export const agencyWithWarningsSchema = zAgencyWithWarningsResponse;
+export const registerAgencyBodySchema = zRegisterAgencyBody;
+export const updateAgencyBodySchema = zUpdateAgencyBody;
 export const memberPageSchema = zMemberPageResponse;
 export const memberResponseSchema = zMemberPageResponse.shape.items.element;
 export const inviteMemberBodySchema = zInviteMemberBody;
@@ -68,6 +74,9 @@ export type PropertyDetailResponse = z.infer<typeof propertyDetailResponseSchema
 export type PropertyListPage = z.infer<typeof propertyListPageSchema>;
 export type PropertyListItem = PropertyListPage['items'][number];
 export type AgencyApplication = z.infer<typeof agencyApplicationResponseSchema>;
+export type AgencyWithWarnings = z.infer<typeof agencyWithWarningsSchema>;
+export type RegisterAgencyBody = z.infer<typeof registerAgencyBodySchema>;
+export type UpdateAgencyBody = z.infer<typeof updateAgencyBodySchema>;
 export type AgencyPage = z.infer<typeof agencyPageResponseSchema>;
 export type AgencySummary = AgencyPage['items'][number];
 export type AgencyStatus = AgencyApplication['status'];
