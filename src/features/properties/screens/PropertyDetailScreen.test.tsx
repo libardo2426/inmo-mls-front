@@ -386,6 +386,91 @@ describe('ficha: pestañas y navegación', () => {
   });
 });
 
+describe('ficha: historial', () => {
+  const entry = (
+    field: string,
+    oldValue: unknown,
+    newValue: unknown,
+    changedAt: string,
+    agencyId: string | null = AGENCY_ID,
+  ) => ({ field, oldValue, newValue, agencyId, userId: null, changedAt });
+  const timeline = async () =>
+    within(await region(t.sections.history)).getByRole('list', { name: t.history.caption });
+
+  it('las entradas salen de la más reciente a la más antigua, en una lista ordenada', async () => {
+    setup(
+      ok({
+        history: [
+          entry('status', { status: 'draft' }, { status: 'active' }, '2026-10-21T10:00:00.000Z'),
+          entry('status', { status: 'active' }, { status: 'reserved' }, '2026-11-21T10:00:00.000Z'),
+        ],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    const list = await timeline();
+    expect(list.tagName).toBe('OL');
+    const items = within(list).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('Activo → Reservado');
+    expect(items[1]).toHaveTextContent('Borrador → Activo');
+  });
+
+  it('un cambio de editora muestra nombres, no ids', async () => {
+    setup(ok({ history: [entry('editor', null, AGENCY_ID, '2026-10-21T10:00:00.000Z')] }));
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    const list = await timeline();
+    expect(list).toHaveTextContent('— → Inmobiliaria Demo');
+    expect(list).not.toHaveTextContent(AGENCY_ID);
+  });
+
+  it('un field desconocido muestra su código y ningún valor produce [object Object]', async () => {
+    setup(ok({ history: [entry('nuevo_campo', { a: 1 }, { b: 2 }, '2026-10-21T10:00:00.000Z')] }));
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    const list = await timeline();
+    expect(list).toHaveTextContent('nuevo_campo');
+    expect(list).not.toHaveTextContent('[object Object]');
+  });
+
+  it('la comisión tiene su etiqueta', async () => {
+    setup(
+      ok({
+        history: [
+          entry(
+            'offered_commission',
+            null,
+            { operation: 'sale', kind: 'percentage', basisPoints: 300, percentage: '3' },
+            '2026-10-21T10:00:00.000Z',
+          ),
+        ],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    const list = await timeline();
+    expect(list).toHaveTextContent(t.history.fields.offered_commission);
+    expect(list).toHaveTextContent('3 %');
+  });
+
+  it('sin agency.list no se pide /v1/agencies y el nombre sale de los encargos', async () => {
+    const { agencyRequests } = setup(ok(), {
+      me: meWithPermissions({ 'property.read': 'network' }),
+    });
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    expect(await timeline()).toHaveTextContent('Inmobiliaria Demo');
+    expect(agencyRequests).toHaveLength(0);
+  });
+
+  it('sin historial muestra el estado vacío', async () => {
+    setup(ok({ history: [] }));
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    expect(within(await region(t.sections.history)).getByText(t.history.empty)).toBeVisible();
+  });
+});
+
 describe('ficha: estados', () => {
   it('mientras carga muestra el estado de carga', async () => {
     let release: () => void = () => undefined;

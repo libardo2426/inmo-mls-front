@@ -1,17 +1,9 @@
 import { ImageOffIcon } from 'lucide-react';
 import { useState } from 'react';
 import { es } from '@/lib/i18n/es';
-import type { PropertyDetail } from '../api/property-detail-schema';
-
-type Photo = PropertyDetail['media']['photos'][number];
+import { variantUrl, type Photo } from '../media';
 
 const t = es.properties.detail.gallery;
-
-/** URL de la variante más grande (`'max'`) o más pequeña (`'min'`); `null` si no hay ninguna. */
-export function variantUrl(photo: Photo, size: 'min' | 'max'): string | null {
-  const sorted = [...photo.variants].sort((a, b) => a.width - b.width);
-  return (size === 'min' ? sorted[0] : sorted.at(-1))?.url ?? null;
-}
 
 /** Una imagen firmada: si falta o ya caducó, se muestra el marcador «sin foto». */
 export function SignedImage({

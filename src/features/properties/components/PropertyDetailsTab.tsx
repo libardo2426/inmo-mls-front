@@ -8,7 +8,8 @@ import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { PropertyDetail } from '../api/property-detail-schema';
 import { formatMinorAmount } from '../format-money';
 import { usePropertyDefinitions } from '../hooks/usePropertyDefinitions';
-import { SignedImage, variantUrl } from './PropertyGallery';
+import { variantUrl } from '../media';
+import { SignedImage } from './PropertyGallery';
 
 type Mandate = PropertyDetail['mandates'][number];
 type Terms = NonNullable<Mandate['privateTerms']>;

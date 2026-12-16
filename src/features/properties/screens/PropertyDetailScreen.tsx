@@ -10,17 +10,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFormatDate, useFormatNumber } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
-import { useCan, useMe } from '@/lib/permissions';
 import type { PropertyDetail } from '../api/property-detail-schema';
 import { PropertyDetailsTab } from '../components/PropertyDetailsTab';
 import { PropertyGallery } from '../components/PropertyGallery';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
-import { formatHistoryValue } from '../history';
-import { useAgencyDirectory } from '../hooks/useAgencyDirectory';
+import { PropertyTimeline } from '../components/PropertyTimeline';
 import { useProperty } from '../hooks/useProperty';
 import { DETAIL_TABS, type DetailSearch, type DetailTab } from '../model';
 
-type HistoryEntry = PropertyDetail['history'][number];
 type PropertyDocument = PropertyDetail['documents'][number];
 
 const text = es.properties.detail;
@@ -37,10 +34,7 @@ export function PropertyDetailScreen({
   const navigate = useNavigate();
   const formatDate = useFormatDate();
   const formatNumber = useFormatNumber();
-  const locale = useMe().config.locale;
-  const can = useCan();
   const query = useProperty(propertyId);
-  const directory = useAgencyDirectory({ enabled: can('agency.list') });
   const property = query.data;
 
   const { tab = 'details', from, ...filters } = search;
@@ -81,24 +75,6 @@ export function PropertyDetailScreen({
     );
   }
 
-  const agencyName = (id: string | null) =>
-    (id ? directory.byId.get(id) : undefined) ?? es.properties.unknownAgency;
-
-  const historyColumns: Column<HistoryEntry>[] = [
-    { id: 'date', header: text.history.columns.date, cell: (h) => formatDate(h.changedAt) },
-    {
-      id: 'field',
-      header: text.history.columns.field,
-      cell: (h) => lookup(text.history.fields, h.field),
-    },
-    {
-      id: 'change',
-      header: text.history.columns.change,
-      cell: (h) =>
-        `${formatHistoryValue(h.field, h.oldValue, locale)} → ${formatHistoryValue(h.field, h.newValue, locale)}`,
-    },
-    { id: 'agency', header: text.history.columns.agency, cell: (h) => agencyName(h.agencyId) },
-  ];
   const documentColumns: Column<PropertyDocument>[] = [
     { id: 'name', header: text.documents.columns.name, cell: (d) => d.fileName },
     {
@@ -146,15 +122,7 @@ export function PropertyDetailScreen({
           <PropertyDetailsTab property={property} />
         </TabsContent>
         <TabsContent value="history">
-          <Section title={text.sections.history}>
-            <DataTable
-              columns={historyColumns}
-              rows={property.history}
-              getRowKey={(h) => `${h.changedAt}-${h.field}`}
-              caption={text.history.caption}
-              empty={{ title: text.history.empty }}
-            />
-          </Section>
+          <PropertyTimeline property={property} />
         </TabsContent>
         <TabsContent value="documents">
           <Section title={text.sections.documents}>

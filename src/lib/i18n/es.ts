@@ -401,7 +401,12 @@ export const es = {
           change: 'Cambio',
           agency: 'Agencia',
         },
-        fields: { list_price: 'Precio de lista', status: 'Estado', editor: 'Editor' },
+        fields: {
+          list_price: 'Precio de lista',
+          offered_commission: 'Comisión ofrecida',
+          status: 'Estado',
+          editor: 'Inmobiliaria editora',
+        },
         none: '—',
       },
       documents: {
