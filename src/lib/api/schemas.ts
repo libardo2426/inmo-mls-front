@@ -20,6 +20,8 @@ import {
   zModerationQueuePageResponse,
   zProblemDetails,
   zPropertyDetailResponse,
+  zCreatedReportResponse,
+  zCreateReportBody,
   zDocumentDownloadResponse,
   zPropertyDefinitionsResponse,
   zPropertyListPageResponse,
@@ -31,6 +33,10 @@ export const meResponseSchema = zMeResponse;
 export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
 export const propertyTypesSchema = zPropertyTypesResponse;
+export const createReportBodySchema = zCreateReportBody;
+export const createdReportSchema = zCreatedReportResponse;
+export type CreateReportBody = z.infer<typeof createReportBodySchema>;
+export type CreatedReport = z.infer<typeof createdReportSchema>;
 export const documentDownloadSchema = zDocumentDownloadResponse;
 export type DocumentDownload = z.infer<typeof documentDownloadSchema>;
 export const propertyDefinitionsSchema = zPropertyDefinitionsResponse;

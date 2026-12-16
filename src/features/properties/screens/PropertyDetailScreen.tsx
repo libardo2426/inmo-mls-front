@@ -7,12 +7,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
+import { useMe } from '@/lib/permissions';
 import { PropertyDetailsTab } from '../components/PropertyDetailsTab';
 import { PropertyDocumentsTab } from '../components/PropertyDocumentsTab';
 import { PropertyGallery } from '../components/PropertyGallery';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { PropertyTimeline } from '../components/PropertyTimeline';
+import { ReportPropertyDialog } from '../components/ReportPropertyDialog';
 import { useProperty } from '../hooks/useProperty';
+import { canReportProperty } from '../report-rules';
 import { DETAIL_TABS, type DetailSearch, type DetailTab } from '../model';
 
 const text = es.properties.detail;
@@ -26,6 +29,7 @@ export function PropertyDetailScreen({
   search: DetailSearch;
 }) {
   const navigate = useNavigate();
+  const me = useMe();
   const query = useProperty(propertyId);
   const property = query.data;
 
@@ -80,7 +84,14 @@ export function PropertyDetailScreen({
       <PageHeader title={property.uniqueIdentifier} backLink={back} />
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-start">
         <PropertyGallery photos={property.media.photos} />
-        <PropertySummaryPanel property={property} />
+        <PropertySummaryPanel
+          property={property}
+          actions={
+            canReportProperty(me, property) ? (
+              <ReportPropertyDialog key={propertyId} propertyId={propertyId} />
+            ) : null
+          }
+        />
       </div>
       <Tabs value={tab} onValueChange={changeTab}>
         <TabsList className="max-w-full overflow-x-auto">

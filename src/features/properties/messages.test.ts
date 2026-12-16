@@ -13,6 +13,10 @@ describe('propertyErrorText', () => {
     ['red', new NetworkError(new Error('offline')), t.network],
     ['otro', new Error('boom'), t.generic],
     ['500', api(500, 'internal'), t.generic],
+    ['reporte repetido', api(409, 'duplicate_open_report'), t.duplicateReport],
+    ['ficha propia', api(422, 'own_property_report'), t.ownProperty],
+    ['ficha propia con 403', api(403, 'own_property_report'), t.ownProperty],
+    ['422', api(422, 'validation_failed'), t.validation],
   ])('%s', (_, error, expected) => {
     expect(propertyErrorText(error)).toBe(expected);
   });

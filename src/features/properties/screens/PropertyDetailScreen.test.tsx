@@ -577,6 +577,134 @@ describe('ficha: documentos', () => {
   });
 });
 
+describe('ficha: reportar', () => {
+  const r = es.properties.report;
+  const REPORTER = meWithPermissions({
+    'property.read': 'network',
+    'property_report.create': 'own',
+  });
+  function reports(
+    respond: Respond = () =>
+      HttpResponse.json({ reportId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5d01' }, { status: 201 }),
+  ) {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(`*/v1/properties/${ID}/reports`, async ({ request }) => {
+        bodies.push(await request.json());
+        return respond();
+      }),
+    );
+    return bodies;
+  }
+  async function openDialog() {
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    await userEvent.click(screen.getByRole('button', { name: r.open }));
+    return within(await screen.findByRole('dialog', { name: r.title }));
+  }
+  async function choose(dialog: ReturnType<typeof within>, reason: string) {
+    await userEvent.click(dialog.getByRole('combobox', { name: r.reason }));
+    await userEvent.click(await screen.findByRole('option', { name: reason }));
+  }
+
+  it('read_only no ve Reportar', async () => {
+    setup(ok(), { me: meWithPermissions({ 'property.read': 'network' }) });
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(screen.queryByRole('button', { name: r.open })).not.toBeInTheDocument();
+  });
+
+  it('en una ficha propia no aparece Reportar', async () => {
+    setup(ok({ mandates: [{ ...detail.mandates[0], mine: true, active: true }] }), {
+      me: REPORTER,
+    });
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(screen.queryByRole('button', { name: r.open })).not.toBeInTheDocument();
+  });
+
+  it('no se puede enviar sin motivo ni con mensaje en blanco', async () => {
+    setup(ok(), { me: REPORTER });
+    const dialog = await openDialog();
+    const submit = dialog.getByRole('button', { name: r.submit });
+    expect(submit).toBeDisabled();
+    await userEvent.type(dialog.getByRole('textbox', { name: r.message }), 'El precio está mal');
+    expect(submit).toBeDisabled();
+    await choose(dialog, r.reasons.wrong_data);
+    expect(submit).toBeEnabled();
+    await userEvent.clear(dialog.getByRole('textbox', { name: r.message }));
+    await userEvent.type(dialog.getByRole('textbox', { name: r.message }), '   ');
+    expect(submit).toBeDisabled();
+  });
+
+  it('un mensaje de más de 2000 caracteres bloquea el envío', async () => {
+    setup(ok(), { me: REPORTER });
+    const dialog = await openDialog();
+    await choose(dialog, r.reasons.other);
+    fireEvent.change(dialog.getByRole('textbox', { name: r.message }), {
+      target: { value: 'x'.repeat(2001) },
+    });
+    expect(dialog.getByRole('button', { name: r.submit })).toBeDisabled();
+  });
+
+  it('relatedPropertyId solo se muestra y se envía con motivo duplicate', async () => {
+    setup(ok(), { me: REPORTER });
+    const bodies = reports();
+    const dialog = await openDialog();
+    expect(dialog.queryByRole('textbox', { name: r.related })).not.toBeInTheDocument();
+    await choose(dialog, r.reasons.duplicate);
+    await userEvent.type(
+      dialog.getByRole('textbox', { name: r.related }),
+      '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5d02',
+    );
+    await choose(dialog, r.reasons.other);
+    expect(dialog.queryByRole('textbox', { name: r.related })).not.toBeInTheDocument();
+    await userEvent.type(dialog.getByRole('textbox', { name: r.message }), 'Algo raro');
+    await userEvent.click(dialog.getByRole('button', { name: r.submit }));
+    await waitFor(() => expect(bodies).toEqual([{ reason: 'other', message: 'Algo raro' }]));
+  });
+
+  it('un id que no es UUID bloquea el envío con mensaje', async () => {
+    setup(ok(), { me: REPORTER });
+    const dialog = await openDialog();
+    await choose(dialog, r.reasons.duplicate);
+    await userEvent.type(dialog.getByRole('textbox', { name: r.message }), 'Es la misma casa');
+    await userEvent.type(dialog.getByRole('textbox', { name: r.related }), 'abc');
+    expect(dialog.getByText(r.relatedInvalid)).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: r.submit })).toBeDisabled();
+  });
+
+  it('éxito: POST con el mensaje recortado, cierra el diálogo y muestra confirmación', async () => {
+    setup(ok(), { me: REPORTER });
+    const bodies = reports();
+    const dialog = await openDialog();
+    await choose(dialog, r.reasons.already_sold);
+    await userEvent.type(dialog.getByRole('textbox', { name: r.message }), '  Se vendió ayer  ');
+    await userEvent.click(dialog.getByRole('button', { name: r.submit }));
+    expect(await screen.findByText(r.done)).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(bodies).toEqual([{ reason: 'already_sold', message: 'Se vendió ayer' }]);
+  });
+
+  it.each([
+    [409, 'duplicate_open_report', es.properties.errors.duplicateReport],
+    [429, 'rate_limited', es.properties.errors.rateLimited(0)],
+    [422, 'own_property_report', es.properties.errors.ownProperty],
+  ])(
+    '%s %s muestra su mensaje y el diálogo sigue abierto con lo escrito',
+    async (status, code, message) => {
+      setup(ok(), { me: REPORTER });
+      reports(problem(status, code));
+      const dialog = await openDialog();
+      await choose(dialog, r.reasons.other);
+      await userEvent.type(dialog.getByRole('textbox', { name: r.message }), 'Mi mensaje');
+      await userEvent.click(dialog.getByRole('button', { name: r.submit }));
+      expect(await dialog.findByRole('alert')).toHaveTextContent(message);
+      expect(dialog.getByRole('textbox', { name: r.message })).toHaveValue('Mi mensaje');
+    },
+  );
+});
+
 describe('ficha: estados', () => {
   it('mientras carga muestra el estado de carga', async () => {
     let release: () => void = () => undefined;

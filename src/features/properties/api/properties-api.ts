@@ -3,9 +3,12 @@ import { MINOR_UNIT_DECIMALS } from '../format-money';
 import type { PropertyFilters } from '../model';
 import { propertyDetailSchema, type PropertyDetail } from './property-detail-schema';
 import {
+  createdReportSchema,
   documentDownloadSchema,
   propertyDefinitionsSchema,
   propertyListPageSchema,
+  type CreatedReport,
+  type CreateReportBody,
   type DocumentDownload,
   propertyTypesSchema,
   type PropertyDefinitions,
@@ -27,6 +30,7 @@ export type PropertiesApi = {
   types(signal?: AbortSignal): Promise<PropertyTypeOption[]>;
   definitions(code: string, signal?: AbortSignal): Promise<PropertyDefinitions>;
   downloadDocument(id: string): Promise<DocumentDownload>;
+  report(id: string, body: CreateReportBody): Promise<CreatedReport>;
 };
 
 /** Cliente de `/v1/properties*` (solo lectura) sobre el cliente HTTP único. */
@@ -68,6 +72,14 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
         host: 'country',
         path: `/documents/${encodeURIComponent(id)}/download`,
         schema: documentDownloadSchema,
+      }),
+    report: (id, body) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/reports`,
+        method: 'POST',
+        body,
+        schema: createdReportSchema,
       }),
     get: (id, signal) =>
       http.request({
