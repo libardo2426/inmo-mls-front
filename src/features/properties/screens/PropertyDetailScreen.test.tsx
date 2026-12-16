@@ -378,11 +378,41 @@ describe('ficha: pestañas y navegación', () => {
     expect(back.getAttribute('href')).not.toContain('tab=');
   });
 
-  it('from=mine vuelve a /mis-inmuebles', async () => {
+  it('from=mine vuelve a /mis-inmuebles conservando los filtros y sin la pestaña', async () => {
     setup();
-    mountApp(`/inmuebles/${ID}?from=mine`);
+    mountApp(`/inmuebles/${ID}?from=mine&operation=sale&tab=history`);
     await loaded();
-    expect(screen.getByRole('link', { name: t.back })).toHaveAttribute('href', '/mis-inmuebles');
+    expect(screen.getByRole('link', { name: t.back })).toHaveAttribute(
+      'href',
+      '/mis-inmuebles?operation=sale',
+    );
+  });
+});
+
+describe('ficha: términos privados', () => {
+  it.each([
+    ['porcentaje', { kind: 'percent', value: '3.5' }, /3,5\s%/],
+    ['valor fijo', { kind: 'amount', value: '1500000.50' }, /1\.500\.000,50/],
+  ])('la comisión en %s usa el locale de la sesión', async (_, commission, expected) => {
+    setup(
+      ok({
+        mandates: [
+          {
+            ...detail.mandates[0],
+            privateTerms: {
+              currency: 'COP',
+              netPrice: null,
+              minPrice: null,
+              ownerContact: null,
+              commission,
+            },
+          },
+        ],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(await region(t.sections.mandates)).toHaveTextContent(expected);
   });
 });
 
@@ -431,6 +461,27 @@ describe('ficha: historial', () => {
     const list = await timeline();
     expect(list).toHaveTextContent('nuevo_campo');
     expect(list).not.toHaveTextContent('[object Object]');
+  });
+
+  it('el precio del alta llega sin moneda: se muestra con la del precio de lista y su operación', async () => {
+    setup(
+      ok({
+        listPrices: [{ operation: 'sale', price: { amountMinor: '45000000000', currency: 'COP' } }],
+        history: [
+          entry(
+            'list_price',
+            null,
+            { operation: 'sale', amountMinor: '45000000000' },
+            '2026-10-21T10:00:00.000Z',
+          ),
+        ],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}?tab=history`);
+    await loaded();
+    const list = await timeline();
+    expect(list).toHaveTextContent('450.000.000');
+    expect(list).toHaveTextContent(`${t.history.fields.list_price} · ${t.operations.sale}`);
   });
 
   it('la comisión tiene su etiqueta', async () => {
@@ -517,11 +568,50 @@ describe('ficha: documentos', () => {
     expect(calls).toEqual([]);
   });
 
-  it('Descargar abre la url recibida', async () => {
+  const fakeTab = () => ({
+    opener: window as unknown,
+    location: { href: '' },
+    close: vi.fn(),
+  });
+
+  it('Descargar abre la pestaña dentro del clic y la lleva a la url recibida', async () => {
+    setup();
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get('*/v1/documents/:id/download', async () => {
+        await gate;
+        return HttpResponse.json({
+          url: 'https://files.test/escritura.pdf?sig=1',
+          expiresInSeconds: 60,
+          fileName: 'escritura.pdf',
+          contentType: 'application/pdf',
+        });
+      }),
+    );
+    const tab = fakeTab();
+    const spy = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    try {
+      const docs = within(await open());
+      await userEvent.click(docs.getByRole('button', { name }));
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(tab.location.href).toBe('');
+      release();
+      await waitFor(() => expect(tab.location.href).toBe('https://files.test/escritura.pdf?sig=1'));
+      expect(tab.opener).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('si el navegador no deja abrir la pestaña, usa un enlace', async () => {
     setup();
     downloads();
+    const open_ = vi.spyOn(window, 'open').mockReturnValue(null);
     const clicked: HTMLAnchorElement[] = [];
-    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
       clicked.push(this);
@@ -531,27 +621,25 @@ describe('ficha: documentos', () => {
       await userEvent.click(docs.getByRole('button', { name }));
       await waitFor(() => expect(clicked).toHaveLength(1));
       expect(clicked[0]?.href).toBe('https://files.test/escritura.pdf?sig=1');
-      expect(clicked[0]?.download).toBe('escritura.pdf');
-      expect(clicked[0]?.target).toBe('_blank');
       expect(clicked[0]?.rel).toBe('noopener noreferrer');
     } finally {
-      spy.mockRestore();
+      click.mockRestore();
+      open_.mockRestore();
     }
   });
 
   it('dos descargas del mismo documento hacen dos peticiones', async () => {
     setup();
     const calls = downloads();
-    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const spy = vi.spyOn(window, 'open').mockImplementation(() => fakeTab() as unknown as Window);
     try {
       const docs = within(await open());
       const button = docs.getByRole('button', { name });
       await userEvent.click(button);
-      await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(calls).toHaveLength(1));
       await waitFor(() => expect(button).toBeEnabled());
       await userEvent.click(button);
-      await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
-      expect(calls).toEqual([doc.id, doc.id]);
+      await waitFor(() => expect(calls).toEqual([doc.id, doc.id]));
     } finally {
       spy.mockRestore();
     }
@@ -563,12 +651,19 @@ describe('ficha: documentos', () => {
   ])('un %s muestra un mensaje en español y la lista sigue visible', async (status, code) => {
     setup();
     downloads(problem(status, code));
-    const docs = within(await open());
-    await userEvent.click(docs.getByRole('button', { name }));
-    expect(await docs.findByRole('alert')).toHaveTextContent(
-      status === 403 ? es.properties.errors.forbidden : es.properties.errors.notFound,
-    );
-    expect(docs.getByText('escritura.pdf')).toBeVisible();
+    const tab = fakeTab();
+    const spy = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    try {
+      const docs = within(await open());
+      await userEvent.click(docs.getByRole('button', { name }));
+      expect(await docs.findByRole('alert')).toHaveTextContent(
+        status === 403 ? es.properties.errors.forbidden : es.properties.errors.notFound,
+      );
+      expect(docs.getByText('escritura.pdf')).toBeVisible();
+      expect(tab.close).toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('sin documentos muestra el estado vacío', async () => {

@@ -25,6 +25,15 @@ function Territory({ code }: { code: string }) {
 function PrivateTerms({ terms, locale }: { terms: Terms; locale: string }) {
   const money = (value: { amountMinor: string; currency: string }) =>
     formatMinorAmount(value.amountMinor, value.currency, locale);
+  const commission = ({ kind, value }: NonNullable<Terms['commission']>) =>
+    kind === 'percent'
+      ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(Number(value))} %`
+      : new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: terms.currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 4,
+        }).format(Number(value));
   const contact = terms.ownerContact;
   return (
     <div className="flex flex-col gap-1">
@@ -38,9 +47,7 @@ function PrivateTerms({ terms, locale }: { terms: Terms; locale: string }) {
         ) : null}
         {terms.commission ? (
           <DescriptionItem label={t.notes.commission}>
-            {terms.commission.kind === 'percent'
-              ? `${terms.commission.value} %`
-              : `${terms.commission.value} ${terms.currency}`}
+            {commission(terms.commission)}
           </DescriptionItem>
         ) : null}
         {contact ? (

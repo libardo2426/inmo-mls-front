@@ -36,7 +36,7 @@ export function PropertyDetailScreen({
   const { tab = 'details', from, ...filters } = search;
   const back =
     from === 'mine' ? (
-      <Link to="/mis-inmuebles" className="type-data underline">
+      <Link to="/mis-inmuebles" search={filters} className="type-data underline">
         {text.back}
       </Link>
     ) : (

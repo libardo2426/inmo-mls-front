@@ -186,7 +186,7 @@ describe('búsqueda de inmuebles', () => {
     setup({ respond: empty });
     mountApp('/inmuebles');
     await openFilters();
-    const min = screen.getByRole('spinbutton', { name: t.priceMin });
+    const min = screen.getByRole('textbox', { name: t.priceMin });
     expect(min).toBeDisabled();
     await userEvent.click(screen.getByRole('combobox', { name: t.operation }));
     await userEvent.click(
@@ -227,7 +227,7 @@ describe('búsqueda de inmuebles', () => {
     mountApp('/inmuebles?operation=sale');
     await screen.findByText(es.properties.list.emptyTitle);
     await openFilters();
-    await userEvent.type(screen.getByRole('spinbutton', { name: t.priceMax }), '450000000');
+    await userEvent.type(screen.getByRole('textbox', { name: t.priceMax }), '450000000');
     await userEvent.click(screen.getByRole('button', { name: t.apply }));
     await waitFor(() => expect(seen.at(-1)?.searchParams.get('priceMax')).toBe('45000000000'));
   });
@@ -361,4 +361,74 @@ describe('búsqueda de inmuebles', () => {
     expect(await screen.findByText(es.states.forbiddenTitle)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: es.nav.properties })).not.toBeInTheDocument();
   });
+});
+
+describe('filtros: lo que no se puede aplicar se avisa', () => {
+  function mount() {
+    const { seen } = setup();
+    mountApp('/inmuebles?operation=sale');
+    return seen;
+  }
+  const openPanel = async () => {
+    await screen.findByRole('link', { name: /50C-1557984/ }, { timeout: 20_000 });
+    await userEvent.click(screen.getByRole('button', { name: es.properties.search.filters }));
+  };
+  const apply = () =>
+    userEvent.click(screen.getByRole('button', { name: es.properties.search.apply }));
+  const e = es.properties.search.invalid;
+
+  it('acepta el precio escrito con separador de miles', async () => {
+    const seen = mount();
+    await openPanel();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: es.properties.search.priceMax }),
+      '450.000.000',
+    );
+    await apply();
+    await waitFor(() => expect(seen.at(-1)?.searchParams.get('priceMax')).toBe('45000000000'));
+  }, 30_000);
+
+  it.each([
+    ['priceMax', 'textbox', 'mucho', e.integer],
+    ['bedroomsMin', 'spinbutton', '2.5', e.integer],
+  ] as const)(
+    '%s = %s muestra el error y no aplica',
+    async (key, role, value, message) => {
+      const seen = mount();
+      await openPanel();
+      const before = seen.length;
+      await userEvent.type(screen.getByRole(role, { name: es.properties.search[key] }), value);
+      await apply();
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(seen).toHaveLength(before);
+    },
+    30_000,
+  );
+
+  it('máximo menor que mínimo muestra el error y no aplica', async () => {
+    const seen = mount();
+    await openPanel();
+    const before = seen.length;
+    await userEvent.type(
+      screen.getByRole('spinbutton', { name: es.properties.search.bedroomsMin }),
+      '5',
+    );
+    await userEvent.type(
+      screen.getByRole('spinbutton', { name: es.properties.search.bedroomsMax }),
+      '2',
+    );
+    await apply();
+    expect(await screen.findByText(e.range)).toBeVisible();
+    expect(seen).toHaveLength(before);
+  }, 30_000);
+
+  it('una búsqueda de una letra avisa que faltan caracteres', async () => {
+    mount();
+    await screen.findByRole('link', { name: /50C-1557984/ }, { timeout: 20_000 });
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: es.properties.search.query }),
+      'a{Enter}',
+    );
+    expect(await screen.findByText(e.query)).toBeVisible();
+  }, 30_000);
 });

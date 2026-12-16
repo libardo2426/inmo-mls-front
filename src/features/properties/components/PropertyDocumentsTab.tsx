@@ -22,16 +22,16 @@ function DownloadButton({
   document: PropertyDocument;
   onError: (error: unknown) => void;
 }) {
-  const download = useDownloadDocument();
+  const { download, isPending } = useDownloadDocument();
   return (
     <Button
       variant="outline"
       size="sm"
-      disabled={download.isPending}
+      disabled={isPending}
       aria-label={t.documents.downloadFor(document.fileName)}
       onClick={() => {
         onError(null);
-        download.mutate(document.id, { onError });
+        download(document.id, { onError });
       }}
     >
       <DownloadIcon aria-hidden="true" />

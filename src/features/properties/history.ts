@@ -11,7 +11,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Texto de un valor del historial (`oldValue`/`newValue` llegan sin tipo). Nunca devuelve
  * `[object Object]`: lo que no se reconoce se muestra como «—».
  */
-export function formatHistoryValue(field: string, value: unknown, locale: string): string {
+export function formatHistoryValue(
+  field: string,
+  value: unknown,
+  locale: string,
+  /** Moneda para los importes que el backend guardó sin ella (el precio del alta). */
+  currencyFor: (operation: unknown) => string | undefined = () => undefined,
+): string {
   if (value === null || value === undefined) return NONE;
   if (typeof value === 'string') {
     if (field === 'status') {
@@ -27,8 +33,10 @@ export function formatHistoryValue(field: string, value: unknown, locale: string
     if (value.kind === 'percentage' && typeof value.basisPoints === 'number') {
       return `${new Intl.NumberFormat(locale).format(value.basisPoints / 100)} %`;
     }
-    if (typeof value.amountMinor === 'string' && typeof value.currency === 'string') {
-      return formatMinorAmount(value.amountMinor, value.currency, locale);
+    if (typeof value.amountMinor === 'string') {
+      const currency =
+        typeof value.currency === 'string' ? value.currency : currencyFor(value.operation);
+      if (currency) return formatMinorAmount(value.amountMinor, currency, locale);
     }
     if (typeof value.name === 'string') return value.name;
   }
@@ -53,4 +61,12 @@ export function agencyNameFor(
   ];
   const found = refs.find((ref) => ref?.id === id && ref.name !== '');
   return found?.name ?? directory.get(id) ?? es.properties.unknownAgency;
+}
+
+/** Operación (venta o arriendo) a la que se refiere una entrada del historial, si la trae. */
+export function historyOperation(...values: unknown[]): string | undefined {
+  for (const value of values) {
+    if (isRecord(value) && typeof value.operation === 'string') return value.operation;
+  }
+  return undefined;
 }

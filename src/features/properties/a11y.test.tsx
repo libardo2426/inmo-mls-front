@@ -60,7 +60,11 @@ describe('accesibilidad de inmuebles', () => {
     expect(screen.getByRole('combobox', { name: es.properties.search.sort })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: es.properties.search.filters }));
     const form = within(screen.getByRole('form', { name: es.properties.search.filters }));
-    for (const control of [...form.getAllByRole('combobox'), ...form.getAllByRole('spinbutton')]) {
+    for (const control of [
+      ...form.getAllByRole('combobox'),
+      ...form.getAllByRole('spinbutton'),
+      ...form.getAllByRole('textbox'),
+    ]) {
       expect(control, control.outerHTML).toHaveAccessibleName();
     }
     for (const button of form.getAllByRole('button')) {

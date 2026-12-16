@@ -266,6 +266,12 @@ export const es = {
       filters: 'Filtros',
       filtersHelp: 'Ajuste los filtros y pulse Aplicar.',
       apply: 'Aplicar',
+      invalid: {
+        integer: 'Escriba un número entero, sin decimales.',
+        number: 'Escriba un número válido.',
+        range: 'El máximo no puede ser menor que el mínimo.',
+        query: 'Escriba al menos 2 caracteres para buscar.',
+      },
       clear: 'Limpiar',
       sort: 'Ordenar por',
       defaultSort: 'Predeterminado',

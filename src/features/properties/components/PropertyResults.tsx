@@ -50,22 +50,28 @@ function SearchBox({ value, onSubmit }: { value: string; onSubmit: (value: strin
   const id = useId();
   const [text, setText] = useState(value);
   const [last, setLast] = useState(value);
+  const [tooShort, setTooShort] = useState(false);
   if (value !== last) {
     setLast(value);
     setText(value);
   }
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSubmit(text);
+    const short = text.trim().length === 1;
+    setTooShort(short);
+    if (!short) onSubmit(text);
   };
   return (
-    <form role="search" onSubmit={submit} className="flex min-w-0 flex-1 gap-2">
+    <form role="search" onSubmit={submit} className="flex min-w-0 flex-1 flex-wrap gap-2">
       <label htmlFor={id} className="sr-only">
         {t.query}
       </label>
       <Input
         id={id}
         type="search"
+        className="min-w-0 flex-1"
+        aria-invalid={tooShort}
+        aria-describedby={tooShort ? `${id}-error` : undefined}
         placeholder={t.queryPlaceholder}
         maxLength={200}
         value={text}
@@ -74,6 +80,11 @@ function SearchBox({ value, onSubmit }: { value: string; onSubmit: (value: strin
       <Button type="submit" variant="outline" size="icon" aria-label={t.submit}>
         <SearchIcon aria-hidden="true" />
       </Button>
+      {tooShort ? (
+        <p id={`${id}-error`} role="alert" className="text-destructive w-full text-xs">
+          {t.invalid.query}
+        </p>
+      ) : null}
     </form>
   );
 }

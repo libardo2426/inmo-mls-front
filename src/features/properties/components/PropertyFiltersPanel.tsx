@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { es } from '@/lib/i18n/es';
+import { useMe } from '@/lib/permissions';
 import { MunicipalitySelect } from '@/lib/territory/MunicipalitySelect';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import { useAgencyDirectory } from '../hooks/useAgencyDirectory';
@@ -52,6 +53,50 @@ function fromDraft(draft: Draft): Partial<Record<keyof PropertyFilters, unknown>
   for (const key of TEXT_FIELDS) patch[key] = draft[key] || undefined;
   for (const key of NUMERIC_FIELDS) patch[key] = draft[key] ? Number(draft[key]) : undefined;
   return patch;
+}
+
+type NumericField = (typeof NUMERIC_FIELDS)[number];
+type Errors = Partial<Record<NumericField, string>>;
+
+const PRICE_FIELDS: readonly string[] = ['priceMin', 'priceMax'];
+const INTEGER_FIELDS: readonly string[] = [
+  ...PRICE_FIELDS,
+  'bedroomsMin',
+  'bedroomsMax',
+  'bathroomsMin',
+  'bathroomsMax',
+];
+
+/** Lo que se escribió, sin el separador de miles del locale en los precios. */
+function normalize(key: NumericField, raw: string, locale: string): string {
+  if (!PRICE_FIELDS.includes(key)) return raw;
+  const group = new Intl.NumberFormat(locale)
+    .formatToParts(1_000_000)
+    .find((part) => part.type === 'group')?.value;
+  const text = raw.replace(/\s/g, '');
+  return group ? text.split(group).join('') : text;
+}
+
+/** Errores del borrador: la URL descartaría estos valores en silencio, así que se avisan antes. */
+function validate(draft: Draft, badInput: ReadonlySet<string>): Errors {
+  const errors: Errors = {};
+  for (const key of NUMERIC_FIELDS) {
+    if (PRICE_FIELDS.includes(key) && !draft.operation) continue;
+    const raw = draft[key];
+    if (badInput.has(key)) errors[key] = t.invalid.number;
+    else if (!raw) continue;
+    else if (INTEGER_FIELDS.includes(key) && !/^\d+$/.test(raw)) errors[key] = t.invalid.integer;
+    else if (!Number.isFinite(Number(raw)) || Number(raw) < 0) errors[key] = t.invalid.number;
+  }
+  for (let i = 0; i < NUMERIC_FIELDS.length; i += 2) {
+    const min = NUMERIC_FIELDS[i];
+    const max = NUMERIC_FIELDS[i + 1];
+    if (!min || !max || errors[min] || errors[max]) continue;
+    if (draft[min] && draft[max] && Number(draft[max]) < Number(draft[min])) {
+      errors[max] = t.invalid.range;
+    }
+  }
+  return errors;
 }
 
 function SelectField({
@@ -148,28 +193,50 @@ type Props = {
 export function PropertyFiltersPanel({ filters, showAgency, onApply, onClear }: Props) {
   const id = useId();
   const [draft, setDraft] = useState(() => toDraft(filters));
+  const [errors, setErrors] = useState<Errors>({});
+  const { locale } = useMe().config;
   const types = usePropertyTypes();
   const set = (key: string) => (value: string) => setDraft((d) => ({ ...d, [key]: value }));
 
-  const number = (key: (typeof NUMERIC_FIELDS)[number], disabled = false) => (
+  const number = (key: NumericField, disabled = false) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`${id}-${key}`}>{t[key]}</Label>
       <Input
         id={`${id}-${key}`}
-        type="number"
-        min={0}
-        step="any"
-        inputMode="numeric"
+        name={key}
+        {...(PRICE_FIELDS.includes(key)
+          ? { type: 'text' }
+          : { type: 'number', min: 0, step: 'any' })}
+        inputMode={INTEGER_FIELDS.includes(key) ? 'numeric' : 'decimal'}
         disabled={disabled}
+        aria-invalid={errors[key] !== undefined}
+        aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
         value={draft[key] ?? ''}
         onChange={(event) => set(key)(event.target.value)}
       />
+      {errors[key] ? (
+        <p id={`${id}-${key}-error`} role="alert" className="text-destructive text-xs">
+          {errors[key]}
+        </p>
+      ) : null}
     </div>
   );
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onApply(fromDraft(draft));
+    // Un `type="number"` con texto que no es número entrega `value` vacío: solo lo delata validity.
+    const badInput = new Set(
+      [...event.currentTarget.querySelectorAll('input')]
+        .filter((input) => input.validity.badInput)
+        .map((input) => input.name),
+    );
+    const clean: Draft = { ...draft };
+    for (const key of NUMERIC_FIELDS) {
+      if (clean[key]) clean[key] = normalize(key, clean[key], locale);
+    }
+    const found = validate(clean, badInput);
+    setErrors(found);
+    if (Object.keys(found).length === 0) onApply(fromDraft(clean));
   };
 
   return (
