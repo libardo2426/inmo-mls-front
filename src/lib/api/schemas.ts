@@ -21,12 +21,15 @@ import {
   zProblemDetails,
   zPropertyDetailResponse,
   zPropertyListPageResponse,
+  zPropertyTypesResponse,
   zTerritoryPageResponse,
 } from './generated/zod.gen';
 
 export const meResponseSchema = zMeResponse;
 export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
+export const propertyTypesSchema = zPropertyTypesResponse;
+export type PropertyTypeOption = z.infer<typeof propertyTypesSchema>['items'][number];
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;
 export const agencyWithWarningsSchema = zAgencyWithWarningsResponse;

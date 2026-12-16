@@ -4,5 +4,6 @@ import type { PropertyFilters } from '../model';
 export const propertyKeys = {
   all: ['properties'] as const,
   list: (filters: PropertyFilters) => ['properties', 'list', filters] as const,
+  types: ['properties', 'types'] as const,
   detail: (id: string) => ['properties', 'detail', id] as const,
 };

@@ -10,7 +10,7 @@ const DIRECTORY_LIMIT = 100;
  * (sin `status` el backend da solo `pending`), para no perder las suspendidas o terminadas; el selector usa solo `active`.
  * Pide el endpoint directo: una feature no importa de otra (regla de lint). Un fallo aquí no debe bloquear a quien lo consume: `isError` avisa y `byId` queda vacío.
  */
-export function useAgencyDirectory(): {
+export function useAgencyDirectory({ enabled }: { enabled: boolean }): {
   agencies: AgencySummary[];
   activeAgencies: AgencySummary[];
   byId: Map<string, string>;
@@ -29,6 +29,8 @@ export function useAgencyDirectory(): {
         signal,
       }),
     staleTime: 60_000,
+    // Solo quien tiene `agency.list` puede pedir el directorio.
+    enabled,
   });
   return useMemo(() => {
     const agencies = query.data?.items ?? [];

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -9,292 +9,330 @@ import { server } from '@/test/server';
 
 const AGENCY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 const READER = meWithPermissions({ 'property.read': 'network', 'agency.list': 'network' });
+const t = es.properties.search;
 
-function useMe(me = READER) {
-  server.use(http.get('*/v1/me', () => HttpResponse.json(me)));
-}
+type Item = ReturnType<typeof propertyListItemFixture>;
 
-function useProperties(respond: (url: URL) => Response) {
+function setup({
+  me = READER,
+  respond = () => page([propertyListItemFixture()]),
+}: { me?: typeof READER; respond?: (url: URL) => Response | Promise<Response> } = {}) {
   const seen: URL[] = [];
+  const agencyRequests: URL[] = [];
   server.use(
+    http.get('*/v1/me', () => HttpResponse.json(me)),
     http.get('*/v1/properties', ({ request }) => {
       const url = new URL(request.url);
       seen.push(url);
       return respond(url);
     }),
-  );
-  return seen;
-}
-
-function useAgencies(respond: () => Response = () => agenciesOk()) {
-  server.use(http.get('*/v1/agencies', respond));
-}
-
-const agenciesOk = () =>
-  HttpResponse.json({
-    items: [
-      agencySummaryFixture({ id: AGENCY_ID, tradeName: 'Inmobiliaria Demo', status: 'active' }),
-      agencySummaryFixture({
-        id: '0192a3b4-0000-7000-8000-0000000000aa',
-        tradeName: 'Agencia Suspendida',
-        status: 'suspended',
-      }),
-    ],
-    nextCursor: null,
-  });
-
-const empty = () => HttpResponse.json({ items: [], nextCursor: null });
-
-function useTerritory() {
-  server.use(
-    http.get('*/v1/territory/units/co/:level', () =>
-      HttpResponse.json({ items: [], nextCursor: null }),
-    ),
-  );
-}
-
-describe('listado de inmuebles', () => {
-  it('lista el inmueble con sus celdas y un enlace a la ficha', async () => {
-    useMe();
-    useAgencies();
-    useTerritory();
-    const item = propertyListItemFixture();
-    useProperties(() => HttpResponse.json({ items: [item], nextCursor: null }));
-    mountApp('/inmuebles');
-    const link = await screen.findByRole('link', { name: '50C-1557984' });
-    expect(link).toHaveAttribute('href', expect.stringContaining(`/inmuebles/${item.id}`));
-    const row = link.closest('tr') as HTMLElement;
-    expect(within(row).getByText(es.properties.types.apartment)).toBeInTheDocument();
-    expect(within(row).getByText(es.properties.status.active)).toBeInTheDocument();
-    expect(within(row).getByText('Calle 1 # 2-3')).toBeInTheDocument();
-    expect(await within(row).findByText('Inmobiliaria Demo')).toBeInTheDocument();
-    expect(within(row).getByText('31/10/2026')).toBeInTheDocument();
-  });
-
-  it('lista un inmueble con ubicación aproximada, que llega sin dirección', async () => {
-    useMe();
-    useAgencies();
-    useTerritory();
-    useProperties(() =>
-      HttpResponse.json({
-        items: [propertyListItemFixture({ address: null, addressVisibility: 'approximate' })],
-        nextCursor: null,
-      }),
-    );
-    mountApp('/inmuebles');
-    const link = await screen.findByRole('link', { name: '50C-1557984' });
-    const row = link.closest('tr') as HTMLElement;
-    expect(within(row).getByText('—')).toBeInTheDocument();
-  });
-
-  it('resuelve el nombre de la agencia editora pidiendo todos los estados', async () => {
-    useMe();
-    useTerritory();
-    // Como el backend: sin `status` devuelve solo las pendientes.
-    server.use(
-      http.get('*/v1/agencies', ({ request }) =>
-        new URL(request.url).searchParams.get('status') === 'all' ? agenciesOk() : empty(),
-      ),
-    );
-    useProperties(() =>
-      HttpResponse.json({ items: [propertyListItemFixture()], nextCursor: null }),
-    );
-    mountApp('/inmuebles');
-    const link = await screen.findByRole('link', { name: '50C-1557984' });
-    const row = link.closest('tr') as HTMLElement;
-    expect(await within(row).findByText('Inmobiliaria Demo')).toBeInTheDocument();
-  });
-
-  it('abre sin filtros y con limit=50', async () => {
-    useMe();
-    useAgencies();
-    const seen = useProperties(empty);
-    mountApp('/inmuebles');
-    await screen.findByText(es.properties.list.emptyTitle);
-    expect(seen[0]?.searchParams.get('limit')).toBe('50');
-    for (const key of ['propertyType', 'status', 'territorialUnitCode', 'agencyId']) {
-      expect(seen[0]?.searchParams.has(key)).toBe(false);
-    }
-  });
-
-  it('descarta los filtros inválidos de la URL y envía los válidos', async () => {
-    useMe();
-    useAgencies();
-    const seen = useProperties(empty);
-    mountApp('/inmuebles?status=raro&agency=x&territory=05001');
-    await screen.findByText(es.properties.list.emptyTitle);
-    const q = seen[0]?.searchParams;
-    expect(q?.has('status')).toBe(false);
-    expect(q?.has('agencyId')).toBe(false);
-    expect(q?.get('territorialUnitCode')).toBe('05001');
-  });
-
-  it('elegir tipo, estado y agencia cambia la URL y la petición', async () => {
-    useMe();
-    useAgencies();
-    const seen = useProperties(empty);
-    const { history } = mountApp('/inmuebles');
-    await screen.findByText(es.properties.list.emptyTitle);
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: es.properties.filters.type }),
-      es.properties.types.house,
-    );
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: es.properties.filters.status }),
-      es.properties.status.active,
-    );
-    await screen.findByRole('option', { name: 'Inmobiliaria Demo' });
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: es.properties.filters.agency }),
-      'Inmobiliaria Demo',
-    );
-    await screen.findByText(es.properties.list.emptyTitle);
-    expect(history.location.search).toContain('type=house');
-    expect(history.location.search).toContain('status=active');
-    expect(history.location.search).toContain(`agency=${AGENCY_ID}`);
-    const q = seen.at(-1)?.searchParams;
-    expect(q?.get('propertyType')).toBe('house');
-    expect(q?.get('status')).toBe('active');
-    expect(q?.get('agencyId')).toBe(AGENCY_ID);
-  });
-
-  it('el selector de agencia ofrece solo las activas', async () => {
-    useMe();
-    useAgencies();
-    useProperties(empty);
-    mountApp('/inmuebles');
-    await screen.findByRole('option', { name: 'Inmobiliaria Demo' });
-    expect(screen.queryByRole('option', { name: 'Agencia Suspendida' })).not.toBeInTheDocument();
-  });
-
-  it('«Cargar más» pide la siguiente página con cursor', async () => {
-    useMe();
-    useAgencies();
-    useTerritory();
-    const seen = useProperties((url) =>
-      url.searchParams.get('cursor') === 'c2'
-        ? HttpResponse.json({
-            items: [
-              propertyListItemFixture({
-                id: '0192a3b4-0000-7000-8000-00000000000b',
-                uniqueIdentifier: 'SEGUNDA-2',
-              }),
-            ],
-            nextCursor: null,
-          })
-        : HttpResponse.json({
-            items: [propertyListItemFixture({ uniqueIdentifier: 'PRIMERA-1' })],
-            nextCursor: 'c2',
-          }),
-    );
-    mountApp('/inmuebles');
-    await screen.findByText('PRIMERA-1');
-    await userEvent.click(screen.getByRole('button', { name: es.states.loadMore }));
-    await screen.findByText('SEGUNDA-2');
-    expect(seen.at(-1)?.searchParams.get('cursor')).toBe('c2');
-    expect(screen.getByText('PRIMERA-1')).toBeInTheDocument();
-  });
-
-  it('una agencia fuera de la lista muestra texto neutro', async () => {
-    useMe();
-    useAgencies();
-    useTerritory();
-    useProperties(() =>
+    http.get('*/v1/property-types', () =>
       HttpResponse.json({
         items: [
-          propertyListItemFixture({ editorAgencyId: '0192a3b4-0000-7000-8000-0000000000ff' }),
+          { code: 'apartment', label: 'Apartamento' },
+          { code: 'house', label: 'Casa' },
+        ],
+      }),
+    ),
+    http.get('*/v1/agencies', ({ request }) => {
+      agencyRequests.push(new URL(request.url));
+      return HttpResponse.json({
+        items: [
+          agencySummaryFixture({ id: AGENCY_ID, tradeName: 'Inmobiliaria Demo', status: 'active' }),
         ],
         nextCursor: null,
+      });
+    }),
+    http.get('*/v1/territory/units/co/municipality', () =>
+      HttpResponse.json({
+        items: [{ code: '05001', name: 'Medellín', level: 'municipality', parentCode: '05' }],
+        nextCursor: null,
       }),
-    );
+    ),
+    http.get('*/v1/territory/units/co/department', () =>
+      HttpResponse.json({
+        items: [{ code: '05', name: 'Antioquia', level: 'department', parentCode: null }],
+        nextCursor: null,
+      }),
+    ),
+  );
+  return { seen, agencyRequests };
+}
+
+const page = (items: Item[], nextCursor: string | null = null) =>
+  HttpResponse.json({ items, nextCursor });
+const empty = () => page([]);
+const problem = (status: number, code: string) =>
+  HttpResponse.json(
+    { title: 'Falló', status, code },
+    { status, headers: { 'content-type': 'application/problem+json' } },
+  );
+
+const card = () => screen.findByRole('link', { name: /50C-1557984/ });
+const openFilters = async () =>
+  userEvent.click(await screen.findByRole('button', { name: t.filters }));
+
+describe('búsqueda de inmuebles', () => {
+  it('muestra una tarjeta con precio, tipo, municipio, habitaciones, baños, área y estado, enlazada a la ficha', async () => {
+    setup();
     mountApp('/inmuebles');
-    expect(await screen.findByText(es.properties.unknownAgency)).toBeInTheDocument();
+    const link = await card();
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringContaining(`/inmuebles/${propertyListItemFixture().id}`),
+    );
+    const content = within(link);
+    expect(content.getByText(/350\.000\.000,00/)).toBeInTheDocument();
+    expect(content.getByText('Apartamento')).toBeInTheDocument();
+    expect(await content.findByText('Medellín, Antioquia')).toBeInTheDocument();
+    expect(content.getByText(t.bedrooms('3'))).toBeInTheDocument();
+    expect(content.getByText(t.bathrooms('2'))).toBeInTheDocument();
+    expect(content.getByText('85,5 m²')).toBeInTheDocument();
+    expect(content.getByText(es.properties.status.active)).toBeInTheDocument();
   });
 
-  it('si /v1/agencies falla, el listado sigue y el selector queda deshabilitado', async () => {
-    useMe();
-    useAgencies(() =>
-      HttpResponse.json({ title: 'x', status: 500, code: 'internal' }, { status: 500 }),
-    );
-    useTerritory();
-    useProperties(() =>
-      HttpResponse.json({ items: [propertyListItemFixture()], nextCursor: null }),
-    );
+  it('mientras carga muestra el estado de carga y ninguna tarjeta', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    setup({
+      respond: async () => {
+        await gate;
+        return empty();
+      },
+    });
     mountApp('/inmuebles');
-    expect(await screen.findByRole('link', { name: '50C-1557984' })).toBeVisible();
-    expect(await screen.findByText(es.properties.unknownAgency)).toBeVisible();
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: es.properties.filters.agency })).toBeDisabled(),
-    );
+    expect(await screen.findByRole('status', { name: es.states.loading })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /50C-1557984/ })).not.toBeInTheDocument();
+    release();
+    await screen.findByText(es.properties.list.emptyTitle);
   });
 
-  it('escribir el municipio no navega ni pide en cada tecla: se aplica con Enter', async () => {
-    useMe();
-    useAgencies();
-    const seen = useProperties(empty);
-    const { history } = mountApp('/inmuebles');
-    await screen.findByText(es.properties.list.emptyTitle);
-    const before = seen.length;
-    const field = screen.getByRole('textbox', { name: es.properties.filters.territory });
-    await userEvent.type(field, '05001');
-    expect(seen.length).toBe(before);
-    await userEvent.keyboard('{Enter}');
-    await screen.findByText(es.properties.list.emptyTitle);
-    expect(seen.at(-1)?.searchParams.get('territorialUnitCode')).toBe('05001');
-    expect(seen.length).toBe(before + 1);
-    expect(history.location.search).toContain('territory');
+  it('sin coverPhotoUrl muestra el marcador sin foto', async () => {
+    setup();
+    mountApp('/inmuebles');
+    expect(within(await card()).getByText(t.noPhoto)).toBeInTheDocument();
   });
 
-  it('con una agencia suspendida en la URL el selector la muestra y permite quitarla', async () => {
-    useMe();
-    useAgencies();
-    useProperties(empty);
-    mountApp('/inmuebles?agency=0192a3b4-0000-7000-8000-0000000000aa');
-    const select = await screen.findByRole('combobox', { name: es.properties.filters.agency });
-    await screen.findByRole('option', { name: 'Agencia Suspendida' });
-    expect((select as HTMLSelectElement).selectedOptions[0]?.textContent).toBe(
-      'Agencia Suspendida',
-    );
-    await userEvent.selectOptions(select, es.properties.filters.allAgencies);
-    expect((select as HTMLSelectElement).value).toBe('');
+  it('si la imagen dispara error muestra el marcador sin foto', async () => {
+    setup({
+      respond: () => page([propertyListItemFixture({ coverPhotoUrl: 'https://cdn.test/1.jpg' })]),
+    });
+    mountApp('/inmuebles');
+    const link = await card();
+    const img = link.querySelector('img');
+    expect(img).toHaveAttribute('src', 'https://cdn.test/1.jpg');
+    fireEvent.error(img as HTMLImageElement);
+    expect(await within(link).findByText(t.noPhoto)).toBeInTheDocument();
+    expect(link.querySelector('img')).toBeNull();
   });
 
-  it('con /v1/agencies caído y una agencia en la URL el selector sigue habilitado para quitarla', async () => {
-    useMe();
-    useAgencies(() =>
-      HttpResponse.json({ title: 'x', status: 500, code: 'internal' }, { status: 500 }),
-    );
-    useProperties(empty);
-    mountApp('/inmuebles?agency=0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c');
-    const select = await screen.findByRole('combobox', { name: es.properties.filters.agency });
-    await screen.findByText(es.properties.list.emptyTitle);
-    expect(select).toBeEnabled();
+  it('pinta la dirección cuando llega', async () => {
+    setup();
+    mountApp('/inmuebles');
+    expect(within(await card()).getByText('Calle 1 # 2-3')).toBeInTheDocument();
+  });
+
+  it('con address null la tarjeta no pinta dirección ni marcador de dato vacío', async () => {
+    setup({
+      respond: () =>
+        page([propertyListItemFixture({ address: null, addressVisibility: 'approximate' })]),
+    });
+    mountApp('/inmuebles');
+    const link = await card();
+    expect(within(link).queryByText('Calle 1 # 2-3')).not.toBeInTheDocument();
+    expect(within(link).queryByText('—')).not.toBeInTheDocument();
   });
 
   it('un estado y un tipo desconocidos se muestran crudos', async () => {
-    useMe();
-    useAgencies();
-    useTerritory();
-    useProperties(() =>
-      HttpResponse.json({
-        items: [propertyListItemFixture({ status: 'raro', propertyType: 'castillo' })],
-        nextCursor: null,
-      }),
-    );
+    setup({
+      respond: () => page([propertyListItemFixture({ status: 'raro', propertyType: 'castillo' })]),
+    });
     mountApp('/inmuebles');
-    expect(await screen.findByText('raro')).toBeVisible();
-    expect(screen.getByText('castillo')).toBeVisible();
+    const link = await card();
+    expect(within(link).getByText('raro')).toBeInTheDocument();
+    expect(within(link).getByText('castillo')).toBeInTheDocument();
   });
 
-  it('un 500 muestra el error con Reintentar y vuelve a pedir', async () => {
-    useMe();
-    useAgencies();
-    let fail = true;
-    useProperties(() =>
-      fail
-        ? HttpResponse.json({ title: 'Falló', status: 500, code: 'internal' }, { status: 500 })
-        : empty(),
+  it('abre sin filtros y con limit=24', async () => {
+    const { seen } = setup({ respond: empty });
+    mountApp('/inmuebles');
+    await screen.findByText(es.properties.list.emptyTitle);
+    expect(Object.fromEntries(seen[0]?.searchParams ?? [])).toEqual({ limit: '24' });
+  });
+
+  it('una URL con combinaciones que el backend rechaza carga sin ellas', async () => {
+    const { seen } = setup({ respond: empty });
+    mountApp('/inmuebles?priceMin=100&sort=relevance&q=a&bedroomsMin=5&bedroomsMax=2');
+    await screen.findByText(es.properties.list.emptyTitle);
+    expect(Object.fromEntries(seen[0]?.searchParams ?? [])).toEqual({
+      limit: '24',
+      bedroomsMin: '5',
+    });
+  });
+
+  it('buscar por texto escribe q en la URL', async () => {
+    const { seen } = setup({ respond: empty });
+    const { history } = mountApp('/inmuebles');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await userEvent.type(screen.getByRole('searchbox', { name: t.query }), 'balcón{Enter}');
+    await waitFor(() => expect(seen.at(-1)?.searchParams.get('q')).toBe('balcón'));
+    expect(history.location.search).toContain('q=');
+  });
+
+  it('el rango de precio está deshabilitado hasta elegir operación', async () => {
+    setup({ respond: empty });
+    mountApp('/inmuebles');
+    await openFilters();
+    const min = screen.getByRole('spinbutton', { name: t.priceMin });
+    expect(min).toBeDisabled();
+    await userEvent.click(screen.getByRole('combobox', { name: t.operation }));
+    await userEvent.click(
+      await screen.findByRole('option', { name: es.properties.detail.operations.sale }),
     );
+    expect(min).toBeEnabled();
+  });
+
+  it('la opción Relevancia solo aparece con texto de búsqueda', async () => {
+    setup({ respond: empty });
+    const first = mountApp('/inmuebles');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await userEvent.click(screen.getByRole('combobox', { name: t.sort }));
+    await screen.findByRole('option', { name: t.sorts.published_asc });
+    expect(screen.queryByRole('option', { name: t.sorts.relevance })).not.toBeInTheDocument();
+    first.unmount();
+
+    mountApp('/inmuebles?q=casa');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await userEvent.click(screen.getByRole('combobox', { name: t.sort }));
+    expect(await screen.findByRole('option', { name: t.sorts.relevance })).toBeInTheDocument();
+  });
+
+  it('aplicar filtros escribe la URL y quita el cursor', async () => {
+    const { seen } = setup({ respond: empty });
+    const { history } = mountApp('/inmuebles?cursor=abc');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await openFilters();
+    await userEvent.type(screen.getByRole('spinbutton', { name: t.bedroomsMin }), '2');
+    await userEvent.click(screen.getByRole('button', { name: t.apply }));
+    await waitFor(() => expect(seen.at(-1)?.searchParams.get('bedroomsMin')).toBe('2'));
+    expect(history.location.search).toContain('bedroomsMin=2');
+    expect(history.location.search).not.toContain('cursor');
+  });
+
+  it('el precio se escribe en pesos y viaja en centavos', async () => {
+    const { seen } = setup({ respond: empty });
+    mountApp('/inmuebles?operation=sale');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await openFilters();
+    await userEvent.type(screen.getByRole('spinbutton', { name: t.priceMax }), '450000000');
+    await userEvent.click(screen.getByRole('button', { name: t.apply }));
+    await waitFor(() => expect(seen.at(-1)?.searchParams.get('priceMax')).toBe('45000000000'));
+  });
+
+  it('limpiar deja solo el texto de búsqueda', async () => {
+    const { seen } = setup({ respond: empty });
+    mountApp('/inmuebles?q=casa&bedroomsMin=2&type=house');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await openFilters();
+    await userEvent.click(screen.getByRole('button', { name: t.clear }));
+    await waitFor(() =>
+      expect(Object.fromEntries(seen.at(-1)?.searchParams ?? [])).toEqual({
+        limit: '24',
+        q: 'casa',
+      }),
+    );
+  });
+
+  it('Siguiente escribe nextCursor en la URL; sin nextCursor no hay Siguiente', async () => {
+    const { seen } = setup({
+      respond: (url) =>
+        url.searchParams.get('cursor') === 'c2'
+          ? page([propertyListItemFixture({ uniqueIdentifier: 'SEGUNDA-2' })])
+          : page([propertyListItemFixture()], 'c2'),
+    });
+    const { history } = mountApp('/inmuebles');
+    await card();
+    await userEvent.click(screen.getByRole('button', { name: t.next }));
+    await screen.findByRole('link', { name: /SEGUNDA-2/ });
+    expect(seen.at(-1)?.searchParams.get('cursor')).toBe('c2');
+    expect(history.location.search).toContain('cursor=c2');
+    expect(screen.queryByRole('button', { name: t.next })).not.toBeInTheDocument();
+  });
+
+  it('Anterior vuelve a la página previa', async () => {
+    setup({
+      respond: (url) =>
+        url.searchParams.get('cursor') === 'c2'
+          ? page([propertyListItemFixture({ uniqueIdentifier: 'SEGUNDA-2' })])
+          : page([propertyListItemFixture()], 'c2'),
+    });
+    const { history } = mountApp('/inmuebles');
+    await card();
+    await userEvent.click(screen.getByRole('button', { name: t.next }));
+    await screen.findByRole('link', { name: /SEGUNDA-2/ });
+    await userEvent.click(screen.getByRole('button', { name: t.previous }));
+    await card();
+    expect(history.location.search).not.toContain('cursor');
+  });
+
+  it('con cursor y sin historia previa se ofrece Primera página', async () => {
+    setup();
+    const { history } = mountApp('/inmuebles?cursor=c9');
+    await card();
+    expect(screen.queryByRole('button', { name: t.previous })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: t.first }));
+    await waitFor(() => expect(history.location.search).not.toContain('cursor'));
+  });
+
+  it('un 400 invalid_cursor quita el cursor con replace y muestra la primera página', async () => {
+    setup({
+      respond: (url) =>
+        url.searchParams.has('cursor')
+          ? problem(400, 'invalid_cursor')
+          : page([propertyListItemFixture()]),
+    });
+    const { history } = mountApp('/inmuebles?cursor=viejo');
+    await card();
+    expect(history.location.search).not.toContain('cursor');
+    expect(history.length).toBe(1);
+  });
+
+  it('sin agency.list no hay filtro de inmobiliaria y no se pide /v1/agencies', async () => {
+    const { agencyRequests } = setup({
+      me: meWithPermissions({ 'property.read': 'network' }),
+      respond: empty,
+    });
+    mountApp('/inmuebles');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await openFilters();
+    expect(screen.queryByRole('combobox', { name: t.agency })).not.toBeInTheDocument();
+    expect(agencyRequests).toHaveLength(0);
+  });
+
+  it('con agency.list se puede filtrar por inmobiliaria', async () => {
+    const { seen } = setup({ respond: empty });
+    mountApp('/inmuebles');
+    await screen.findByText(es.properties.list.emptyTitle);
+    await openFilters();
+    await userEvent.click(screen.getByRole('combobox', { name: t.agency }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Inmobiliaria Demo' }));
+    await userEvent.click(screen.getByRole('button', { name: t.apply }));
+    await waitFor(() => expect(seen.at(-1)?.searchParams.get('agencyId')).toBe(AGENCY_ID));
+  });
+
+  it('vacío', async () => {
+    setup({ respond: empty });
+    mountApp('/inmuebles');
+    expect(
+      await screen.findByRole('heading', { name: es.properties.list.emptyTitle }),
+    ).toBeVisible();
+  });
+
+  it('error con reintento', async () => {
+    let fail = true;
+    setup({ respond: () => (fail ? problem(500, 'internal') : empty()) });
     mountApp('/inmuebles');
     const alert = await screen.findByRole('alert');
     fail = false;
@@ -302,28 +340,22 @@ describe('listado de inmuebles', () => {
     await screen.findByText(es.properties.list.emptyTitle);
   });
 
-  it('la lista vacía muestra el estado vacío', async () => {
-    useMe();
-    useAgencies();
-    useProperties(empty);
+  it('un 403 del servidor muestra el estado sin acceso', async () => {
+    setup({ respond: () => problem(403, 'forbidden') });
     mountApp('/inmuebles');
-    expect(
-      await screen.findByRole('heading', { name: es.properties.list.emptyTitle }),
-    ).toBeVisible();
+    expect(await screen.findByText(es.states.forbiddenTitle)).toBeInTheDocument();
   });
 
   it('con property.read el menú tiene «Inmuebles» y la página un único h1', async () => {
-    useMe();
-    useAgencies();
-    useProperties(empty);
+    setup({ respond: empty });
     mountApp('/inmuebles');
     await screen.findByText(es.properties.list.emptyTitle);
     expect(screen.getByRole('link', { name: es.nav.properties })).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('sin property.read la ruta muestra sin acceso y el menú no tiene «Inmuebles»', async () => {
-    useMe(meWithPermissions({ 'agency.list': 'network' }));
+  it('sin property.read muestra ForbiddenState y el menú no tiene «Inmuebles»', async () => {
+    setup({ me: meWithPermissions({ 'agency.list': 'network' }) });
     mountApp('/inmuebles');
     expect(await screen.findByText(es.states.forbiddenTitle)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: es.nav.properties })).not.toBeInTheDocument();

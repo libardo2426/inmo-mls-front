@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFormatDate } from '@/lib/format';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
-import { useMe } from '@/lib/permissions';
+import { useCan, useMe } from '@/lib/permissions';
 import { useTerritoryName } from '@/lib/territory/useTerritoryName';
 import type { PropertyDetail } from '../api/property-detail-schema';
 import { PropertyStatusBadge } from '../components/PropertyStatusBadge';
@@ -44,8 +44,9 @@ export function PropertyDetailScreen({
   const formatDate = useFormatDate();
   const locale = useMe().config.locale;
   const dateRange = (m: Mandate) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`;
+  const can = useCan();
   const query = useProperty(propertyId);
-  const directory = useAgencyDirectory();
+  const directory = useAgencyDirectory({ enabled: can('agency.list') });
   const property = query.data;
 
   const back = (

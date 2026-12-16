@@ -2,7 +2,12 @@ import type { HttpClient } from '@/lib/http';
 import { MINOR_UNIT_DECIMALS } from '../format-money';
 import type { PropertyFilters } from '../model';
 import { propertyDetailSchema, type PropertyDetail } from './property-detail-schema';
-import { propertyListPageSchema, type PropertyListPage } from '@/lib/api/schemas';
+import {
+  propertyListPageSchema,
+  propertyTypesSchema,
+  type PropertyListPage,
+  type PropertyTypeOption,
+} from '@/lib/api/schemas';
 
 export type PropertyListInput = PropertyFilters & {
   limit?: number;
@@ -15,6 +20,7 @@ const toMinor = (amount: number | undefined) =>
 export type PropertiesApi = {
   list(input?: PropertyListInput): Promise<PropertyListPage>;
   get(id: string, signal?: AbortSignal): Promise<PropertyDetail>;
+  types(signal?: AbortSignal): Promise<PropertyTypeOption[]>;
 };
 
 /** Cliente de `/v1/properties*` (solo lectura) sobre el cliente HTTP único. */
@@ -35,6 +41,15 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
         schema: propertyListPageSchema,
         ...(signal ? { signal } : {}),
       }),
+    types: async (signal) =>
+      (
+        await http.request({
+          host: 'country',
+          path: '/property-types',
+          schema: propertyTypesSchema,
+          ...(signal ? { signal } : {}),
+        })
+      ).items,
     get: (id, signal) =>
       http.request({
         host: 'country',
