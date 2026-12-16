@@ -364,15 +364,18 @@ export type AcceptedInvitationResponse = {
     role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
 };
 
-export type MemberResponse = {
-    memberId: string;
-    userId: string;
-    fullName: string;
-    email: string;
-    role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
-    officeId: string | null;
-    status: 'active' | 'suspended' | 'terminated';
-    since: string;
+export type MemberPageResponse = {
+    items: Array<{
+        memberId: string;
+        userId: string;
+        fullName: string;
+        email: string;
+        role: 'admin' | 'compliance' | 'broker' | 'agent' | 'assistant' | 'read_only';
+        officeId: string | null;
+        status: 'active' | 'suspended' | 'terminated';
+        since: string;
+    }>;
+    nextCursor: string | null;
 };
 
 export type ChangeMemberRoleBody = {
@@ -1374,8 +1377,10 @@ export type AgencyInvitationsControllerListData = {
         agencyId: string;
     };
     query?: {
-        limit?: number;
+        limit?: 10 | 25 | 50;
         cursor?: string;
+        role?: string;
+        search?: string;
         status?: 'pending' | 'accepted' | 'cancelled' | 'expired';
     };
     url: '/v1/agencies/{agencyId}/invitations';
@@ -1478,12 +1483,17 @@ export type MembersControllerListData = {
     path: {
         agencyId: string;
     };
-    query?: never;
+    query?: {
+        limit?: 10 | 25 | 50;
+        cursor?: string;
+        role?: string;
+        search?: string;
+    };
     url: '/v1/agencies/{agencyId}/members';
 };
 
 export type MembersControllerListResponses = {
-    200: Array<MemberResponse>;
+    200: MemberPageResponse;
 };
 
 export type MembersControllerListResponse = MembersControllerListResponses[keyof MembersControllerListResponses];

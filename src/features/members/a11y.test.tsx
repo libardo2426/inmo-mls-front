@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { es } from '@/lib/i18n/es';
-import { agencyDetailFixture, memberFixture, meWithPermissions } from '@/test/fixtures';
+import { agencyDetailFixture, memberPageFixture, meWithPermissions } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
 
@@ -24,7 +24,7 @@ function useBackend() {
     http.get(`*/v1/agencies/${ID}`, () =>
       HttpResponse.json(agencyDetailFixture({ status: 'active' })),
     ),
-    http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json([memberFixture()])),
+    http.get(`*/v1/agencies/${ID}/members`, () => HttpResponse.json(memberPageFixture())),
     http.get('*/v1/territory/units/co/:level', () =>
       HttpResponse.json({ items: [], nextCursor: null }),
     ),

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ApiError, createHttpClient, ValidationError } from '@/lib/http';
-import { memberFixture } from '@/test/fixtures';
+import { memberFixture, memberPageFixture } from '@/test/fixtures';
 import { server } from '@/test/server';
 import { createMembersApi } from './members-api';
 
@@ -12,17 +12,29 @@ const api = createMembersApi(createHttpClient({ config, origin }));
 describe('list', () => {
   it('pide los miembros de la agencia y los devuelve parseados', async () => {
     server.use(
-      http.get(`${origin}/v1/agencies/AID/members`, () => HttpResponse.json([memberFixture()])),
+      http.get(`${origin}/v1/agencies/AID/members`, () => HttpResponse.json(memberPageFixture())),
     );
-    const members = await api.list('AID');
-    expect(members).toHaveLength(1);
-    expect(members[0]?.fullName).toBe('Luis Demo');
+    const page = await api.list('AID');
+    expect(page.items.map((member) => member.fullName)).toEqual(['Luis Demo']);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it('envía cursor y limit', async () => {
+    let params = new URLSearchParams();
+    server.use(
+      http.get(`${origin}/v1/agencies/AID/members`, ({ request }) => {
+        params = new URL(request.url).searchParams;
+        return HttpResponse.json(memberPageFixture());
+      }),
+    );
+    await api.list('AID', { cursor: 'c2', limit: 50 });
+    expect(Object.fromEntries(params)).toEqual({ cursor: 'c2', limit: '50' });
   });
 
   it('lanza ValidationError si un miembro trae un estado fuera del contrato', async () => {
     server.use(
       http.get(`${origin}/v1/agencies/AID/members`, () =>
-        HttpResponse.json([memberFixture({ status: 'x' })]),
+        HttpResponse.json(memberPageFixture([memberFixture({ status: 'x' })])),
       ),
     );
     await expect(api.list('AID')).rejects.toBeInstanceOf(ValidationError);

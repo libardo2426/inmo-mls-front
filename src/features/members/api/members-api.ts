@@ -1,9 +1,15 @@
 import { z } from 'zod';
-import { memberListSchema, type InvitableRole, type Member } from '@/lib/api/schemas';
+import { memberPageSchema, type InvitableRole, type MemberPage } from '@/lib/api/schemas';
 import type { HttpClient } from '@/lib/http';
 
+export type MemberListInput = {
+  cursor?: string;
+  limit?: 10 | 25 | 50;
+  signal?: AbortSignal;
+};
+
 export type MembersApi = {
-  list(agencyId: string, signal?: AbortSignal): Promise<Member[]>;
+  list(agencyId: string, input?: MemberListInput): Promise<MemberPage>;
   terminate(memberId: string, reason?: string): Promise<void>;
   changeRole(memberId: string, role: InvitableRole): Promise<void>;
   leave(): Promise<void>;
@@ -19,11 +25,12 @@ export function createMembersApi(http: HttpClient): MembersApi {
   };
 
   return {
-    list: (agencyId, signal) =>
+    list: (agencyId, { cursor, limit, signal } = {}) =>
       http.request({
         host: 'country',
         path: `/agencies/${encodeURIComponent(agencyId)}/members`,
-        schema: memberListSchema,
+        query: { cursor, limit },
+        schema: memberPageSchema,
         ...(signal ? { signal } : {}),
       }),
     terminate: (memberId, reason) =>

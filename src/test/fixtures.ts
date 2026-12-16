@@ -85,6 +85,14 @@ export function memberFixture(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** Una página de `GET /v1/agencies/{id}/members`. */
+export function memberPageFixture(
+  items: ReturnType<typeof memberFixture>[] = [memberFixture()],
+  nextCursor: string | null = null,
+) {
+  return { items, nextCursor };
+}
+
 const PROPERTY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b01';
 const AGENCY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 

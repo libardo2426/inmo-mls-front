@@ -12,8 +12,7 @@ import {
   zInvitationWithWarningsResponse,
   zInviteMemberBody,
   zMeResponse,
-  zMemberResponse,
-  zMembersControllerListResponse,
+  zMemberPageResponse,
   zModerationMetricsResponse,
   zModerationQueuePageResponse,
   zProblemDetails,
@@ -27,8 +26,8 @@ export const problemDetailsSchema = zProblemDetails;
 export const propertyDetailResponseSchema = zPropertyDetailResponse;
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;
-export const memberResponseSchema = zMemberResponse;
-export const memberListSchema = zMembersControllerListResponse;
+export const memberPageSchema = zMemberPageResponse;
+export const memberResponseSchema = zMemberPageResponse.shape.items.element;
 export const inviteMemberBodySchema = zInviteMemberBody;
 export const invitationPageSchema = zInvitationPageResponse;
 export const invitationWithWarningsSchema = zInvitationWithWarningsResponse;
@@ -72,7 +71,8 @@ export type AgencyApplication = z.infer<typeof agencyApplicationResponseSchema>;
 export type AgencyPage = z.infer<typeof agencyPageResponseSchema>;
 export type AgencySummary = AgencyPage['items'][number];
 export type AgencyStatus = AgencyApplication['status'];
-export type Member = z.infer<typeof memberResponseSchema>;
+export type MemberPage = z.infer<typeof memberPageSchema>;
+export type Member = MemberPage['items'][number];
 export type MemberStatus = Member['status'];
 export type MemberRole = Member['role'];
 export type InvitationPage = z.infer<typeof invitationPageSchema>;

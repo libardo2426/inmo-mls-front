@@ -440,26 +440,29 @@ export const zAcceptedInvitationResponse = z.object({
     ])
 });
 
-export const zMemberResponse = z.object({
-    memberId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
-    userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
-    fullName: z.string(),
-    email: z.string(),
-    role: z.enum([
-        'admin',
-        'compliance',
-        'broker',
-        'agent',
-        'assistant',
-        'read_only'
-    ]),
-    officeId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
-    status: z.enum([
-        'active',
-        'suspended',
-        'terminated'
-    ]),
-    since: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+export const zMemberPageResponse = z.object({
+    items: z.array(z.object({
+        memberId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        userId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/),
+        fullName: z.string(),
+        email: z.string(),
+        role: z.enum([
+            'admin',
+            'compliance',
+            'broker',
+            'agent',
+            'assistant',
+            'read_only'
+        ]),
+        officeId: z.uuid().regex(/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/).nullable(),
+        status: z.enum([
+            'active',
+            'suspended',
+            'terminated'
+        ]),
+        since: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    })),
+    nextCursor: z.string().nullable()
 });
 
 export const zChangeMemberRoleBody = z.object({
@@ -1494,8 +1497,14 @@ export const zAgencyInvitationsControllerListPath = z.object({
 });
 
 export const zAgencyInvitationsControllerListQuery = z.object({
-    limit: z.int().gte(1).lte(100).optional().default(20),
+    limit: z.union([
+        z.literal(10),
+        z.literal(25),
+        z.literal(50)
+    ]).optional().default(10),
     cursor: z.string().min(1).max(512).optional(),
+    role: z.string().optional(),
+    search: z.string().min(1).max(100).optional(),
     status: z.enum([
         'pending',
         'accepted',
@@ -1542,7 +1551,18 @@ export const zMembersControllerListPath = z.object({
     agencyId: z.string()
 });
 
-export const zMembersControllerListResponse = z.array(zMemberResponse);
+export const zMembersControllerListQuery = z.object({
+    limit: z.union([
+        z.literal(10),
+        z.literal(25),
+        z.literal(50)
+    ]).optional().default(10),
+    cursor: z.string().min(1).max(512).optional(),
+    role: z.string().optional(),
+    search: z.string().min(1).max(100).optional()
+});
+
+export const zMembersControllerListResponse = zMemberPageResponse;
 
 export const zMembersControllerChangeRoleBody = zChangeMemberRoleBody;
 
