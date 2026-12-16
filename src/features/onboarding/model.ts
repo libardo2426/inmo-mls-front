@@ -1,4 +1,4 @@
-import type { RegisterAgencyBody } from '@/lib/api/schemas';
+import type { AgencyApplication, RegisterAgencyBody, UpdateAgencyBody } from '@/lib/api/schemas';
 
 export type AgencyFormValues = {
   tradeName: string;
@@ -68,4 +68,41 @@ export function invalidFields(
     if (field) fields.add(field);
   }
   return fields;
+}
+
+export function fromApplication(agency: AgencyApplication): AgencyFormValues {
+  return {
+    tradeName: agency.tradeName,
+    legalName: agency.legalName,
+    taxId: agency.taxId,
+    email: agency.email ?? '',
+    phone: agency.phone ?? '',
+    officeName: agency.mainOffice.name,
+    municipalityCode: agency.mainOffice.territorialUnitCode,
+    officeAddress: agency.mainOffice.address ?? '',
+    officePhone: agency.mainOffice.phone ?? '',
+  };
+}
+
+function changed<T extends object>(before: T, after: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(after).filter(([key, value]) => before[key as keyof T] !== value),
+  ) as Partial<T>;
+}
+
+/**
+ * `PATCH` con solo lo que cambió. No se reenvía lo demás: el `GET` no trae `mainOffice.location`
+ * y mandar la sede entera podría borrarla.
+ */
+export function toUpdateBody(
+  initial: AgencyFormValues,
+  current: AgencyFormValues,
+): UpdateAgencyBody {
+  const { mainOffice: officeBefore, ...before } = toRegisterBody(initial);
+  const { mainOffice: officeAfter, ...after } = toRegisterBody(current);
+  const office = changed(officeBefore, officeAfter);
+  return {
+    ...changed(before, after),
+    ...(Object.keys(office).length > 0 ? { mainOffice: office } : {}),
+  };
 }

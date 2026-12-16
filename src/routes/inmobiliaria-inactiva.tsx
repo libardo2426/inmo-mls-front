@@ -1,6 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { AgencyStatusPage } from '@/features/auth/screens/AgencyStatusPage';
 import { enforce } from '@/features/auth/session/enforce';
+import { ME_QUERY_KEY } from '@/features/auth/session/me';
+import { ApplicationSection } from '@/features/onboarding/screens/ApplicationSection';
+import { PermissionsProvider } from '@/lib/permissions';
 
 export const Route = createFileRoute('/inmobiliaria-inactiva')({
   beforeLoad: async ({ context, location }) => {
@@ -14,5 +18,24 @@ export const Route = createFileRoute('/inmobiliaria-inactiva')({
 
 function AgencyStatusRoute() {
   const { me } = Route.useRouteContext();
-  return <AgencyStatusPage agencyStatus={me.membership?.agencyStatus ?? null} />;
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY }).then(() => router.invalidate());
+  return (
+    <PermissionsProvider me={me}>
+      <AgencyStatusPage agencyStatus={me.membership?.agencyStatus ?? null}>
+        <ApplicationSection
+          onResubmitted={refresh}
+          onUnauthorized={() => {
+            queryClient.clear();
+            void router.navigate({
+              to: '/iniciar-sesion',
+              search: { redirect: '/inmobiliaria-inactiva' },
+            });
+          }}
+        />
+      </AgencyStatusPage>
+    </PermissionsProvider>
+  );
 }

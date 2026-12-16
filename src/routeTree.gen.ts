@@ -24,6 +24,7 @@ import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as ProtegidoIndexRouteImport } from './routes/_protegido/index'
 import { Route as ProtegidoEquipoRouteImport } from './routes/_protegido/equipo'
 import { Route as ProtegidoModeracionRouteImport } from './routes/_protegido/moderacion'
+import { Route as InmobiliariaInactivaCorregirRouteImport } from './routes/inmobiliaria-inactiva_.corregir'
 import { Route as InvitacionesAceptarRouteImport } from './routes/invitaciones/aceptar'
 import { Route as ProtegidoAgenciasIndexRouteImport } from './routes/_protegido/agencias/index'
 import { Route as ProtegidoAgenciasAgencyIdRouteImport } from './routes/_protegido/agencias/$agencyId'
@@ -104,6 +105,12 @@ const ProtegidoModeracionRoute = ProtegidoModeracionRouteImport.update({
   path: '/moderacion',
   getParentRoute: () => ProtegidoRoute,
 } as any)
+const InmobiliariaInactivaCorregirRoute =
+  InmobiliariaInactivaCorregirRouteImport.update({
+    id: '/inmobiliaria-inactiva_/corregir',
+    path: '/inmobiliaria-inactiva/corregir',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InvitacionesAceptarRoute = InvitacionesAceptarRouteImport.update({
   id: '/invitaciones/aceptar',
   path: '/invitaciones/aceptar',
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
@@ -167,6 +175,7 @@ export interface FileRoutesByTo {
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/': typeof ProtegidoIndexRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -190,6 +199,7 @@ export interface FileRoutesById {
   '/verificar': typeof VerificarRoute
   '/_protegido/equipo': typeof ProtegidoEquipoRoute
   '/_protegido/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva_/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/_protegido/': typeof ProtegidoIndexRoute
   '/_protegido/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/equipo'
     | '/moderacion'
+    | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/agencias/$agencyId'
     | '/inmuebles/$propertyId'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/equipo'
     | '/moderacion'
+    | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/'
     | '/agencias/$agencyId'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
     | '/verificar'
     | '/_protegido/equipo'
     | '/_protegido/moderacion'
+    | '/inmobiliaria-inactiva_/corregir'
     | '/invitaciones/aceptar'
     | '/_protegido/'
     | '/_protegido/agencias/$agencyId'
@@ -277,6 +290,7 @@ export interface RootRouteChildren {
   SinAccesoRoute: typeof SinAccesoRoute
   SinConexionRoute: typeof SinConexionRoute
   VerificarRoute: typeof VerificarRoute
+  InmobiliariaInactivaCorregirRoute: typeof InmobiliariaInactivaCorregirRoute
   InvitacionesAceptarRoute: typeof InvitacionesAceptarRoute
 }
 
@@ -387,6 +401,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtegidoModeracionRouteImport
       parentRoute: typeof ProtegidoRoute
     }
+    '/inmobiliaria-inactiva_/corregir': {
+      id: '/inmobiliaria-inactiva_/corregir'
+      path: '/inmobiliaria-inactiva/corregir'
+      fullPath: '/inmobiliaria-inactiva/corregir'
+      preLoaderRoute: typeof InmobiliariaInactivaCorregirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/invitaciones/aceptar': {
       id: '/invitaciones/aceptar'
       path: '/invitaciones/aceptar'
@@ -462,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   SinAccesoRoute: SinAccesoRoute,
   SinConexionRoute: SinConexionRoute,
   VerificarRoute: VerificarRoute,
+  InmobiliariaInactivaCorregirRoute: InmobiliariaInactivaCorregirRoute,
   InvitacionesAceptarRoute: InvitacionesAceptarRoute,
 }
 export const routeTree = rootRouteImport
