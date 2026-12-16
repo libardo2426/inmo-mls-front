@@ -296,7 +296,7 @@ Primero el plan, espera mi aprobación.
 - [ ] Fase 0: contrato, permisos y alcance
 - [ ] Fase 1: panel del MLS
 - [ ] Fase 2: alta de la inmobiliaria
-- [ ] Fase 3: equipo
+- [x] Fase 3: equipo
 - [ ] Fase 4: búsqueda y ficha
 - [ ] Fase 5: alta y edición de inmuebles
 - [ ] Fase 6: ciclo de vida y encargos
