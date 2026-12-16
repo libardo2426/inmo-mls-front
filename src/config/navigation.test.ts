@@ -1,7 +1,13 @@
 import { Building2, House } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import type { MeResponse } from '@/lib/api/schemas';
-import { agentMeFixture, brokerMeFixture, meFixture } from '@/test/fixtures';
+import {
+  agentMeFixture,
+  brokerMeFixture,
+  meFixture,
+  meWithPermissions,
+  readOnlyMeFixture,
+} from '@/test/fixtures';
 import { navigation, visibleNavigation, type NavItem } from './navigation';
 
 function meWith(permissions: Record<string, 'own' | 'agency' | 'network'>): MeResponse {
@@ -46,8 +52,8 @@ describe('visibleNavigation', () => {
 
 describe('navigation', () => {
   it('contiene Inicio (sin permiso), Agencias e Inmuebles (en red) y Equipo (member.invite de agencia)', () => {
-    expect(navigation).toHaveLength(5);
-    expect(navigation[4]).toMatchObject({
+    expect(navigation).toHaveLength(6);
+    expect(navigation[5]).toMatchObject({
       to: '/moderacion',
       label: 'Moderación',
       permission: 'moderation.read',
@@ -68,6 +74,13 @@ describe('navigation', () => {
       minScope: 'network',
     });
     expect(navigation[3]).toMatchObject({
+      to: '/mis-inmuebles',
+      label: 'Mis inmuebles',
+      permission: 'property.read',
+      minScope: 'network',
+      requiresAgency: true,
+    });
+    expect(navigation[4]).toMatchObject({
       to: '/equipo',
       label: 'Equipo',
       permission: 'member.invite',
@@ -93,5 +106,23 @@ describe('menú de moderación', () => {
   ])('%j → visible: %s', (permissions, visible) => {
     const labels = visibleNavigation(meWith(permissions)).map((item) => item.label);
     expect(labels.includes('Moderación')).toBe(visible);
+  });
+});
+
+describe('menú «Mis inmuebles»', () => {
+  const sees = (me: MeResponse) =>
+    visibleNavigation(me).some((item) => item.to === '/mis-inmuebles');
+
+  it('aparece para una sesión de inmobiliaria con property.read', () => {
+    expect(sees(brokerMeFixture({ permissions: { 'property.read': 'network' } }))).toBe(true);
+    expect(sees(readOnlyMeFixture())).toBe(true);
+  });
+
+  it('no aparece para personal del MLS, aunque tenga property.read', () => {
+    expect(sees(meWithPermissions({ 'property.read': 'network' }))).toBe(false);
+  });
+
+  it('no aparece sin property.read', () => {
+    expect(sees(brokerMeFixture({ permissions: {} }))).toBe(false);
   });
 });

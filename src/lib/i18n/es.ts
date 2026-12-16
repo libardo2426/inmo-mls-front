@@ -25,6 +25,7 @@ export const es = {
     home: 'Inicio',
     agencies: 'Agencias',
     properties: 'Inmuebles',
+    myProperties: 'Mis inmuebles',
     team: 'Equipo',
     moderation: 'Moderación',
   },
@@ -224,6 +225,7 @@ export const es = {
     },
   },
   properties: {
+    mine: { title: 'Mis inmuebles' },
     search: {
       query: 'Buscar inmuebles',
       queryPlaceholder: 'Descripción, tipo o dirección',

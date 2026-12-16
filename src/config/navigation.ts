@@ -1,4 +1,12 @@
-import { Building2, House, Landmark, ShieldAlert, Users, type LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  House,
+  HousePlus,
+  Landmark,
+  ShieldAlert,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { es } from '@/lib/i18n/es';
 import type { MeResponse } from '@/lib/api/schemas';
 import { can, type Permission, type Scope } from '@/lib/permissions';
@@ -10,6 +18,8 @@ export type NavItem = {
   /** Permiso que exige el ítem; sin él, basta con tener membresía. */
   permission?: Permission;
   minScope?: Scope;
+  /** Solo para sesiones que pertenecen a una inmobiliaria. */
+  requiresAgency?: boolean;
 };
 
 /**
@@ -33,6 +43,14 @@ export const navigation: readonly NavItem[] = [
     minScope: 'network',
   },
   {
+    to: '/mis-inmuebles',
+    label: es.nav.myProperties,
+    icon: HousePlus,
+    permission: 'property.read',
+    minScope: 'network',
+    requiresAgency: true,
+  },
+  {
     to: '/equipo',
     label: es.nav.team,
     icon: Users,
@@ -54,6 +72,8 @@ export function visibleNavigation(
   items: readonly NavItem[] = navigation,
 ): NavItem[] {
   return items.filter(
-    (item) => item.permission === undefined || can(me, item.permission, item.minScope),
+    (item) =>
+      (item.permission === undefined || can(me, item.permission, item.minScope)) &&
+      (!item.requiresAgency || Boolean(me.membership?.agencyId)),
   );
 }
