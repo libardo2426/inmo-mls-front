@@ -39,11 +39,36 @@ describe('menú de usuario: dejar la inmobiliaria', () => {
     await openMenu();
     await userEvent.click(await screen.findByRole('menuitem', { name: es.members.leave.menu }));
     const dialog = await screen.findByRole('dialog');
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: es.members.leave.confirmLabel }),
+      'RENUNCIAR',
+    );
     await userEvent.click(
       await within(dialog).findByRole('button', { name: es.members.leave.submit }),
     );
     await vi.waitFor(() => expect(history.location.pathname).toBe('/sin-acceso'));
     expect(state.left).toBe(1);
+  });
+
+  it('reabrir el diálogo lo muestra vacío y bloqueado', async () => {
+    const state = backend(agentMeFixture());
+    mountApp('/');
+    await openMenu();
+    await userEvent.click(await screen.findByRole('menuitem', { name: es.members.leave.menu }));
+    const first = await screen.findByRole('dialog');
+    await userEvent.type(
+      within(first).getByRole('textbox', { name: es.members.leave.confirmLabel }),
+      'RENUNCIAR',
+    );
+    await userEvent.click(within(first).getByRole('button', { name: es.members.leave.cancel }));
+    await openMenu();
+    await userEvent.click(await screen.findByRole('menuitem', { name: es.members.leave.menu }));
+    const again = await screen.findByRole('dialog');
+    expect(within(again).getByRole('textbox', { name: es.members.leave.confirmLabel })).toHaveValue(
+      '',
+    );
+    expect(within(again).getByRole('button', { name: es.members.leave.submit })).toBeDisabled();
+    expect(state.left).toBe(0);
   });
 
   it('el personal del MLS (sin inmobiliaria) no ve la opción', async () => {

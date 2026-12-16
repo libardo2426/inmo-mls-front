@@ -87,9 +87,16 @@ function CancelInvitationDialog({
 }
 
 /** Invitaciones de la inmobiliaria: listado por estado, invitar, reenviar y cancelar. */
-export function InvitationsSection({ agencyId }: { agencyId: string }) {
+export function InvitationsSection({
+  agencyId,
+  status,
+  onStatusChange,
+}: {
+  agencyId: string;
+  status: InvitationStatus;
+  onStatusChange: (status: InvitationStatus) => void;
+}) {
   const formatDate = useFormatDate();
-  const [status, setStatus] = useState<InvitationStatus>('pending');
   const query = useInvitations(agencyId, status);
   const resend = useResendInvitation(agencyId);
   const busy =
@@ -179,7 +186,7 @@ export function InvitationsSection({ agencyId }: { agencyId: string }) {
           <NativeSelect
             id="invitation-status"
             value={status}
-            onChange={(event) => setStatus(event.target.value as InvitationStatus)}
+            onChange={(event) => onStatusChange(event.target.value as InvitationStatus)}
             className="w-48"
           >
             {STATUSES.map((value) => (

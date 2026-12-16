@@ -613,6 +613,8 @@ export const es = {
       title: 'Dejar la inmobiliaria',
       description:
         'Perderá el acceso a esta inmobiliaria. Para volver necesitará una nueva invitación. Esta acción no se puede deshacer.',
+      confirmWord: 'RENUNCIAR',
+      confirmLabel: 'Escriba RENUNCIAR para confirmar',
       submit: 'Dejar la inmobiliaria',
       cancel: 'Cancelar',
     },
