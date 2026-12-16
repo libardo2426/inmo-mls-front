@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { es } from '@/lib/i18n/es';
-import { useMunicipalitySearch } from '../hooks/useMunicipalitySearch';
+import { useMunicipalitySearch } from './useMunicipalitySearch';
 
-const t = es.onboarding.form;
+const t = es.territory.select;
 
 type Props = {
   id: string;

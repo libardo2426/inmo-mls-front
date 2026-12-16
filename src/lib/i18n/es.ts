@@ -1,4 +1,16 @@
+/** Textos del selector de municipio, compartidos por onboarding y la búsqueda de inmuebles. */
+const municipalityTexts = {
+  municipality: 'Municipio',
+  municipalityPlaceholder: 'Seleccione un municipio',
+  municipalitySearch: 'Buscar municipio…',
+  municipalityMin: 'Escriba al menos 3 letras.',
+  municipalityLoading: 'Buscando…',
+  municipalityEmpty: 'No encontramos municipios con ese nombre.',
+  municipalityError: 'No pudimos buscar los municipios. Intente de nuevo.',
+};
+
 export const es = {
+  territory: { select: municipalityTexts },
   app: {
     name: 'Innmo MLS',
   },
@@ -654,13 +666,7 @@ export const es = {
       email: 'Correo de contacto (opcional)',
       phone: 'Teléfono (opcional)',
       officeName: 'Nombre de la sede',
-      municipality: 'Municipio',
-      municipalityPlaceholder: 'Seleccione un municipio',
-      municipalitySearch: 'Buscar municipio…',
-      municipalityMin: 'Escriba al menos 3 letras.',
-      municipalityLoading: 'Buscando…',
-      municipalityEmpty: 'No encontramos municipios con ese nombre.',
-      municipalityError: 'No pudimos buscar los municipios. Intente de nuevo.',
+      ...municipalityTexts,
       officeAddress: 'Dirección (opcional)',
       officePhone: 'Teléfono de la sede (opcional)',
       invalid: {
