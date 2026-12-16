@@ -76,6 +76,7 @@ const PAGES: Array<{ path: string; me: Me; title: string }> = [
   { path: '/restablecer#token=abc', me: 'anonymous', title: es.auth.reset.title },
   { path: '/restablecer', me: 'anonymous', title: es.auth.reset.title },
   { path: '/activar-2fa', me: 'two-factor', title: es.auth.activate.title },
+  { path: '/crear-cuenta', me: 'anonymous', title: es.auth.signUp.title },
   { path: '/sin-acceso', me: 'no-membership', title: es.auth.noAccess.title },
   {
     path: '/inmobiliaria-inactiva',
@@ -188,6 +189,10 @@ describe('teclado', () => {
       es.auth.login.submit,
       es.auth.login.forgot,
     ]);
+    await user.tab();
+    expect(accessibleName(document.activeElement ?? document.body)).toBe(
+      es.auth.login.createAccount,
+    );
     await user.click(screen.getByLabelText(es.auth.login.email));
     await user.keyboard('a@b.co{Tab}una-clave-larga-1{Enter}');
     await waitFor(() => expect(calls['sign-in/email']).toBe(1));

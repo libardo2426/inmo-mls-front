@@ -136,7 +136,13 @@ export function AcceptInvitationScreen({ session, renderAuth, onAccepted }: Prop
               <>
                 {accept.isError ? (
                   <Alert variant="destructive" role="alert">
-                    <AlertDescription>{acceptErrorMessage(accept.error)}</AlertDescription>
+                    <AlertDescription>
+                      {acceptErrorMessage(accept.error)}
+                      {accept.error instanceof ApiError &&
+                      accept.error.code === 'invitation_email_mismatch'
+                        ? ` ${t.errors.mismatchHelp(invitation.email)}`
+                        : null}
+                    </AlertDescription>
                   </Alert>
                 ) : null}
                 <Button disabled={accept.isPending} onClick={() => accept.mutate()}>

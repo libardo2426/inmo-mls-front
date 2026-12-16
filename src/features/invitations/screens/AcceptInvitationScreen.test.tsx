@@ -10,7 +10,7 @@ import { es } from '@/lib/i18n/es';
 import { BROKER_AGENCY_ID } from '@/test/fixtures';
 import { validConfig } from '@/test/mount';
 import { server } from '@/test/server';
-import { setInvitationToken } from '../token';
+import { getInvitationToken, setInvitationToken } from '../token';
 import { AcceptInvitationScreen } from './AcceptInvitationScreen';
 
 const config = loadConfig({ __APP_CONFIG__: validConfig });
@@ -79,6 +79,16 @@ afterEach(() => {
 });
 
 describe('AcceptInvitationScreen', () => {
+  it('con correo distinto dice a qué correo va la invitación y conserva el token', async () => {
+    backend({ accept: () => problem(403, 'invitation_email_mismatch') });
+    setup('no-membership');
+    await userEvent.click(await screen.findByRole('button', { name: t.submit }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      t.errors.mismatchHelp('nuevo@demo.test'),
+    );
+    expect(getInvitationToken()).toBe('abc');
+  });
+
   it('lee el token del fragmento, limpia la URL y no usa el almacenamiento', async () => {
     const seen = backend();
     setup('anonymous');

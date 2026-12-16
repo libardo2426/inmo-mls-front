@@ -803,6 +803,8 @@ export const es = {
         expired: 'La invitación venció. Pida que se la reenvíen.',
         alreadyMember: 'Su cuenta ya pertenece a una inmobiliaria.',
         mismatch: 'Esta invitación es para otro correo. Inicie sesión con la cuenta invitada.',
+        mismatchHelp: (email: string) =>
+          `Se envió a ${email}. Use «Usar otra cuenta» para entrar o crear la cuenta con ese correo; no tiene que pegar el enlace otra vez.`,
         agencyNotActive: 'La inmobiliaria aún no está activa.',
       },
     },
