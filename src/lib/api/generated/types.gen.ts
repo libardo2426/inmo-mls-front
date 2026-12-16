@@ -1224,7 +1224,7 @@ export type AgenciesControllerListData = {
     query?: {
         limit?: number;
         cursor?: string;
-        status?: 'pending' | 'changes_requested' | 'active' | 'rejected' | 'suspended' | 'terminated';
+        status?: 'pending' | 'changes_requested' | 'active' | 'rejected' | 'suspended' | 'terminated' | 'all';
     };
     url: '/v1/agencies';
 };

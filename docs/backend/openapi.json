@@ -391,7 +391,8 @@
                 "active",
                 "rejected",
                 "suspended",
-                "terminated"
+                "terminated",
+                "all"
               ]
             }
           }

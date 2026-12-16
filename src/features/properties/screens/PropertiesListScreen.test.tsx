@@ -87,6 +87,24 @@ describe('listado de inmuebles', () => {
     expect(within(row).getByText('—')).toBeInTheDocument();
   });
 
+  it('resuelve el nombre de la agencia editora pidiendo todos los estados', async () => {
+    useMe();
+    useTerritory();
+    // Como el backend: sin `status` devuelve solo las pendientes.
+    server.use(
+      http.get('*/v1/agencies', ({ request }) =>
+        new URL(request.url).searchParams.get('status') === 'all' ? agenciesOk() : empty(),
+      ),
+    );
+    useProperties(() =>
+      HttpResponse.json({ items: [propertyListItemFixture()], nextCursor: null }),
+    );
+    mountApp('/inmuebles');
+    const link = await screen.findByRole('link', { name: '50C-1557984' });
+    const row = link.closest('tr') as HTMLElement;
+    expect(await within(row).findByText('Inmobiliaria Demo')).toBeInTheDocument();
+  });
+
   it('abre sin filtros y con limit=50', async () => {
     useMe();
     useAgencies();
