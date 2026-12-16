@@ -11,6 +11,7 @@ import {
   invitationFixture,
   memberPageFixture,
   meWithPermissions,
+  readOnlyMeFixture,
 } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
@@ -124,4 +125,29 @@ describe('filtro de estado en la URL', () => {
     expect(await filter()).toHaveValue('expired');
     expect(history.location.search).toContain('estado=expired');
   });
+});
+
+describe('permisos de read_only', () => {
+  it('no ve «Equipo» en el menú', async () => {
+    backend(readOnlyMeFixture());
+    mountApp('/');
+    expect(await screen.findByRole('link', { name: es.nav.home })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: es.nav.team })).not.toBeInTheDocument();
+  });
+
+  it.each(['/equipo', '/equipo?tab=invitaciones'])(
+    'en %s ve «sin permiso», sin acciones y sin pedir datos',
+    async (path) => {
+      const seen = backend(readOnlyMeFixture());
+      mountApp(path);
+      expect(await screen.findByText(es.states.forbiddenTitle)).toBeVisible();
+      expect(screen.queryByRole('tab', { name: es.team.tabs.members })).not.toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: es.team.tabs.invitations })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: es.invitations.invite.action }),
+      ).not.toBeInTheDocument();
+      expect(seen.members).toBe(0);
+      expect(seen.invitations).toBe(0);
+    },
+  );
 });

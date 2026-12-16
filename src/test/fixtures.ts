@@ -257,6 +257,10 @@ export function agentMeFixture(): MeResponse {
   return agencyMe('agent', { 'member.terminate': 'own' });
 }
 
+export function readOnlyMeFixture(): MeResponse {
+  return agencyMe('read_only', { 'agency.read': 'agency', 'property.read': 'network' });
+}
+
 /** Una invitación de `GET /v1/agencies/{id}/invitations`. */
 export function invitationFixture(overrides: Record<string, unknown> = {}) {
   return {
