@@ -8,7 +8,9 @@ export type AuthPath =
   | '/activar-2fa'
   | '/recuperar'
   | '/restablecer'
-  | '/sin-acceso';
+  | '/sin-acceso'
+  | '/crear-cuenta'
+  | '/registrar-inmobiliaria';
 
 type GoOptions = { search?: Record<string, string>; replace?: boolean };
 

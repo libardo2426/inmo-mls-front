@@ -45,6 +45,7 @@ export const es = {
       pending: 'Entrando…',
       validation: 'Ingrese su correo y su contraseña.',
       forgot: '¿Olvidó su contraseña?',
+      createAccount: '¿No tiene cuenta? Créela aquí',
     },
     agencyStatus: {
       title: 'Estado de su inmobiliaria',
@@ -95,9 +96,27 @@ export const es = {
       twoFactorRequired:
         'Su cuenta pide verificación en dos pasos. Inicie sesión desde la pantalla de acceso y vuelva a abrir el enlace.',
     },
+    signUp: {
+      title: 'Crear cuenta',
+      intro: 'Con su cuenta podrá registrar su inmobiliaria o aceptar una invitación.',
+      name: 'Nombre completo',
+      email: 'Correo electrónico',
+      password: 'Contraseña',
+      passwordHint: 'Mínimo 12 caracteres.',
+      passwordShort: 'La contraseña debe tener al menos 12 caracteres.',
+      validation: 'Ingrese su nombre y un correo electrónico válido.',
+      submit: 'Crear cuenta',
+      pending: 'Creando cuenta…',
+      haveAccount: 'Ya tengo cuenta, iniciar sesión',
+    },
     noAccess: {
-      title: 'Sin acceso a este país',
-      help: 'Su cuenta no tiene una membresía en este país. Pida a un administrador que le dé acceso.',
+      title: '¿Cómo quiere continuar?',
+      help: 'Su cuenta todavía no pertenece a ninguna inmobiliaria en este país.',
+      register: {
+        title: 'Registrar mi inmobiliaria',
+        help: 'Envíe la solicitud de su inmobiliaria para que el MLS la revise.',
+        action: 'Registrar mi inmobiliaria',
+      },
       logout: 'Cerrar sesión',
     },
     home: {
@@ -623,6 +642,72 @@ export const es = {
     title: 'Equipo',
     tabs: { members: 'Miembros', invitations: 'Invitaciones' },
   },
+  onboarding: {
+    form: {
+      agencySection: 'Datos de la inmobiliaria',
+      officeSection: 'Sede principal',
+      tradeName: 'Nombre comercial',
+      legalName: 'Razón social',
+      taxId: 'NIT (con dígito de verificación)',
+      email: 'Correo de contacto (opcional)',
+      phone: 'Teléfono (opcional)',
+      officeName: 'Nombre de la sede',
+      municipality: 'Municipio',
+      municipalityPlaceholder: 'Seleccione un municipio',
+      municipalitySearch: 'Buscar municipio…',
+      municipalityMin: 'Escriba al menos 3 letras.',
+      municipalityLoading: 'Buscando…',
+      municipalityEmpty: 'No encontramos municipios con ese nombre.',
+      municipalityError: 'No pudimos buscar los municipios. Intente de nuevo.',
+      officeAddress: 'Dirección (opcional)',
+      officePhone: 'Teléfono de la sede (opcional)',
+      invalid: {
+        required: 'Este campo es obligatorio.',
+        email: 'Ingrese un correo electrónico válido.',
+        generic: 'Revise este campo.',
+      },
+    },
+    register: {
+      title: 'Registrar mi inmobiliaria',
+      intro: 'El MLS revisará estos datos antes de darle acceso al portal.',
+      submit: 'Enviar solicitud',
+      back: 'Volver',
+      sentTitle: 'Solicitud enviada',
+      tradeNameInUse:
+        'Ya existe otra inmobiliaria con ese nombre comercial. Su solicitud se envió igual; el MLS podría pedirle que lo cambie.',
+      viewStatus: 'Ver el estado de mi solicitud',
+    },
+    application: {
+      title: 'Su solicitud',
+      loading: 'Cargando su solicitud…',
+      error: 'No pudimos cargar su solicitud.',
+      reason: 'Qué pidió corregir el MLS',
+      edit: 'Corregir',
+      resubmit: 'Reenviar solicitud',
+      resubmitTitle: 'Reenviar la solicitud',
+      resubmitDescription: 'La solicitud volverá a revisión del MLS con los datos guardados.',
+      cancel: 'Cancelar',
+    },
+    edit: {
+      title: 'Corregir la solicitud',
+      intro: 'Guarde los cambios y después reenvíe la solicitud al MLS.',
+      submit: 'Guardar cambios',
+      back: 'Volver sin guardar',
+    },
+    errors: {
+      tax_id_in_use: 'Ya hay una inmobiliaria registrada con ese NIT.',
+      invalid_tax_id: 'El NIT no es válido. Revise el número y el dígito de verificación.',
+      unknown_territorial_unit: 'Ese municipio no es válido. Selecciónelo de nuevo.',
+      invalid_agency_attributes:
+        'El MLS exige datos adicionales que este formulario no tiene. Comuníquese con el MLS.',
+      agency_not_editable: 'La solicitud ya no se puede editar. Vuelva a consultar su estado.',
+      agency_not_reviewable: 'La solicitud cambió de estado. Vuelva a consultar su estado.',
+      already_member: 'Su cuenta ya pertenece a una inmobiliaria.',
+      agency_not_found: 'No encontramos la solicitud.',
+      forbidden: 'No tiene permiso para hacer esto.',
+    },
+  },
+
   invitations: {
     title: 'Invitaciones',
     caption: 'Invitaciones de la inmobiliaria',
@@ -689,6 +774,13 @@ export const es = {
           ? `Demasiados intentos. Espere ${seconds} s antes de volver a intentarlo.`
           : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
     },
+    paste: {
+      title: 'Tengo una invitación',
+      label: 'Enlace de la invitación',
+      help: 'Copie y pegue el enlace que le llegó al correo.',
+      submit: 'Continuar',
+      invalid: 'Ese no parece un enlace de invitación. Cópielo completo desde el correo.',
+    },
     accept: {
       title: 'Invitación a una inmobiliaria',
       loading: 'Cargando la invitación…',
@@ -711,6 +803,8 @@ export const es = {
         expired: 'La invitación venció. Pida que se la reenvíen.',
         alreadyMember: 'Su cuenta ya pertenece a una inmobiliaria.',
         mismatch: 'Esta invitación es para otro correo. Inicie sesión con la cuenta invitada.',
+        mismatchHelp: (email: string) =>
+          `Se envió a ${email}. Use «Usar otra cuenta» para entrar o crear la cuenta con ese correo; no tiene que pegar el enlace otra vez.`,
         agencyNotActive: 'La inmobiliaria aún no está activa.',
       },
     },

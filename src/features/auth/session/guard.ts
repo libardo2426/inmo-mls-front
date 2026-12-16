@@ -16,8 +16,11 @@ export function guardTarget(rule: GuardRule, state: SessionState, returnTo: stri
   switch (rule) {
     case 'protected':
       switch (state.status) {
-        case 'authenticated':
-          return null;
+        case 'authenticated': {
+          // Con la inmobiliaria sin activar no hay portal. El personal del MLS no tiene (`null`).
+          const status = state.me.membership?.agencyStatus ?? null;
+          return status === null || status === 'active' ? null : { to: '/inmobiliaria-inactiva' };
+        }
         case 'anonymous':
           return toLogin;
         case 'two-factor-required':

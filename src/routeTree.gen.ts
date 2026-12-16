@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProtegidoRouteImport } from './routes/_protegido'
 import { Route as Activar2faRouteImport } from './routes/activar-2fa'
+import { Route as CrearCuentaRouteImport } from './routes/crear-cuenta'
 import { Route as IniciarSesionRouteImport } from './routes/iniciar-sesion'
 import { Route as InmobiliariaInactivaRouteImport } from './routes/inmobiliaria-inactiva'
 import { Route as MantenimientoRouteImport } from './routes/mantenimiento'
 import { Route as RecuperarRouteImport } from './routes/recuperar'
+import { Route as RegistrarInmobiliariaRouteImport } from './routes/registrar-inmobiliaria'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
 import { Route as SinAccesoRouteImport } from './routes/sin-acceso'
 import { Route as SinConexionRouteImport } from './routes/sin-conexion'
@@ -22,6 +24,7 @@ import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as ProtegidoIndexRouteImport } from './routes/_protegido/index'
 import { Route as ProtegidoEquipoRouteImport } from './routes/_protegido/equipo'
 import { Route as ProtegidoModeracionRouteImport } from './routes/_protegido/moderacion'
+import { Route as InmobiliariaInactivaCorregirRouteImport } from './routes/inmobiliaria-inactiva_.corregir'
 import { Route as InvitacionesAceptarRouteImport } from './routes/invitaciones/aceptar'
 import { Route as ProtegidoAgenciasIndexRouteImport } from './routes/_protegido/agencias/index'
 import { Route as ProtegidoAgenciasAgencyIdRouteImport } from './routes/_protegido/agencias/$agencyId'
@@ -35,6 +38,11 @@ const ProtegidoRoute = ProtegidoRouteImport.update({
 const Activar2faRoute = Activar2faRouteImport.update({
   id: '/activar-2fa',
   path: '/activar-2fa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrearCuentaRoute = CrearCuentaRouteImport.update({
+  id: '/crear-cuenta',
+  path: '/crear-cuenta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IniciarSesionRoute = IniciarSesionRouteImport.update({
@@ -55,6 +63,11 @@ const MantenimientoRoute = MantenimientoRouteImport.update({
 const RecuperarRoute = RecuperarRouteImport.update({
   id: '/recuperar',
   path: '/recuperar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrarInmobiliariaRoute = RegistrarInmobiliariaRouteImport.update({
+  id: '/registrar-inmobiliaria',
+  path: '/registrar-inmobiliaria',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RestablecerRoute = RestablecerRouteImport.update({
@@ -92,6 +105,12 @@ const ProtegidoModeracionRoute = ProtegidoModeracionRouteImport.update({
   path: '/moderacion',
   getParentRoute: () => ProtegidoRoute,
 } as any)
+const InmobiliariaInactivaCorregirRoute =
+  InmobiliariaInactivaCorregirRouteImport.update({
+    id: '/inmobiliaria-inactiva_/corregir',
+    path: '/inmobiliaria-inactiva/corregir',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InvitacionesAceptarRoute = InvitacionesAceptarRouteImport.update({
   id: '/invitaciones/aceptar',
   path: '/invitaciones/aceptar',
@@ -123,16 +142,19 @@ const ProtegidoInmueblesPropertyIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof ProtegidoIndexRoute
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
@@ -141,16 +163,19 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/equipo': typeof ProtegidoEquipoRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/': typeof ProtegidoIndexRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -162,16 +187,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_protegido': typeof ProtegidoRouteWithChildren
   '/activar-2fa': typeof Activar2faRoute
+  '/crear-cuenta': typeof CrearCuentaRoute
   '/iniciar-sesion': typeof IniciarSesionRoute
   '/inmobiliaria-inactiva': typeof InmobiliariaInactivaRoute
   '/mantenimiento': typeof MantenimientoRoute
   '/recuperar': typeof RecuperarRoute
+  '/registrar-inmobiliaria': typeof RegistrarInmobiliariaRoute
   '/restablecer': typeof RestablecerRoute
   '/sin-acceso': typeof SinAccesoRoute
   '/sin-conexion': typeof SinConexionRoute
   '/verificar': typeof VerificarRoute
   '/_protegido/equipo': typeof ProtegidoEquipoRoute
   '/_protegido/moderacion': typeof ProtegidoModeracionRoute
+  '/inmobiliaria-inactiva_/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/_protegido/': typeof ProtegidoIndexRoute
   '/_protegido/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -184,16 +212,19 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
     | '/verificar'
     | '/equipo'
     | '/moderacion'
+    | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/agencias/$agencyId'
     | '/inmuebles/$propertyId'
@@ -202,16 +233,19 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
     | '/verificar'
     | '/equipo'
     | '/moderacion'
+    | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/'
     | '/agencias/$agencyId'
@@ -222,16 +256,19 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_protegido'
     | '/activar-2fa'
+    | '/crear-cuenta'
     | '/iniciar-sesion'
     | '/inmobiliaria-inactiva'
     | '/mantenimiento'
     | '/recuperar'
+    | '/registrar-inmobiliaria'
     | '/restablecer'
     | '/sin-acceso'
     | '/sin-conexion'
     | '/verificar'
     | '/_protegido/equipo'
     | '/_protegido/moderacion'
+    | '/inmobiliaria-inactiva_/corregir'
     | '/invitaciones/aceptar'
     | '/_protegido/'
     | '/_protegido/agencias/$agencyId'
@@ -243,14 +280,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   ProtegidoRoute: typeof ProtegidoRouteWithChildren
   Activar2faRoute: typeof Activar2faRoute
+  CrearCuentaRoute: typeof CrearCuentaRoute
   IniciarSesionRoute: typeof IniciarSesionRoute
   InmobiliariaInactivaRoute: typeof InmobiliariaInactivaRoute
   MantenimientoRoute: typeof MantenimientoRoute
   RecuperarRoute: typeof RecuperarRoute
+  RegistrarInmobiliariaRoute: typeof RegistrarInmobiliariaRoute
   RestablecerRoute: typeof RestablecerRoute
   SinAccesoRoute: typeof SinAccesoRoute
   SinConexionRoute: typeof SinConexionRoute
   VerificarRoute: typeof VerificarRoute
+  InmobiliariaInactivaCorregirRoute: typeof InmobiliariaInactivaCorregirRoute
   InvitacionesAceptarRoute: typeof InvitacionesAceptarRoute
 }
 
@@ -268,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/activar-2fa'
       fullPath: '/activar-2fa'
       preLoaderRoute: typeof Activar2faRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crear-cuenta': {
+      id: '/crear-cuenta'
+      path: '/crear-cuenta'
+      fullPath: '/crear-cuenta'
+      preLoaderRoute: typeof CrearCuentaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iniciar-sesion': {
@@ -296,6 +343,13 @@ declare module '@tanstack/react-router' {
       path: '/recuperar'
       fullPath: '/recuperar'
       preLoaderRoute: typeof RecuperarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrar-inmobiliaria': {
+      id: '/registrar-inmobiliaria'
+      path: '/registrar-inmobiliaria'
+      fullPath: '/registrar-inmobiliaria'
+      preLoaderRoute: typeof RegistrarInmobiliariaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/restablecer': {
@@ -346,6 +400,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/moderacion'
       preLoaderRoute: typeof ProtegidoModeracionRouteImport
       parentRoute: typeof ProtegidoRoute
+    }
+    '/inmobiliaria-inactiva_/corregir': {
+      id: '/inmobiliaria-inactiva_/corregir'
+      path: '/inmobiliaria-inactiva/corregir'
+      fullPath: '/inmobiliaria-inactiva/corregir'
+      preLoaderRoute: typeof InmobiliariaInactivaCorregirRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/invitaciones/aceptar': {
       id: '/invitaciones/aceptar'
@@ -412,14 +473,17 @@ const ProtegidoRouteWithChildren = ProtegidoRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   ProtegidoRoute: ProtegidoRouteWithChildren,
   Activar2faRoute: Activar2faRoute,
+  CrearCuentaRoute: CrearCuentaRoute,
   IniciarSesionRoute: IniciarSesionRoute,
   InmobiliariaInactivaRoute: InmobiliariaInactivaRoute,
   MantenimientoRoute: MantenimientoRoute,
   RecuperarRoute: RecuperarRoute,
+  RegistrarInmobiliariaRoute: RegistrarInmobiliariaRoute,
   RestablecerRoute: RestablecerRoute,
   SinAccesoRoute: SinAccesoRoute,
   SinConexionRoute: SinConexionRoute,
   VerificarRoute: VerificarRoute,
+  InmobiliariaInactivaCorregirRoute: InmobiliariaInactivaCorregirRoute,
   InvitacionesAceptarRoute: InvitacionesAceptarRoute,
 }
 export const routeTree = rootRouteImport
