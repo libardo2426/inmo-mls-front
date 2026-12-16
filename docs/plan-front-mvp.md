@@ -304,6 +304,14 @@ Primero el plan, espera mi aprobación.
 - [ ] Fase 8: mapa
 - [ ] Fase 9: consola de plataforma
 
+### Pendientes detectados en la fase 4
+
+- **Bloquean el despliegue:** R-03 (la ficha recibe dirección y coordenadas exactas) y la respuesta del backend sobre `memberNotes` y `visitInstructions` de encargos de otras inmobiliarias. La ficha muestra todo lo que llega.
+- Pestaña "Histórico" de Mis inmuebles: espera el filtro del backend.
+- "Reportar ficha" se decide en el front con el permiso y los encargos propios vigentes hasta que exista `allowedActions.report` y el backend bloquee `own_property_report`.
+- El historial trae `agencyId` sin nombre: sin `agency.list`, una inmobiliaria que ya no figura en la ficha sale como "Agencia no disponible". Convendría que el backend envíe el nombre.
+- Algunos tests de pantalla fallan por timeout cuando la máquina está cargada (`asyncUtilTimeout` de 5 s), también en módulos fuera de esta fase.
+
 ### Prompt de revisión al cerrar cada fase
 
 ```
