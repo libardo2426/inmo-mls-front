@@ -76,7 +76,8 @@ describe('búsqueda de inmuebles', () => {
   it('muestra una tarjeta con precio, tipo, municipio, habitaciones, baños, área y estado, enlazada a la ficha', async () => {
     setup();
     mountApp('/inmuebles');
-    const link = await card();
+    // Primer test del archivo: además de pintar, carga y compila el chunk perezoso de la ruta.
+    const link = await screen.findByRole('link', { name: /50C-1557984/ }, { timeout: 20_000 });
     expect(link).toHaveAttribute(
       'href',
       expect.stringContaining(`/inmuebles/${propertyListItemFixture().id}`),
@@ -89,7 +90,7 @@ describe('búsqueda de inmuebles', () => {
     expect(content.getByText(t.bathrooms('2'))).toBeInTheDocument();
     expect(content.getByText('85,5 m²')).toBeInTheDocument();
     expect(content.getByText(es.properties.status.active)).toBeInTheDocument();
-  });
+  }, 30_000);
 
   it('mientras carga muestra el estado de carga y ninguna tarjeta', async () => {
     let release: () => void = () => undefined;
