@@ -51,4 +51,11 @@ describe('ApproximateGroupPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: es.properties.map.close }));
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('lleva el foco al botón de cerrar y se cierra con Escape', async () => {
+    const onClose = await renderPanel();
+    expect(screen.getByRole('button', { name: es.properties.map.close })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });
