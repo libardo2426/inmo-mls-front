@@ -23,6 +23,7 @@ export const es = {
   },
   nav: {
     home: 'Inicio',
+    requests: 'Solicitudes',
     agencies: 'Agencias',
     properties: 'Inmuebles',
     myProperties: 'Mis inmuebles',
@@ -226,6 +227,26 @@ export const es = {
     },
   },
   agentRequests: {
+    title: 'Solicitudes',
+    tabs: { received: 'Recibidas', sent: 'Enviadas' },
+    tabsLabel: 'Bandejas de solicitudes',
+    filters: {
+      status: 'Estado',
+      options: { new: 'Nuevas', answered: 'Respondidas', closed: 'Cerradas', todas: 'Todas' },
+    },
+    status: { new: 'Nueva', answered: 'Respondida', closed: 'Cerrada' },
+    kinds: { information: 'Información', visit: 'Visita' },
+    caption: { received: 'Solicitudes recibidas', sent: 'Solicitudes enviadas' },
+    columns: {
+      request: 'Solicitud',
+      kind: 'Tipo',
+      response: 'Respuesta',
+      proposedVisit: 'Visita propuesta',
+      status: 'Estado',
+      createdAt: 'Creada',
+      actions: 'Acciones',
+    },
+    empty: { new: 'No hay solicitudes nuevas.', other: 'No hay solicitudes con este filtro.' },
     errors: {
       ownProperty: 'No puede solicitar un inmueble de su propia inmobiliaria.',
       notRequestable: 'Este inmueble no admite solicitudes en este momento.',

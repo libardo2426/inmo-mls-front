@@ -27,7 +27,7 @@ import { es } from '@/lib/i18n/es';
 import { useCan } from '@/lib/permissions';
 import { useProperties } from '../hooks/useProperties';
 import { PROPERTY_SORTS, withFilterChange, type PropertyFilters } from '../model';
-import { CursorPagination } from './CursorPagination';
+import { CursorPagination } from '@/components/shared/CursorPagination';
 import { PropertyCard } from './PropertyCard';
 import { PropertyFiltersPanel } from './PropertyFiltersPanel';
 import { ALL } from './PropertyFiltersPanel';

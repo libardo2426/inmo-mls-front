@@ -52,8 +52,8 @@ describe('visibleNavigation', () => {
 
 describe('navigation', () => {
   it('contiene Inicio (sin permiso), Agencias e Inmuebles (en red) y Equipo (member.invite de agencia)', () => {
-    expect(navigation).toHaveLength(7);
-    expect(navigation[6]).toMatchObject({
+    expect(navigation).toHaveLength(8);
+    expect(navigation[7]).toMatchObject({
       to: '/moderacion',
       label: 'Moderación',
       permission: 'moderation.read',
@@ -88,6 +88,13 @@ describe('navigation', () => {
       requiresAgency: true,
     });
     expect(navigation[5]).toMatchObject({
+      to: '/solicitudes',
+      label: 'Solicitudes',
+      permission: 'agent_request.read_received',
+      minScope: 'agency',
+      requiresAgency: true,
+    });
+    expect(navigation[6]).toMatchObject({
       to: '/equipo',
       label: 'Equipo',
       permission: 'member.invite',
