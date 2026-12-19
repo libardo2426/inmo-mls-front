@@ -247,6 +247,20 @@ export const es = {
       actions: 'Acciones',
     },
     empty: { new: 'No hay solicitudes nuevas.', other: 'No hay solicitudes con este filtro.' },
+    actions: { answer: 'Responder', close: 'Cerrar', cancel: 'Cancelar' },
+    answer: {
+      title: 'Responder solicitud',
+      description:
+        'Su respuesta le llega a quien hizo la solicitud. Solo se puede responder una vez.',
+      field: 'Respuesta',
+      help: 'Entre 1 y 2000 caracteres.',
+      original: 'Solicitud original',
+      proposedVisit: 'Visita propuesta',
+    },
+    closeDialog: {
+      title: '¿Cerrar la solicitud?',
+      description: 'Una solicitud cerrada no se puede reabrir.',
+    },
     errors: {
       ownProperty: 'No puede solicitar un inmueble de su propia inmobiliaria.',
       notRequestable: 'Este inmueble no admite solicitudes en este momento.',
