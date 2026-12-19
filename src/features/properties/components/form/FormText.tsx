@@ -12,6 +12,7 @@ type Props = {
   type?: string;
   inputMode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'email';
   required?: boolean;
+  readOnly?: boolean;
   multiline?: boolean;
   maxLength?: number;
   autoComplete?: string;
@@ -28,6 +29,7 @@ export function FormText({
   type = 'text',
   inputMode,
   required,
+  readOnly,
   multiline,
   maxLength,
   autoComplete,
@@ -39,6 +41,7 @@ export function FormText({
     id,
     value,
     required,
+    readOnly,
     maxLength,
     'aria-invalid': error !== null || undefined,
     'aria-describedby': describedBy || undefined,

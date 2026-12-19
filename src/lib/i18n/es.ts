@@ -279,6 +279,22 @@ export const es = {
     edit: {
       title: (identifier: string) => `Editar ${identifier}`,
       back: 'Volver a la ficha',
+      sectionsLabel: 'Secciones de la edición',
+      sections: {
+        datos: 'Datos',
+        precios: 'Precio y comisión',
+        fotos: 'Fotos',
+        documentos: 'Documentos',
+      },
+      save: 'Guardar cambios',
+      saved: 'Cambios guardados.',
+      duplicates: {
+        title: 'Posibles duplicados',
+        description:
+          'El MLS encontró inmuebles parecidos. Puede seguir con el registro; revíselos cuando pueda.',
+        view: (n: number) => `Ver ficha posible duplicada ${n}`,
+        dismiss: 'Descartar aviso',
+      },
     },
     form: {
       title: 'Nuevo inmueble',

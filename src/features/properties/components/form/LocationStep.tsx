@@ -21,6 +21,8 @@ type Props = StepProps & {
     refetch: () => void;
   };
   municipalityLabel: string;
+  /** En la edición la matrícula se muestra pero no se cambia. */
+  identifierReadOnly?: boolean;
   onType: (code: string) => void;
   onMunicipality: (code: string, label: string) => void;
 };
@@ -32,6 +34,7 @@ export function LocationStep({
   set,
   types,
   municipalityLabel,
+  identifierReadOnly = false,
   onType,
   onMunicipality,
 }: Props) {
@@ -72,6 +75,7 @@ export function LocationStep({
         onChange={(value) => set('uniqueIdentifier', value)}
         error={fieldError(invalid, 'uniqueIdentifier')}
         required
+        readOnly={identifierReadOnly}
       />
       <Field data-invalid={municipalityError !== null}>
         <FieldLabel htmlFor={municipalityId}>

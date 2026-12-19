@@ -1,17 +1,32 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
-import { es } from '@/lib/i18n/es';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiError } from '@/lib/http';
-import { editableSections, type EditSearch } from '../edit-model';
+import { es } from '@/lib/i18n/es';
+import { DataSection } from '../components/edit/DataSection';
+import { DuplicatesAlert } from '../components/edit/DuplicatesAlert';
+import {
+  editableSections,
+  toEditSearchInput,
+  type EditSearch,
+  type EditSection,
+} from '../edit-model';
 import { useProperty } from '../hooks/useProperty';
 
 const t = es.properties.edit;
 
 /** Edición de un inmueble por secciones; cada sección depende de su propio `allowedActions`. */
-export function EditPropertyScreen({ propertyId }: { propertyId: string; search: EditSearch }) {
+export function EditPropertyScreen({
+  propertyId,
+  search,
+}: {
+  propertyId: string;
+  search: EditSearch;
+}) {
+  const navigate = useNavigate();
   const query = useProperty(propertyId);
   if (query.isPending) {
     return (
@@ -26,9 +41,21 @@ export function EditPropertyScreen({ propertyId }: { propertyId: string; search:
     return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   }
   const property = query.data;
-  if (editableSections(property.allowedActions).length === 0) return <ForbiddenState />;
+  const sections = editableSections(property.allowedActions);
+  const first = sections[0];
+  if (!first) return <ForbiddenState />;
+  const active = sections.includes(search.seccion) ? search.seccion : first;
+
+  const go = (next: Partial<EditSearch>) =>
+    void navigate({
+      to: '/inmuebles/$propertyId/editar',
+      params: { propertyId },
+      search: toEditSearchInput({ ...search, seccion: active, ...next }),
+      replace: true,
+    });
+
   return (
-    <div className="flex flex-col gap-4 p-4 md:p-6">
+    <div className="flex max-w-5xl flex-col gap-4 p-4 md:p-6">
       <PageHeader
         title={t.title(property.uniqueIdentifier)}
         backLink={
@@ -37,6 +64,23 @@ export function EditPropertyScreen({ propertyId }: { propertyId: string; search:
           </Link>
         }
       />
+      {search.duplicados.length > 0 ? (
+        <DuplicatesAlert ids={search.duplicados} onDismiss={() => go({ duplicados: [] })} />
+      ) : null}
+      <Tabs value={active} onValueChange={(value) => go({ seccion: value as EditSection })}>
+        <TabsList aria-label={t.sectionsLabel} className="max-w-full justify-start overflow-x-auto">
+          {sections.map((section) => (
+            <TabsTrigger key={section} value={section}>
+              {t.sections[section]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {sections.includes('datos') ? (
+          <TabsContent value="datos" className="pt-4">
+            <DataSection property={property} />
+          </TabsContent>
+        ) : null}
+      </Tabs>
     </div>
   );
 }

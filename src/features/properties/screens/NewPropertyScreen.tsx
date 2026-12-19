@@ -13,7 +13,7 @@ import { LocationStep } from '../components/form/LocationStep';
 import { MandateStep } from '../components/form/MandateStep';
 import { WizardSteps } from '../components/form/WizardSteps';
 import { toEditSearchInput } from '../edit-model';
-import { usePropertyDefinitions } from '../hooks/usePropertyDefinitions';
+import { usePropertyFormDefinitions } from '../hooks/usePropertyFormDefinitions';
 import { usePropertyTypes } from '../hooks/usePropertyTypes';
 import { useRegisterProperty } from '../hooks/useRegisterProperty';
 import { propertyErrorText } from '../messages';
@@ -40,7 +40,7 @@ export function NewPropertyScreen({ paso }: { paso: WizardStep }) {
   const [invalid, setInvalid] = useState<ReadonlySet<PropertyFormField>>(new Set());
   const [municipalityLabel, setMunicipalityLabel] = useState('');
   const types = usePropertyTypes();
-  const definitions = usePropertyDefinitions(values.propertyType);
+  const definitions = usePropertyFormDefinitions(values.propertyType, true, dispatch);
   const register = useRegisterProperty();
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -67,13 +67,7 @@ export function NewPropertyScreen({ paso }: { paso: WizardStep }) {
   const go = (step: WizardStep, replace = false) =>
     void navigate({ to: '/inmuebles/nuevo', search: { paso: step }, replace });
 
-  // Al llegar las definiciones del tipo, se descartan los datos que ese tipo no tiene.
   const definitionsData = definitions.data;
-  useEffect(() => {
-    if (definitionsData?.propertyType.code === values.propertyType) {
-      dispatch({ type: 'applyDefinitions', definitions: definitionsData });
-    }
-  }, [definitionsData, values.propertyType]);
 
   // Un paso posterior no se abre por URL si los anteriores no están completos.
   useEffect(() => {
