@@ -28,6 +28,7 @@ export const es = {
     myProperties: 'Mis inmuebles',
     team: 'Equipo',
     moderation: 'Moderación',
+    newProperty: 'Nuevo inmueble',
   },
   shell: {
     toggleMenu: 'Plegar o desplegar el menú',
@@ -257,6 +258,50 @@ export const es = {
         seconds > 0
           ? `Demasiados intentos. Espere ${seconds} s e intente de nuevo.`
           : 'Demasiados intentos. Espere un momento e intente de nuevo.',
+      alreadyRegistered: 'Ese inmueble ya está registrado en el MLS.',
+      exclusiveConflict:
+        'No se puede registrar el encargo: hay una exclusiva vigente o el inmueble ya tiene otros encargos.',
+      mandateActive: 'Su inmobiliaria ya tiene un encargo vigente para esta operación.',
+      uploadMissing: 'El archivo no llegó al servidor. Súbalo de nuevo.',
+      invalidIdentifier: 'La matrícula no tiene un formato válido.',
+      operationNotEnabled: 'Esa operación todavía no está habilitada en este país.',
+      unknownTerritory: 'El municipio elegido no existe. Elija otro.',
+      invalidAttributes: 'Algunas características no son válidas para este tipo de inmueble.',
+      mandateTooShort: 'El encargo es demasiado corto. Amplíe la fecha de fin.',
+      mandateDates:
+        'Las fechas del encargo no son válidas: debe haber empezado y no estar vencido.',
+      unsupportedFile: 'Ese tipo de archivo no está permitido.',
+      fileTooLarge: 'El archivo supera el tamaño máximo.',
+      uploadMismatch: 'El archivo subido no coincide con el que se anunció. Súbalo de nuevo.',
+      notEditor: 'Solo la inmobiliaria que registró el inmueble puede hacer este cambio.',
+      mediaNotFound: 'Ese archivo ya no existe. Recargue la página.',
+    },
+    uploads: {
+      expired: 'La subida venció. Reintente para pedir un enlace nuevo.',
+      failed: 'No se pudo subir el archivo. Reintente.',
+      timeout: 'El procesamiento está tardando demasiado. Reintente más tarde.',
+      rejected: 'El archivo fue rechazado. Quítelo y suba otro.',
+      status: {
+        queued: 'En espera',
+        uploading: 'Subiendo',
+        completing: 'Confirmando',
+        processing: 'Procesando',
+        ready: 'Lista',
+        rejected: 'Rechazada',
+        failed: 'Falló',
+      },
+      invalidType: (allowed: string) => `Tipo de archivo no permitido. Use ${allowed}.`,
+      tooLarge: (maxMb: number) => `El archivo supera ${maxMb} MB.`,
+      retry: 'Reintentar',
+      dismiss: 'Quitar de la lista',
+      dnd: {
+        instructions:
+          'Para reordenar, presione espacio sobre el asa, mueva con las flechas y presione espacio de nuevo para soltar. Escape cancela.',
+        start: (position: number) => `Tomó la foto ${position}.`,
+        over: (position: number) => `La foto está sobre la posición ${position}.`,
+        end: (position: number) => `Soltó la foto en la posición ${position}.`,
+        cancel: 'Reordenamiento cancelado. La foto volvió a su lugar.',
+      },
     },
     mine: { title: 'Mis inmuebles' },
     search: {
