@@ -181,7 +181,7 @@ function parseCoordinate(text: string): number | null {
   return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : null;
 }
 
-function parseCommissionValue(kind: 'percent' | 'amount', text: string, locale: string) {
+export function parseCommissionValue(kind: 'percent' | 'amount', text: string, locale: string) {
   if (kind === 'percent') return parsePercentInput(text, locale);
   const value = normalizeDecimal(text, locale);
   return /^\d+(\.\d{1,4})?$/.test(value) ? value : null;

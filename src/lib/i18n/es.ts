@@ -233,6 +233,14 @@ export const es = {
         description: 'Registre el encargo de su inmobiliaria sobre este inmueble.',
         submit: 'Vincular',
       },
+      privateTerms: {
+        edit: 'Editar condiciones',
+        add: 'Agregar condiciones privadas',
+        title: 'Condiciones privadas',
+        description:
+          'Solo las ve su inmobiliaria. Deje en blanco lo que no aplique: se borra al guardar.',
+        submit: 'Guardar',
+      },
       extend: {
         action: 'Prorrogar',
         title: 'Prorrogar el encargo',

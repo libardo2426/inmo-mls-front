@@ -10,6 +10,7 @@ import { useMandateMutations } from '../../hooks/useMandateMutations';
 import { canExtend, type Mandate } from '../../lifecycle-rules';
 import { propertyErrorText } from '../../messages';
 import { ExtendMandateDialog } from './ExtendMandateDialog';
+import { PrivateTermsDialog } from './PrivateTermsDialog';
 import { PrivateTermsView } from './PrivateTermsView';
 
 const t = es.properties.detail;
@@ -21,11 +22,13 @@ export function MandateCard({ property, mandate }: { property: PropertyDetail; m
   const { locale } = useMe().config;
   const formatDate = useFormatDate();
   const { terminate } = useMandateMutations(property.id);
-  const [dialog, setDialog] = useState<'extend' | 'terminate' | null>(null);
+  const [dialog, setDialog] = useState<'extend' | 'terminate' | 'terms' | null>(null);
   const extendable = canExtend(mandate);
   const terminable = mandate.allowedActions.terminate;
+  const editableTerms = mandate.allowedActions.updatePrivateTerms;
   const name = mandate.agency.name;
   const close = () => setDialog(null);
+  const termsLabel = mandate.privateTerms ? mt.privateTerms.edit : mt.privateTerms.add;
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded-xl border p-4">
       <h3 className="type-data font-medium wrap-break-word">
@@ -53,7 +56,7 @@ export function MandateCard({ property, mandate }: { property: PropertyDetail; m
       {mandate.privateTerms ? (
         <PrivateTermsView terms={mandate.privateTerms} locale={locale} />
       ) : null}
-      {extendable || terminable ? (
+      {extendable || terminable || editableTerms ? (
         <div className="flex flex-wrap gap-2">
           {extendable ? (
             <Button
@@ -63,6 +66,16 @@ export function MandateCard({ property, mandate }: { property: PropertyDetail; m
               onClick={() => setDialog('extend')}
             >
               {mt.extend.action}
+            </Button>
+          ) : null}
+          {editableTerms ? (
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={`${termsLabel} de ${name}`}
+              onClick={() => setDialog('terms')}
+            >
+              {termsLabel}
             </Button>
           ) : null}
           {terminable ? (
@@ -85,6 +98,13 @@ export function MandateCard({ property, mandate }: { property: PropertyDetail; m
           propertyId={property.id}
           mandate={mandate}
           onOpenChange={(o) => !o && close()}
+        />
+      ) : null}
+      {dialog === 'terms' ? (
+        <PrivateTermsDialog
+          propertyId={property.id}
+          mandate={mandate}
+          onOpenChange={(open) => !open && close()}
         />
       ) : null}
       {dialog === 'terminate' ? (
