@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { es } from '@/lib/i18n/es';
 import {
   brokerMeFixture,
@@ -13,6 +13,9 @@ import {
 } from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
+
+// El mapa real necesita WebGL: aquí se usa el doble de `src/test/map-double.tsx`.
+vi.mock('./components/map/PropertyMap', async () => await import('@/test/map-double'));
 
 const ME = brokerMeFixture({
   permissions: { 'property.read': 'network', 'property_report.create': 'own' },
@@ -379,4 +382,45 @@ describe('accesibilidad del ciclo de vida y los encargos', () => {
       M.privateTerms.title,
     );
   }, 60_000);
+});
+
+describe('accesibilidad de la vista de mapa', () => {
+  it('el selector de vista, el mapa y sus controles tienen nombre accesible', async () => {
+    setup();
+    mountApp('/inmuebles?vista=mapa');
+    const group = await screen.findByRole(
+      'group',
+      { name: es.properties.map.viewLabel },
+      { timeout: 20_000 },
+    );
+    expect(within(group).getByRole('button', { name: es.properties.map.view.map })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      within(group).getByRole('button', { name: es.properties.map.view.list }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    const region = await screen.findByRole('region', { name: /Mapa de inmuebles/ });
+    for (const control of within(region).getAllByRole('button')) {
+      expect(control).toHaveAccessibleName();
+    }
+    expect(screen.getByRole('status')).toHaveTextContent(es.properties.map.count(1));
+  }, 30_000);
+
+  it('todo se alcanza con Tab y el mapa no atrapa el foco', async () => {
+    setup();
+    mountApp('/inmuebles?vista=mapa');
+    await screen.findByRole('region', { name: /Mapa de inmuebles/ }, { timeout: 20_000 });
+    await screen.findByRole('link', { name: /50C-1557984/ });
+    const seen = new Set<Element>();
+    for (let i = 0; i < 40; i += 1) {
+      await userEvent.tab();
+      seen.add(document.activeElement ?? document.body);
+    }
+    const names = [...seen].map((el) => el.textContent ?? '');
+    expect(names.some((text) => text.includes('doble: buscar zona'))).toBe(true);
+    expect(names.some((text) => text.includes('50C-1557984'))).toBe(true);
+    // Salió del mapa y siguió recorriendo la página.
+    expect(seen.size).toBeGreaterThan(8);
+  }, 30_000);
 });

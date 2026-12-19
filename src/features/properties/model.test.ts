@@ -90,3 +90,44 @@ describe('parseDetailSearch: pestaña de encargos', () => {
     expect(parseDetailSearch({ tab: 'mandates' }).tab).toBe('mandates');
   });
 });
+
+describe('zona de búsqueda (bbox y near)', () => {
+  it('conserva un bbox válido normalizado a 5 decimales', () => {
+    expect(parsePropertyFilters({ bbox: '-75.5,6.1,-75.4,6.3' }).bbox).toBe('-75.5,6.1,-75.4,6.3');
+    expect(parsePropertyFilters({ bbox: '-75.5000001,6.1,-75.4,6.3' }).bbox).toBe(
+      '-75.5,6.1,-75.4,6.3',
+    );
+  });
+  it('descarta un bbox inválido', () => {
+    expect(parsePropertyFilters({ bbox: '5,1,5,2' }).bbox).toBeUndefined();
+    expect(parsePropertyFilters({ bbox: 'x' }).bbox).toBeUndefined();
+  });
+  it('near y radiusM van juntos: uno sin el otro se descarta', () => {
+    expect(parsePropertyFilters({ near: '6.2,-75.5', radiusM: 1000 })).toEqual({
+      near: '6.2,-75.5',
+      radiusM: 1000,
+    });
+    expect(parsePropertyFilters({ near: '6.2,-75.5' })).toEqual({});
+    expect(parsePropertyFilters({ radiusM: 1000 })).toEqual({});
+  });
+  it('un radiusM fuera de los permitidos se descarta (y con él, near)', () => {
+    expect(parsePropertyFilters({ near: '6.2,-75.5', radiusM: 700 })).toEqual({});
+  });
+  it('bbox y near a la vez: se queda bbox', () => {
+    expect(
+      parsePropertyFilters({ bbox: '-75.5,6.1,-75.4,6.3', near: '6.2,-75.5', radiusM: 1000 }),
+    ).toEqual({ bbox: '-75.5,6.1,-75.4,6.3' });
+  });
+  it('cambiar la zona con withFilterChange borra el cursor y la zona contraria', () => {
+    const current = parsePropertyFilters({ near: '6.2,-75.5', radiusM: 1000, cursor: 'c1' });
+    expect(
+      withFilterChange(current, {
+        bbox: '-75.5,6.1,-75.4,6.3',
+        near: undefined,
+        radiusM: undefined,
+      }),
+    ).toEqual({
+      bbox: '-75.5,6.1,-75.4,6.3',
+    });
+  });
+});

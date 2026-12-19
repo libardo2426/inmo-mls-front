@@ -301,7 +301,7 @@ Primero el plan, espera mi aprobación.
 - [ ] Fase 5: alta y edición de inmuebles
 - [x] Fase 6: ciclo de vida y encargos
 - [x] Fase 7: solicitudes entre agentes
-- [ ] Fase 8: mapa
+- [x] Fase 8: mapa
 - [ ] Fase 9: consola de plataforma
 
 ### Pendientes detectados en la fase 4
@@ -342,6 +342,15 @@ Primero el plan, espera mi aprobación.
 - **`CursorPagination` movido a `components/shared`** (antes en `features/properties`) porque una feature no importa de otra.
 - **Ficha y solicitudes:** `PropertyDetailScreen` recibe `renderActions` desde la ruta para montar «Solicitar» sin que `properties` importe de `agent-requests`.
 - **Sin pruebas con `axe`:** el proyecto no tiene `jest-axe`; la accesibilidad se prueba por roles, nombres accesibles y retorno del foco.
+
+### Pendientes detectados en la fase 8
+
+- **Endpoint de puntos o agrupación en servidor** (`/v1/properties/map?bbox=…`): el mapa solo muestra la página actual (máx. 100), no todo el área.
+- **Mapa en «Mis inmuebles»:** la vista de mapa solo existe en `/inmuebles` (red).
+- **CSP:** el proyecto no define una hoy; cuando exista debe permitir `tiles.openfreemap.org` (`connect-src`, `img-src`) y `worker-src blob:`.
+- **`config.mapDefaultBounds` en `/v1/me`:** sin él, un listado sin puntos abre la vista mundial con un aviso.
+- **Sin `axe`:** el proyecto no tiene `jest-axe`; la accesibilidad se prueba por roles, nombres, foco y teclado.
+- **Prueba manual con WebGL real:** el mapa MapLibre no se puede ejercitar en jsdom (se usa un doble); hay que revisar en navegador zona, punto, ubicación denegada y sin WebGL.
 
 ### Prompt de revisión al cerrar cada fase
 

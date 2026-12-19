@@ -706,6 +706,43 @@ export const es = {
       previous: 'Anterior',
       first: 'Primera página',
     },
+    map: {
+      viewLabel: 'Vista de resultados',
+      view: { list: 'Lista', map: 'Mapa' },
+      showList: 'Ver lista',
+      moreResults: 'Se muestran los de esta página: acerca el mapa o usa Siguiente.',
+      searchArea: 'Buscar en esta zona',
+      clearArea: 'Quitar zona',
+      areaTooSmall: 'Acerca menos el mapa: la zona es demasiado pequeña para buscar.',
+      hidden: (n: number) =>
+        n === 1
+          ? '1 inmueble de esta página no tiene ubicación pública.'
+          : `${n} inmuebles de esta página no tienen ubicación pública.`,
+      emptyWorld: 'Mueve el mapa a tu zona y pulsa «Buscar en esta zona».',
+      approximateLegend: 'Ubicación aproximada',
+      approximateNote: 'La ubicación de estos inmuebles es aproximada.',
+      groupTitle: (n: number) =>
+        n === 1 ? '1 inmueble en esta zona' : `${n} inmuebles en esta zona`,
+      close: 'Cerrar',
+      near: {
+        start: 'Buscar cerca de un punto',
+        cancel: 'Cancelar',
+        hint: 'Haz clic en el mapa para elegir el punto.',
+        chosen: (lat: string, lon: string) => `Punto elegido: ${lat}, ${lon}`,
+        radius: 'Radio',
+        radiusOption: (m: number) => (m < 1000 ? `${m} m` : `${m / 1000} km`),
+        search: 'Buscar aquí',
+        useLocation: 'Usar mi ubicación',
+        locating: 'Obteniendo tu ubicación…',
+        denied: 'No se pudo obtener tu ubicación. Elige un punto en el mapa.',
+        unavailable: 'Tu navegador no ofrece ubicación. Elige un punto en el mapa.',
+      },
+      failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
+      region: 'Mapa de inmuebles',
+      viewProperty: 'Ver ficha',
+      count: (n: number) =>
+        n === 1 ? '1 inmueble en esta página' : `${n} inmuebles en esta página`,
+    },
     list: {
       title: 'Inmuebles',
       caption: 'Inmuebles de la red',
@@ -758,6 +795,7 @@ export const es = {
         reserve: 'Reservar',
         cancelReservation: 'Anular reserva',
         close: 'Cerrar',
+        failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
         moderate: 'Moderar',
       },
       summary: {
@@ -1186,6 +1224,7 @@ export const es = {
       open: (name: string) => `Ver el detalle de ${name}`,
       title: 'Detalle del miembro',
       close: 'Cerrar',
+      failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
     },
     errors: {
       lastBroker: 'La inmobiliaria no puede quedarse sin un broker activo.',

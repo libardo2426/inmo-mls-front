@@ -1,6 +1,6 @@
 import { useCanGoBack, useRouter, useRouterState } from '@tanstack/react-router';
 import { SearchIcon, SlidersHorizontalIcon } from 'lucide-react';
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
+import type { PropertyListItem } from '@/lib/api/schemas';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { useCan } from '@/lib/permissions';
@@ -36,6 +37,15 @@ const t = es.properties.search;
 
 export type FilterChangeOptions = { replace?: boolean; fromNextPage?: boolean };
 
+/** Vista de mapa opcional: la pone la pantalla que la ofrece; el mapa se arma con los resultados. */
+export type MapViewControls = {
+  vista: 'lista' | 'mapa';
+  onVistaChange: (vista: 'lista' | 'mapa') => void;
+  highlightedId: string | null;
+  onHighlight: (id: string | null) => void;
+  renderMap: (items: PropertyListItem[]) => ReactNode;
+};
+
 type Props = {
   filters: PropertyFilters;
   onChange: (next: PropertyFilters, options?: FilterChangeOptions) => void;
@@ -44,6 +54,8 @@ type Props = {
   fixedAgencyId?: string;
   /** Claves que se suman al enlace de cada ficha (p. ej. `from`). */
   linkSearch?: Record<string, unknown>;
+  /** Si se da, se ofrece el selector Lista | Mapa. */
+  mapView?: MapViewControls;
 };
 
 function SearchBox({ value, onSubmit }: { value: string; onSubmit: (value: string) => void }) {
@@ -96,6 +108,7 @@ export function PropertyResults({
   hideAgencyFilter = false,
   fixedAgencyId,
   linkSearch = {},
+  mapView,
 }: Props) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -160,22 +173,56 @@ export function PropertyResults({
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       );
     }
-    if (query.data.items.length === 0) {
-      return (
+    const items = query.data.items;
+    const inMap = mapView?.vista === 'mapa';
+    const results =
+      items.length === 0 ? (
         <EmptyState
           title={es.properties.list.emptyTitle}
           description={es.properties.list.emptyHelp}
         />
+      ) : (
+        <ul aria-label={t.results} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((property) => (
+            <li key={property.id} className="grid">
+              <PropertyCard
+                property={property}
+                search={{ ...filters, ...linkSearch }}
+                highlighted={mapView?.highlightedId === property.id}
+                {...(mapView ? { onHighlight: mapView.onHighlight } : {})}
+              />
+            </li>
+          ))}
+        </ul>
       );
-    }
+    if (!mapView || !inMap) return results;
+    const map = mapView.renderMap(items);
     return (
-      <ul aria-label={t.results} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {query.data.items.map((property) => (
-          <li key={property.id} className="grid">
-            <PropertyCard property={property} search={{ ...filters, ...linkSearch }} />
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3">
+        <p role="status" aria-live="polite" className="sr-only">
+          {es.properties.map.count(items.length)}
+        </p>
+        {query.data.nextCursor ? (
+          <p className="type-data text-text-muted">{es.properties.map.moreResults}</p>
+        ) : null}
+        {isMobile ? (
+          <>
+            <Button
+              variant="outline"
+              className="self-start"
+              onClick={() => mapView.onVistaChange('lista')}
+            >
+              {es.properties.map.showList}
+            </Button>
+            <div className="h-[70dvh]">{map}</div>
+          </>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="min-w-0">{results}</div>
+            <div className="h-[60dvh] lg:sticky lg:top-4 lg:h-[calc(100dvh-8rem)]">{map}</div>
+          </div>
+        )}
+      </div>
     );
   };
 
@@ -205,6 +252,20 @@ export function PropertyResults({
               ))}
             </SelectContent>
           </Select>
+          {mapView ? (
+            <div role="group" aria-label={es.properties.map.viewLabel} className="flex gap-1">
+              {(['lista', 'mapa'] as const).map((vista) => (
+                <Button
+                  key={vista}
+                  variant={mapView.vista === vista ? 'default' : 'outline'}
+                  aria-pressed={mapView.vista === vista}
+                  onClick={() => mapView.onVistaChange(vista)}
+                >
+                  {es.properties.map.view[vista === 'lista' ? 'list' : 'map']}
+                </Button>
+              ))}
+            </div>
+          ) : null}
           <Button variant="outline" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
             <SlidersHorizontalIcon aria-hidden="true" />
             {t.filters}
