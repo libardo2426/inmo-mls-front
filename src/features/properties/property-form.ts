@@ -19,6 +19,11 @@ import { ENABLED_OPERATIONS } from './operations';
 export type WizardStep = 'ubicacion' | 'caracteristicas' | 'encargo';
 export const WIZARD_STEPS: readonly WizardStep[] = ['ubicacion', 'caracteristicas', 'encargo'];
 
+/** Search param `paso` del asistente; un valor desconocido cae en el primero. */
+export function parseWizardSearch(search: Record<string, unknown>): { paso: WizardStep } {
+  return { paso: WIZARD_STEPS.find((step) => step === search.paso) ?? 'ubicacion' };
+}
+
 /** Valores del formulario: casi todo es texto tal como lo escribe la persona (en su locale). */
 export type PropertyFormValues = {
   propertyType: string;
@@ -56,7 +61,10 @@ export type PropertyFormField =
   | Exclude<keyof PropertyFormValues, 'attributes' | 'features' | 'lastDropped'>
   | `attributes.${string}`;
 
-type ScalarField = Exclude<keyof PropertyFormValues, 'attributes' | 'features' | 'lastDropped'>;
+export type ScalarField = Exclude<
+  keyof PropertyFormValues,
+  'attributes' | 'features' | 'lastDropped'
+>;
 
 export function emptyPropertyForm(): PropertyFormValues {
   return {

@@ -52,8 +52,8 @@ describe('visibleNavigation', () => {
 
 describe('navigation', () => {
   it('contiene Inicio (sin permiso), Agencias e Inmuebles (en red) y Equipo (member.invite de agencia)', () => {
-    expect(navigation).toHaveLength(6);
-    expect(navigation[5]).toMatchObject({
+    expect(navigation).toHaveLength(7);
+    expect(navigation[6]).toMatchObject({
       to: '/moderacion',
       label: 'Moderación',
       permission: 'moderation.read',
@@ -81,6 +81,13 @@ describe('navigation', () => {
       requiresAgency: true,
     });
     expect(navigation[4]).toMatchObject({
+      to: '/inmuebles/nuevo',
+      label: 'Nuevo inmueble',
+      permission: 'property.create',
+      minScope: 'agency',
+      requiresAgency: true,
+    });
+    expect(navigation[5]).toMatchObject({
       to: '/equipo',
       label: 'Equipo',
       permission: 'member.invite',
@@ -124,5 +131,20 @@ describe('menú «Mis inmuebles»', () => {
 
   it('no aparece sin property.read', () => {
     expect(sees(brokerMeFixture({ permissions: {} }))).toBe(false);
+  });
+});
+
+describe('menú «Nuevo inmueble»', () => {
+  const sees = (me: MeResponse) =>
+    visibleNavigation(me).some((item) => item.to === '/inmuebles/nuevo');
+
+  it('aparece con property.create en una sesión de inmobiliaria', () => {
+    expect(sees(brokerMeFixture({ permissions: { 'property.create': 'agency' } }))).toBe(true);
+  });
+
+  it('no aparece sin property.create ni para el personal del MLS', () => {
+    expect(sees(readOnlyMeFixture())).toBe(false);
+    expect(sees(agentMeFixture())).toBe(false);
+    expect(sees(meWithPermissions({ 'property.create': 'network' }))).toBe(false);
   });
 });

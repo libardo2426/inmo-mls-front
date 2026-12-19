@@ -7,6 +7,7 @@ import {
   firstStepWithError,
   fieldsFromApiError,
   fromDetail,
+  parseWizardSearch,
   propertyFormReducer,
   toRegisterBody,
   toUpdateBody,
@@ -293,5 +294,13 @@ describe('errores del servidor', () => {
     expect(firstStepWithError(new Set(['attributes.bedrooms', 'endDate']))).toBe('caracteristicas');
     expect(firstStepWithError(new Set(['endDate']))).toBe('encargo');
     expect(firstStepWithError(new Set())).toBeNull();
+  });
+});
+
+describe('parseWizardSearch', () => {
+  it('acepta los pasos conocidos y cae en ubicacion con lo demás', () => {
+    expect(parseWizardSearch({ paso: 'encargo' })).toEqual({ paso: 'encargo' });
+    expect(parseWizardSearch({ paso: 'otro' })).toEqual({ paso: 'ubicacion' });
+    expect(parseWizardSearch({})).toEqual({ paso: 'ubicacion' });
   });
 });

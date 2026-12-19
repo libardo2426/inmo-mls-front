@@ -31,6 +31,8 @@ import { Route as ProtegidoAgenciasIndexRouteImport } from './routes/_protegido/
 import { Route as ProtegidoAgenciasAgencyIdRouteImport } from './routes/_protegido/agencias/$agencyId'
 import { Route as ProtegidoInmueblesIndexRouteImport } from './routes/_protegido/inmuebles/index'
 import { Route as ProtegidoInmueblesPropertyIdRouteImport } from './routes/_protegido/inmuebles/$propertyId'
+import { Route as ProtegidoInmueblesNuevoRouteImport } from './routes/_protegido/inmuebles/nuevo'
+import { Route as ProtegidoInmueblesPropertyIdEditarRouteImport } from './routes/_protegido/inmuebles/$propertyId_.editar'
 
 const ProtegidoRoute = ProtegidoRouteImport.update({
   id: '/_protegido',
@@ -144,6 +146,17 @@ const ProtegidoInmueblesPropertyIdRoute =
     path: '/inmuebles/$propertyId',
     getParentRoute: () => ProtegidoRoute,
   } as any)
+const ProtegidoInmueblesNuevoRoute = ProtegidoInmueblesNuevoRouteImport.update({
+  id: '/inmuebles/nuevo',
+  path: '/inmuebles/nuevo',
+  getParentRoute: () => ProtegidoRoute,
+} as any)
+const ProtegidoInmueblesPropertyIdEditarRoute =
+  ProtegidoInmueblesPropertyIdEditarRouteImport.update({
+    id: '/inmuebles/$propertyId_/editar',
+    path: '/inmuebles/$propertyId/editar',
+    getParentRoute: () => ProtegidoRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ProtegidoIndexRoute
@@ -165,8 +178,10 @@ export interface FileRoutesByFullPath {
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
+  '/inmuebles/nuevo': typeof ProtegidoInmueblesNuevoRoute
   '/agencias/': typeof ProtegidoAgenciasIndexRoute
   '/inmuebles/': typeof ProtegidoInmueblesIndexRoute
+  '/inmuebles/$propertyId/editar': typeof ProtegidoInmueblesPropertyIdEditarRoute
 }
 export interface FileRoutesByTo {
   '/activar-2fa': typeof Activar2faRoute
@@ -188,8 +203,10 @@ export interface FileRoutesByTo {
   '/': typeof ProtegidoIndexRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
+  '/inmuebles/nuevo': typeof ProtegidoInmueblesNuevoRoute
   '/agencias': typeof ProtegidoAgenciasIndexRoute
   '/inmuebles': typeof ProtegidoInmueblesIndexRoute
+  '/inmuebles/$propertyId/editar': typeof ProtegidoInmueblesPropertyIdEditarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -213,8 +230,10 @@ export interface FileRoutesById {
   '/_protegido/': typeof ProtegidoIndexRoute
   '/_protegido/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
   '/_protegido/inmuebles/$propertyId': typeof ProtegidoInmueblesPropertyIdRoute
+  '/_protegido/inmuebles/nuevo': typeof ProtegidoInmueblesNuevoRoute
   '/_protegido/agencias/': typeof ProtegidoAgenciasIndexRoute
   '/_protegido/inmuebles/': typeof ProtegidoInmueblesIndexRoute
+  '/_protegido/inmuebles/$propertyId_/editar': typeof ProtegidoInmueblesPropertyIdEditarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -238,8 +257,10 @@ export interface FileRouteTypes {
     | '/invitaciones/aceptar'
     | '/agencias/$agencyId'
     | '/inmuebles/$propertyId'
+    | '/inmuebles/nuevo'
     | '/agencias/'
     | '/inmuebles/'
+    | '/inmuebles/$propertyId/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/activar-2fa'
@@ -261,8 +282,10 @@ export interface FileRouteTypes {
     | '/'
     | '/agencias/$agencyId'
     | '/inmuebles/$propertyId'
+    | '/inmuebles/nuevo'
     | '/agencias'
     | '/inmuebles'
+    | '/inmuebles/$propertyId/editar'
   id:
     | '__root__'
     | '/_protegido'
@@ -285,8 +308,10 @@ export interface FileRouteTypes {
     | '/_protegido/'
     | '/_protegido/agencias/$agencyId'
     | '/_protegido/inmuebles/$propertyId'
+    | '/_protegido/inmuebles/nuevo'
     | '/_protegido/agencias/'
     | '/_protegido/inmuebles/'
+    | '/_protegido/inmuebles/$propertyId_/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -462,6 +487,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtegidoInmueblesPropertyIdRouteImport
       parentRoute: typeof ProtegidoRoute
     }
+    '/_protegido/inmuebles/nuevo': {
+      id: '/_protegido/inmuebles/nuevo'
+      path: '/inmuebles/nuevo'
+      fullPath: '/inmuebles/nuevo'
+      preLoaderRoute: typeof ProtegidoInmueblesNuevoRouteImport
+      parentRoute: typeof ProtegidoRoute
+    }
+    '/_protegido/inmuebles/$propertyId_/editar': {
+      id: '/_protegido/inmuebles/$propertyId_/editar'
+      path: '/inmuebles/$propertyId/editar'
+      fullPath: '/inmuebles/$propertyId/editar'
+      preLoaderRoute: typeof ProtegidoInmueblesPropertyIdEditarRouteImport
+      parentRoute: typeof ProtegidoRoute
+    }
   }
 }
 
@@ -472,8 +511,10 @@ interface ProtegidoRouteChildren {
   ProtegidoIndexRoute: typeof ProtegidoIndexRoute
   ProtegidoAgenciasAgencyIdRoute: typeof ProtegidoAgenciasAgencyIdRoute
   ProtegidoInmueblesPropertyIdRoute: typeof ProtegidoInmueblesPropertyIdRoute
+  ProtegidoInmueblesNuevoRoute: typeof ProtegidoInmueblesNuevoRoute
   ProtegidoAgenciasIndexRoute: typeof ProtegidoAgenciasIndexRoute
   ProtegidoInmueblesIndexRoute: typeof ProtegidoInmueblesIndexRoute
+  ProtegidoInmueblesPropertyIdEditarRoute: typeof ProtegidoInmueblesPropertyIdEditarRoute
 }
 
 const ProtegidoRouteChildren: ProtegidoRouteChildren = {
@@ -483,8 +524,11 @@ const ProtegidoRouteChildren: ProtegidoRouteChildren = {
   ProtegidoIndexRoute: ProtegidoIndexRoute,
   ProtegidoAgenciasAgencyIdRoute: ProtegidoAgenciasAgencyIdRoute,
   ProtegidoInmueblesPropertyIdRoute: ProtegidoInmueblesPropertyIdRoute,
+  ProtegidoInmueblesNuevoRoute: ProtegidoInmueblesNuevoRoute,
   ProtegidoAgenciasIndexRoute: ProtegidoAgenciasIndexRoute,
   ProtegidoInmueblesIndexRoute: ProtegidoInmueblesIndexRoute,
+  ProtegidoInmueblesPropertyIdEditarRoute:
+    ProtegidoInmueblesPropertyIdEditarRoute,
 }
 
 const ProtegidoRouteWithChildren = ProtegidoRoute._addFileChildren(

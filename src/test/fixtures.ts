@@ -354,3 +354,43 @@ export function readyPhotoFixture(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** `GET /v1/property-types` válido contra el esquema generado. */
+export function propertyTypesFixture() {
+  return {
+    items: [
+      { code: 'apartment', label: 'Apartamento' },
+      { code: 'lot', label: 'Lote' },
+    ],
+  };
+}
+
+/** `GET /v1/property-types/{code}/definitions` de un apartamento. */
+export function propertyDefinitionsFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    propertyType: { code: 'apartment', label: 'Apartamento' },
+    groups: [
+      {
+        code: 'general',
+        label: 'General',
+        fields: [
+          {
+            code: 'bedrooms',
+            label: 'Habitaciones',
+            type: 'integer',
+            required: true,
+            min: 0,
+            max: 50,
+          },
+          { code: 'bathrooms', label: 'Baños', type: 'integer', required: false },
+          { code: 'stratum', label: 'Estrato', type: 'text', required: false },
+        ],
+        features: [
+          { code: 'elevator', label: 'Ascensor' },
+          { code: 'security', label: 'Vigilancia' },
+        ],
+      },
+    ],
+    ...overrides,
+  };
+}
