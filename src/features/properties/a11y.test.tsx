@@ -94,7 +94,7 @@ describe('accesibilidad de inmuebles', () => {
     expect(screen.getByRole('button', { name: t.gallery.show(1, 2) })).toBeVisible();
     expect(screen.getByRole('button', { name: t.gallery.show(2, 2) })).toBeVisible();
     screen.getByRole('tab', { name: t.tabs.details }).focus();
-    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     await waitFor(() =>
       expect(screen.getByRole('tab', { name: t.tabs.history })).toHaveAttribute(
         'aria-selected',

@@ -145,7 +145,7 @@ export function propertyStatusTone(status: string): Tone {
   return (STATUS_TONE as Record<string, Tone>)[status] ?? 'neutral';
 }
 
-export const DETAIL_TABS = ['details', 'history', 'documents'] as const;
+export const DETAIL_TABS = ['details', 'mandates', 'history', 'documents'] as const;
 export type DetailTab = (typeof DETAIL_TABS)[number];
 
 /** Search de la ficha: la pestaña abierta, de dónde se llegó y los filtros para volver. */

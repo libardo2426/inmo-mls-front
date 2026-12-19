@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parsePropertyFilters, propertyStatusTone, withFilterChange } from './model';
+import {
+  parseDetailSearch,
+  parsePropertyFilters,
+  propertyStatusTone,
+  withFilterChange,
+} from './model';
 
 const UUID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 
@@ -77,5 +82,11 @@ describe('withFilterChange', () => {
   });
   it('un cursor que viene en el cambio se conserva', () => {
     expect(withFilterChange({ q: 'casa' }, { cursor: 'c2' })).toEqual({ q: 'casa', cursor: 'c2' });
+  });
+});
+
+describe('parseDetailSearch: pestaña de encargos', () => {
+  it('conserva tab=mandates', () => {
+    expect(parseDetailSearch({ tab: 'mandates' }).tab).toBe('mandates');
   });
 });

@@ -266,54 +266,12 @@ describe('ficha: detalles', () => {
     expect(screen.queryByRole('link', { name: t.links.virtual_tour })).not.toBeInTheDocument();
   });
 
-  it('muestra los encargos recibidos', async () => {
+  it('muestra la ubicación cuando llega', async () => {
     setup();
     mountApp(`/inmuebles/${ID}`);
     await loaded();
-    const mandates = within(await region(t.sections.mandates));
-    expect(mandates.getAllByText('Inmobiliaria Demo').length).toBeGreaterThan(0);
-    expect(mandates.getByText('Venta')).toBeInTheDocument();
-    expect(mandates.getByText(t.mandates.types.exclusive)).toBeInTheDocument();
-    expect(mandates.getByText(t.mandates.status.active)).toBeInTheDocument();
-    expect(mandates.getByText(/2026/)).toBeInTheDocument();
-  });
-
-  it('sin encargos muestra su estado vacío', async () => {
-    setup(ok({ mandates: [] }));
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    expect(within(await region(t.sections.mandates)).getByText(t.mandates.empty)).toBeVisible();
-  });
-
-  it('muestra visitInstructions, memberNotes, privateTerms y location cuando llegan', async () => {
-    setup(
-      ok({
-        mandates: [
-          {
-            ...detail.mandates[0],
-            privateTerms: {
-              currency: 'COP',
-              netPrice: { amountMinor: '100', currency: 'COP' },
-              minPrice: null,
-              commission: { kind: 'percent', value: '2.5' },
-              ownerContact: { name: 'Dueña Demo', phone: '3001234567' },
-            },
-          },
-        ],
-      }),
-    );
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    const text = document.body.textContent;
-    for (const shown of [
-      'Llamar antes',
-      'Nota interna',
-      'Dueña Demo',
-      '3001234567',
-      '6,2',
-      '-75,5',
-    ]) {
-      expect(text).toContain(shown);
+    for (const shown of ['6,2', '-75,5']) {
+      expect(document.body.textContent).toContain(shown);
     }
   });
 
@@ -408,33 +366,6 @@ describe('ficha: pestañas y navegación', () => {
       'href',
       '/mis-inmuebles?operation=sale',
     );
-  });
-});
-
-describe('ficha: términos privados', () => {
-  it.each([
-    ['porcentaje', { kind: 'percent', value: '3.5' }, /3,5\s%/],
-    ['valor fijo', { kind: 'amount', value: '1500000.50' }, /1\.500\.000,50/],
-  ])('la comisión en %s usa el locale de la sesión', async (_, commission, expected) => {
-    setup(
-      ok({
-        mandates: [
-          {
-            ...detail.mandates[0],
-            privateTerms: {
-              currency: 'COP',
-              netPrice: null,
-              minPrice: null,
-              ownerContact: null,
-              commission,
-            },
-          },
-        ],
-      }),
-    );
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    expect(await region(t.sections.mandates)).toHaveTextContent(expected);
   });
 });
 

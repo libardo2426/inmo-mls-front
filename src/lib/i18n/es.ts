@@ -623,7 +623,12 @@ export const es = {
       none: 'No informado',
       yes: 'Sí',
       no: 'No',
-      tabs: { details: 'Detalles', history: 'Historial', documents: 'Documentos' },
+      tabs: {
+        details: 'Detalles',
+        mandates: 'Encargos',
+        history: 'Historial',
+        documents: 'Documentos',
+      },
       gallery: {
         photo: (n: number, total: number) => `Foto ${n} de ${total}`,
         show: (n: number, total: number) => `Ver foto ${n} de ${total}`,
