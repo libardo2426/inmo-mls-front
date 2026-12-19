@@ -291,6 +291,7 @@ export const es = {
         failed: 'Falló',
       },
       invalidType: (allowed: string) => `Tipo de archivo no permitido. Use ${allowed}.`,
+      empty: 'El archivo está vacío.',
       tooLarge: (maxMb: number) => `El archivo supera ${maxMb} MB.`,
       retry: 'Reintentar',
       dismiss: 'Quitar de la lista',

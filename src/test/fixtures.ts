@@ -331,3 +331,26 @@ export function uploadTicketFixture(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** Un elemento de `media.pending[]` del detalle. */
+export function pendingMediaFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    kind: 'photo',
+    status: 'processing',
+    ...overrides,
+  };
+}
+
+/** Una foto procesada de `media.photos[]` del detalle. */
+export function readyPhotoFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    kind: 'photo',
+    position: 0,
+    width: 1600,
+    height: 900,
+    variants: [{ width: 640, url: 'https://cdn.test/p-640.jpg' }],
+    ...overrides,
+  };
+}
