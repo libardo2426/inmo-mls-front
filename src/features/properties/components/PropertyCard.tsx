@@ -39,9 +39,14 @@ function Cover({ url }: { url: string | null }) {
 export function PropertyCard({
   property,
   search,
+  highlighted = false,
+  onHighlight,
 }: {
   property: PropertyListItem;
   search: Record<string, unknown>;
+  /** Resaltada porque su marcador del mapa está activo. */
+  highlighted?: boolean;
+  onHighlight?: (id: string | null) => void;
 }) {
   const { locale, areaUnit } = useMe().config;
   const formatNumber = useFormatNumber();
@@ -53,7 +58,13 @@ export function PropertyCard({
       to="/inmuebles/$propertyId"
       params={{ propertyId: property.id }}
       search={search}
-      className="focus-visible:ring-ring rounded-xl outline-none focus-visible:ring-2"
+      id={`property-card-${property.id}`}
+      data-highlighted={highlighted}
+      className="focus-visible:ring-ring data-[highlighted=true]:ring-primary rounded-xl outline-none focus-visible:ring-2 data-[highlighted=true]:ring-2"
+      onFocus={() => onHighlight?.(property.id)}
+      onBlur={() => onHighlight?.(null)}
+      onMouseEnter={() => onHighlight?.(property.id)}
+      onMouseLeave={() => onHighlight?.(null)}
     >
       <Card className="hover:border-primary h-full gap-3 overflow-hidden pt-0 pb-4 transition-colors">
         <Cover url={property.coverPhotoUrl} />

@@ -93,7 +93,7 @@ export function memberPageFixture(
   return { items, nextCursor };
 }
 
-const PROPERTY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b01';
+export const PROPERTY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5b01';
 const AGENCY_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 
 /** Un elemento de `GET /v1/properties` válido contra el esquema generado. */

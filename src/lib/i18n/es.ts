@@ -638,6 +638,14 @@ export const es = {
       previous: 'Anterior',
       first: 'Primera página',
     },
+    map: {
+      viewLabel: 'Vista de resultados',
+      view: { list: 'Lista', map: 'Mapa' },
+      showList: 'Ver lista',
+      moreResults: 'Se muestran los de esta página: acerca el mapa o usa Siguiente.',
+      count: (n: number) =>
+        n === 1 ? '1 inmueble en esta página' : `${n} inmuebles en esta página`,
+    },
     list: {
       title: 'Inmuebles',
       caption: 'Inmuebles de la red',
