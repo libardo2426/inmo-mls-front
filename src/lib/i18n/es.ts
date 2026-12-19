@@ -23,6 +23,7 @@ export const es = {
   },
   nav: {
     home: 'Inicio',
+    requests: 'Solicitudes',
     agencies: 'Agencias',
     properties: 'Inmuebles',
     myProperties: 'Mis inmuebles',
@@ -223,6 +224,73 @@ export const es = {
         seconds !== undefined && Number.isFinite(seconds) && seconds >= 0
           ? `Demasiados intentos. Espere ${seconds} s antes de volver a intentarlo.`
           : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
+    },
+  },
+  agentRequests: {
+    title: 'Solicitudes',
+    tabs: { received: 'Recibidas', sent: 'Enviadas' },
+    tabsLabel: 'Bandejas de solicitudes',
+    filters: {
+      status: 'Estado',
+      options: { new: 'Nuevas', answered: 'Respondidas', closed: 'Cerradas', todas: 'Todas' },
+    },
+    status: { new: 'Nueva', answered: 'Respondida', closed: 'Cerrada' },
+    kinds: { information: 'Información', visit: 'Visita' },
+    caption: { received: 'Solicitudes recibidas', sent: 'Solicitudes enviadas' },
+    columns: {
+      request: 'Solicitud',
+      kind: 'Tipo',
+      response: 'Respuesta',
+      proposedVisit: 'Visita propuesta',
+      status: 'Estado',
+      createdAt: 'Creada',
+      actions: 'Acciones',
+    },
+    empty: { new: 'No hay solicitudes nuevas.', other: 'No hay solicitudes con este filtro.' },
+    actions: { answer: 'Responder', close: 'Cerrar', cancel: 'Cancelar' },
+    answer: {
+      title: 'Responder solicitud',
+      description:
+        'Su respuesta le llega a quien hizo la solicitud. Solo se puede responder una vez.',
+      field: 'Respuesta',
+      help: 'Entre 1 y 2000 caracteres.',
+      original: 'Solicitud original',
+      proposedVisit: 'Visita propuesta',
+    },
+    request: {
+      open: 'Solicitar información o visita',
+      title: 'Solicitar información o visita',
+      description: 'Su solicitud le llega a la inmobiliaria que publica este inmueble.',
+      kind: 'Tipo de solicitud',
+      message: 'Mensaje',
+      help: 'Entre 1 y 2000 caracteres.',
+      visitAt: 'Fecha y hora propuestas (opcional)',
+      pastVisit: 'Elija una fecha y hora futuras.',
+      submit: 'Enviar solicitud',
+      done: 'Solicitud enviada.',
+      viewSent: 'Ver mis solicitudes enviadas',
+    },
+    closeDialog: {
+      title: '¿Cerrar la solicitud?',
+      description: 'Una solicitud cerrada no se puede reabrir.',
+    },
+    errors: {
+      ownProperty: 'No puede solicitar un inmueble de su propia inmobiliaria.',
+      notRequestable: 'Este inmueble no admite solicitudes en este momento.',
+      duplicateOpen: 'Ya tiene una solicitud abierta para este inmueble.',
+      invalidVisit: 'La fecha propuesta para la visita debe ser futura.',
+      invalidMessage: 'Escriba un mensaje de entre 1 y 2000 caracteres.',
+      notRequester: 'Solo quien creó la solicitud puede cerrarla.',
+      transition: 'La solicitud ya cambió de estado. Se actualizó la lista.',
+      notFound: 'La solicitud ya no está disponible. Se actualizó la lista.',
+      forbidden: 'No tiene permiso para hacer esto.',
+      validation: 'Revise los datos e intente de nuevo.',
+      network: 'No pudimos conectarnos. Revise su conexión e intente de nuevo.',
+      generic: 'Algo salió mal. Intente de nuevo.',
+      rateLimited: (seconds: number) =>
+        seconds > 0
+          ? `Demasiados intentos. Espere ${seconds} s e intente de nuevo.`
+          : 'Demasiados intentos. Espere un momento e intente de nuevo.',
     },
   },
   properties: {

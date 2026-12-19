@@ -394,3 +394,36 @@ export function propertyDefinitionsFixture(overrides: Record<string, unknown> = 
     ...overrides,
   };
 }
+
+const REQUEST_ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5d01';
+
+/** Una solicitud entre agentes; por defecto, una `new` de tipo información. */
+export function agentRequestFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: REQUEST_ID,
+    propertyId: PROPERTY_ID,
+    propertyUniqueIdentifier: '50C-1557984',
+    kind: 'information',
+    message: '¿Sigue disponible?',
+    proposedVisitAt: null,
+    status: 'new',
+    requesterUserId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a90',
+    requesterAgencyId: BROKER_AGENCY_ID,
+    targetAgencyId: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c',
+    response: null,
+    answeredByUserId: null,
+    answeredAt: null,
+    closedByUserId: null,
+    closedAt: null,
+    createdAt: '2026-12-10T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Página de `GET /v1/agent-requests/{received|sent}`. */
+export function agentRequestPageFixture(
+  items: object[] = [agentRequestFixture()],
+  nextCursor: string | null = null,
+) {
+  return { items, nextCursor };
+}

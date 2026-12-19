@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
@@ -17,6 +18,7 @@ import { LifecyclePanel } from '../components/lifecycle/LifecyclePanel';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { PropertyTimeline } from '../components/PropertyTimeline';
 import { ReportPropertyDialog } from '../components/ReportPropertyDialog';
+import type { PropertyDetail } from '../api/property-detail-schema';
 import { editableSections } from '../edit-model';
 import { useProperty } from '../hooks/useProperty';
 import { canReportProperty } from '../report-rules';
@@ -28,9 +30,12 @@ const text = es.properties.detail;
 export function PropertyDetailScreen({
   propertyId,
   search,
+  renderActions,
 }: {
   propertyId: string;
   search: DetailSearch;
+  /** Acciones de otros módulos (p. ej. solicitudes), que arma la ruta porque una feature no importa de otra. */
+  renderActions?: (property: PropertyDetail) => ReactNode;
 }) {
   const navigate = useNavigate();
   const me = useMe();
@@ -104,6 +109,7 @@ export function PropertyDetailScreen({
                 </Button>
               ) : null}
               <LifecyclePanel property={property} />
+              {renderActions?.(property)}
               {canReportProperty(me, property) ? (
                 <ReportPropertyDialog key={propertyId} propertyId={propertyId} />
               ) : null}
