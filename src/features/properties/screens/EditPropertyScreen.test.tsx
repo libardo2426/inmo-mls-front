@@ -77,6 +77,14 @@ describe('edición: permisos y secciones', () => {
     expect(screen.queryByRole('tab', { name: t.sections.documentos })).not.toBeInTheDocument();
   }, 30_000);
 
+  it('la pestaña Fotos muestra el contador para publicar', async () => {
+    backend({ manageMedia: true });
+    mountApp(url('?seccion=fotos'));
+    expect(
+      await screen.findByText(es.properties.media.counter(0, 6), {}, WAIT),
+    ).toBeInTheDocument();
+  }, 30_000);
+
   it('una sección no permitida en la URL abre la primera permitida', async () => {
     backend({ update: true });
     mountApp(url('?seccion=fotos'));

@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { DataSection } from '../components/edit/DataSection';
 import { DuplicatesAlert } from '../components/edit/DuplicatesAlert';
+import { MediaSection } from '../components/edit/MediaSection';
 import { PricingSection } from '../components/edit/PricingSection';
 import {
   editableSections,
@@ -84,6 +85,11 @@ export function EditPropertyScreen({
         {sections.includes('precios') ? (
           <TabsContent value="precios" className="pt-4">
             <PricingSection property={property} />
+          </TabsContent>
+        ) : null}
+        {sections.includes('fotos') ? (
+          <TabsContent value="fotos" className="pt-4">
+            <MediaSection property={property} />
           </TabsContent>
         ) : null}
       </Tabs>
