@@ -233,7 +233,22 @@ export const es = {
         description: 'Registre el encargo de su inmobiliaria sobre este inmueble.',
         submit: 'Vincular',
       },
+      extend: {
+        action: 'Prorrogar',
+        title: 'Prorrogar el encargo',
+        description: 'Elija la nueva fecha de fin; debe ser posterior a la actual.',
+        endDate: 'Nueva fecha de fin',
+        submit: 'Prorrogar',
+      },
+      terminate: {
+        action: 'Terminar',
+        title: '¿Terminar el encargo?',
+        description:
+          'El encargo termina hoy y no se puede reactivar; tendría que vincular uno nuevo.',
+        submit: 'Terminar',
+      },
       errors: {
+        extendDate: 'La nueva fecha debe ser posterior a la fecha de fin actual.',
         type: 'Elija el tipo de encargo.',
         startDate: 'Escriba una fecha de inicio válida.',
         endDate: 'La fecha de fin debe ser válida y posterior al inicio.',
