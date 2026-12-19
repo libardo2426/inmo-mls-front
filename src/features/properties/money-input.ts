@@ -2,7 +2,7 @@ import { MINOR_UNIT_DECIMALS } from './format-money';
 
 const MAX_MINOR_DIGITS = 18;
 
-function separators(locale: string): { group: string; decimal: string } {
+export function separators(locale: string): { group: string; decimal: string } {
   const parts = new Intl.NumberFormat(locale).formatToParts(1234567.5);
   return {
     group: parts.find((p) => p.type === 'group')?.value ?? '',
