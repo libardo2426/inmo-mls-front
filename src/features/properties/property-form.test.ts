@@ -204,6 +204,28 @@ describe('propertyFormReducer', () => {
     expect(next.lastDropped.sort()).toEqual(['security', 'stratum']);
   });
 
+  it('changeType con restore devuelve los atributos y características guardados y borra el aviso', () => {
+    const saved = guideValues({
+      attributes: { bedrooms: 3, stratum: '4' },
+      features: ['security'],
+    });
+    const pruned = propertyFormReducer(saved, {
+      type: 'changeType',
+      propertyType: 'lot',
+      definitions: lot,
+    });
+    expect(pruned.attributes).toEqual({ bedrooms: 3 });
+    const back = propertyFormReducer(pruned, {
+      type: 'changeType',
+      propertyType: saved.propertyType,
+      restore: { attributes: saved.attributes, features: saved.features },
+    });
+    expect(back.propertyType).toBe(saved.propertyType);
+    expect(back.attributes).toEqual({ bedrooms: 3, stratum: '4' });
+    expect(back.features).toEqual(['security']);
+    expect(back.lastDropped).toEqual([]);
+  });
+
   it('setAttribute con undefined quita la clave y toggleFeature alterna', () => {
     let state = propertyFormReducer(emptyPropertyForm(), {
       type: 'setAttribute',

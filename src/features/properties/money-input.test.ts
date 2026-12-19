@@ -51,3 +51,17 @@ describe('parsePercentInput', () => {
     expect(parsePercentInput('', 'es-CO')).toBe(null);
   });
 });
+
+describe('separador de miles mal puesto (es-CO)', () => {
+  it('un punto que no agrupa de a 3 dígitos no se borra: el importe se rechaza', () => {
+    expect(parseAmountInput('350000000.50', 'es-CO')).toBeNull();
+    expect(parseAmountInput('1500.5', 'es-CO')).toBeNull();
+    expect(parseAmountInput('1.500', 'es-CO')).toBe('150000');
+    expect(parseAmountInput('1.500.000,25', 'es-CO')).toBe('150000025');
+  });
+
+  it('porcentaje y comisión no aceptan separador de miles: «3.5» se rechaza, no vale 35', () => {
+    expect(parsePercentInput('3.5', 'es-CO')).toBeNull();
+    expect(parsePercentInput('3,5', 'es-CO')).toBe('3.5');
+  });
+});

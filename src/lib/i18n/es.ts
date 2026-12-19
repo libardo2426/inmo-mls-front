@@ -381,6 +381,8 @@ export const es = {
       description:
         'Registre el inmueble con su primer encargo. Las fotos y los documentos se suben después.',
       stepsLabel: 'Pasos del registro',
+      waitingDefinitions:
+        'Faltan las características del tipo elegido. Vuelva al paso de características para reintentar.',
       stepOf: (current: number, total: number, name: string) =>
         `Paso ${current} de ${total}: ${name}`,
       steps: {

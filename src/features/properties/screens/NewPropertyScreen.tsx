@@ -115,6 +115,7 @@ export function NewPropertyScreen({ paso }: { paso: WizardStep }) {
   };
 
   const onSubmitAll = () => {
+    if (waitingForDefinitions) return;
     const all = new Set<PropertyFormField>();
     for (const step of WIZARD_STEPS) {
       for (const field of validateStep(step, values, definitionsData, locale)) all.add(field);
@@ -159,7 +160,9 @@ export function NewPropertyScreen({ paso }: { paso: WizardStep }) {
     typeof register.error.details?.propertyId === 'string'
       ? register.error.details.propertyId
       : null;
-  const waitingForDefinitions = paso === 'caracteristicas' && definitions.isPending;
+  // Sin las definiciones del tipo elegido no se avanza ni se envía: los atributos del tipo anterior darían 422.
+  const definitionsReady = definitions.data?.propertyType.code === values.propertyType;
+  const waitingForDefinitions = paso !== 'ubicacion' && !definitionsReady;
 
   return (
     <div className="flex max-w-4xl flex-col gap-4 p-4 md:p-6">
@@ -240,6 +243,11 @@ export function NewPropertyScreen({ paso }: { paso: WizardStep }) {
           ) : (
             <span />
           )}
+          {waitingForDefinitions && paso !== 'caracteristicas' ? (
+            <p role="status" className="text-muted-foreground text-sm">
+              {t.waitingDefinitions}
+            </p>
+          ) : null}
           <Button type="submit" disabled={register.isPending || waitingForDefinitions}>
             {register.isPending ? <Spinner data-icon="inline-start" /> : null}
             {isLast ? t.submit : t.next}

@@ -104,7 +104,13 @@ export type FormAction =
   | { type: 'set'; field: ScalarField; value: string | boolean }
   | { type: 'setAttribute'; code: string; value: AttributeValue | undefined }
   | { type: 'toggleFeature'; code: string }
-  | { type: 'changeType'; propertyType: string; definitions?: PropertyDefinitions }
+  | {
+      type: 'changeType';
+      propertyType: string;
+      definitions?: PropertyDefinitions;
+      /** Al volver al tipo guardado: lo que se había podado se repone. */
+      restore?: Pick<PropertyFormValues, 'attributes' | 'features'>;
+    }
   | { type: 'applyDefinitions'; definitions: PropertyDefinitions }
   | { type: 'reset'; values?: PropertyFormValues };
 
@@ -141,7 +147,12 @@ export function propertyFormReducer(
           : [...state.features, action.code],
       };
     case 'changeType': {
-      const next = { ...state, propertyType: action.propertyType, lastDropped: [] };
+      const next = {
+        ...state,
+        ...action.restore,
+        propertyType: action.propertyType,
+        lastDropped: [],
+      };
       return action.definitions ? prune(next, action.definitions) : next;
     }
     case 'applyDefinitions':

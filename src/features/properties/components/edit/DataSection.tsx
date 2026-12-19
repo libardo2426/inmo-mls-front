@@ -50,6 +50,11 @@ export function DataSection({ property }: { property: PropertyDetail }) {
     rawDispatch,
   );
 
+  // Con otro tipo, los atributos viejos no se pueden enviar hasta tener las definiciones del nuevo.
+  const typeChanged = values.propertyType !== initial.propertyType;
+  const waitingForDefinitions =
+    typeChanged && definitions.data?.propertyType.code !== values.propertyType;
+
   const body = toUpdateBody(initial, values, locale);
   const changed = Object.keys(body).length > 0;
 
@@ -66,7 +71,7 @@ export function DataSection({ property }: { property: PropertyDetail }) {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!changed) return;
+    if (!changed || waitingForDefinitions) return;
     const fields = new Set<PropertyFormField>();
     for (const step of ['ubicacion', 'caracteristicas'] as const) {
       for (const field of validateStep(step, values, definitions.data, locale)) fields.add(field);
@@ -117,7 +122,15 @@ export function DataSection({ property }: { property: PropertyDetail }) {
         }}
         municipalityLabel={pickedLabel ?? territory.label}
         identifierReadOnly
-        onType={(code) => dispatch({ type: 'changeType', propertyType: code })}
+        onType={(code) =>
+          dispatch({
+            type: 'changeType',
+            propertyType: code,
+            ...(code === initial.propertyType
+              ? { restore: { attributes: initial.attributes, features: initial.features } }
+              : {}),
+          })
+        }
         onMunicipality={(code, label) => {
           set('territorialUnitCode', code);
           setPickedLabel(label);
@@ -137,7 +150,7 @@ export function DataSection({ property }: { property: PropertyDetail }) {
         onToggleFeature={(code) => dispatch({ type: 'toggleFeature', code })}
       />
       <div className="flex justify-end">
-        <Button type="submit" disabled={!changed || update.isPending}>
+        <Button type="submit" disabled={!changed || update.isPending || waitingForDefinitions}>
           {update.isPending ? <Spinner data-icon="inline-start" /> : null}
           {t.save}
         </Button>

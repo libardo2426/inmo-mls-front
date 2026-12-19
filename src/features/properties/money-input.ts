@@ -10,20 +10,31 @@ export function separators(locale: string): { group: string; decimal: string } {
   };
 }
 
-/** Texto con los separadores del locale → texto con `.` decimal y sin miles; no usa `number`. */
-export function normalizeDecimal(text: string, locale: string): string {
+/**
+ * Texto con los separadores del locale → texto con `.` decimal; no usa `number`.
+ * El separador de miles solo se acepta si `grouping` y con grupos de 3 dígitos (`1.500.000`); en
+ * cualquier otro caso se deja una marca inválida para que el texto se rechace en vez de cambiar de escala.
+ */
+export function normalizeDecimal(text: string, locale: string, grouping = false): string {
   const { group, decimal } = separators(locale);
   let value = text.trim();
-  if (group) value = value.split(group).join('');
+  if (group && value.includes(group)) {
+    const integer = value.split(decimal)[0] ?? '';
+    const ok = grouping && new RegExp(`^\\d{1,3}(?:${escapeRegExp(group)}\\d{3})+$`).test(integer);
+    if (!ok) return `?${value}`;
+    value = value.split(group).join('');
+  }
   return value.split(decimal).join('.');
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Importe escrito por la persona (en el formato de su locale) → `amountMinor`.
  * `null` si está vacío, es cero, negativo, trae más de 2 decimales o no cabe en 18 dígitos.
  */
 export function parseAmountInput(text: string, locale: string): string | null {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalizeDecimal(text, locale));
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalizeDecimal(text, locale, true));
   if (!match) return null;
   const minor = ((match[1] ?? '') + (match[2] ?? '').padEnd(MINOR_UNIT_DECIMALS, '0')).replace(
     /^0+(?=\d)/,

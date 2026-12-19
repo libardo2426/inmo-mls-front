@@ -155,6 +155,23 @@ describe('edición: sección Datos', () => {
     expect(bodies).toEqual([{ attributes: { bedrooms: 4, parking: true } }]);
   }, 30_000);
 
+  it('cambiar el tipo no deja guardar mientras no lleguen las definiciones del tipo nuevo', async () => {
+    const { bodies } = backend();
+    server.use(http.get('*/v1/property-types/lot/definitions', () => problem(500, 'internal')));
+    mountApp(url());
+    const user = userEvent.setup();
+    const type = await screen.findByLabelText(
+      new RegExp(es.properties.form.fields.propertyType),
+      {},
+      WAIT,
+    );
+    await user.selectOptions(type, 'lot');
+    const save = screen.getByRole('button', { name: t.save });
+    await waitFor(() => expect(save).toBeDisabled(), WAIT);
+    await user.click(save);
+    expect(bodies).toEqual([]);
+  }, 30_000);
+
   it('no envía si un campo requerido quedó vacío y lo marca', async () => {
     const { bodies } = backend();
     mountApp(url());
