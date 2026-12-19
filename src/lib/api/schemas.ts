@@ -29,6 +29,10 @@ import {
   zMediaOrderBody,
   zMediaUploadBody,
   zOfferedCommissionBody,
+  zCreateAgentRequestBody,
+  zAnswerAgentRequestBody,
+  zAgentRequestResponse,
+  zAgentRequestPageResponse,
   zTransitionBody,
   zClosePropertyBody,
   zLinkMandateBody,
@@ -75,6 +79,14 @@ export const linkMandateResponseSchema = zLinkMandateResponse;
 export const extendMandateBodySchema = zExtendMandateBody;
 export const privateTermsBodySchema = zPrivateTermsBody;
 export type PrivateTermsBody = z.infer<typeof privateTermsBodySchema>;
+export const createAgentRequestBodySchema = zCreateAgentRequestBody;
+export type CreateAgentRequestBody = z.infer<typeof createAgentRequestBodySchema>;
+export const answerAgentRequestBodySchema = zAnswerAgentRequestBody;
+export const agentRequestSchema = zAgentRequestResponse;
+export type AgentRequest = z.infer<typeof agentRequestSchema>;
+export const agentRequestPageSchema = zAgentRequestPageResponse;
+export type AgentRequestPage = z.infer<typeof agentRequestPageSchema>;
+export type AgentRequestStatus = AgentRequest['status'];
 export const mediaUploadBodySchema = zMediaUploadBody;
 export type MediaUploadBody = z.infer<typeof mediaUploadBodySchema>;
 export const documentUploadBodySchema = zDocumentUploadBody;
