@@ -132,4 +132,25 @@ describe('Mis inmuebles', () => {
     await screen.findByText(es.properties.list.emptyTitle);
     expect(history.location.pathname).toBe('/inmuebles');
   });
+
+  it('muestra Nuevo inmueble solo con property.create', async () => {
+    setup(() => page([propertyListItemFixture()]), BROKER);
+    mountApp('/mis-inmuebles');
+    await screen.findByRole('link', { name: /50C-1557984/ });
+    expect(
+      within(screen.getByRole('main')).queryByRole('link', { name: es.nav.newProperty }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('con property.create el enlace Nuevo inmueble lleva al asistente', async () => {
+    const me = brokerMeFixture({
+      permissions: { 'property.read': 'network', 'property.create': 'agency' },
+    });
+    setup(() => page([propertyListItemFixture()]), me);
+    mountApp('/mis-inmuebles');
+    await screen.findByRole('link', { name: /50C-1557984/ });
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: es.nav.newProperty }),
+    ).toHaveAttribute('href', '/inmuebles/nuevo?paso=ubicacion');
+  });
 });

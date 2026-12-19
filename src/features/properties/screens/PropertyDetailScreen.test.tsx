@@ -114,12 +114,11 @@ describe('ficha: resumen', () => {
     expect(summary.getByText('Ana Pérez')).toBeInTheDocument();
   }, 30_000);
 
-  it('cada allowedAction en true sale deshabilitada con «Disponible próximamente»; en false no sale', async () => {
+  it('cada allowedAction pendiente en true sale deshabilitada con «Disponible próximamente»; en false no sale', async () => {
     setup(
       ok({
         allowedActions: {
           ...detail.allowedActions,
-          update: true,
           publish: { sale: true, lease: false },
         },
       }),
@@ -127,13 +126,40 @@ describe('ficha: resumen', () => {
     mountApp(`/inmuebles/${ID}`);
     await loaded();
     const summary = within(await region(t.sections.summary));
-    expect(summary.getByRole('button', { name: t.actions.update })).toBeDisabled();
     expect(summary.getByRole('button', { name: `${t.actions.publish} (Venta)` })).toBeDisabled();
     expect(
       summary.queryByRole('button', { name: `${t.actions.publish} (Arriendo)` }),
     ).not.toBeInTheDocument();
     expect(summary.queryByRole('button', { name: t.actions.moderate })).not.toBeInTheDocument();
     expect(summary.getByText(t.actions.soon)).toBeInTheDocument();
+  });
+
+  it('la ficha muestra Editar con allowedActions.update, como enlace a la edición y no como botón pendiente', async () => {
+    setup(ok({ allowedActions: { ...detail.allowedActions, update: true } }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const summary = within(await region(t.sections.summary));
+    expect(summary.getByRole('link', { name: t.actions.update })).toHaveAttribute(
+      'href',
+      `/inmuebles/${ID}/editar?seccion=datos`,
+    );
+    expect(summary.queryByRole('button', { name: t.actions.update })).not.toBeInTheDocument();
+    expect(summary.queryByText(t.actions.soon)).not.toBeInTheDocument();
+  });
+
+  it('con solo manageMedia también hay Editar (la sección que le toca)', async () => {
+    setup(ok({ allowedActions: { ...detail.allowedActions, manageMedia: true } }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    const summary = within(await region(t.sections.summary));
+    expect(summary.getByRole('link', { name: t.actions.update })).toBeInTheDocument();
+  });
+
+  it('un agent sobre un inmueble ajeno no ve Editar (todas las acciones en false)', async () => {
+    setup();
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    expect(screen.queryByRole('link', { name: t.actions.update })).not.toBeInTheDocument();
   });
 
   it('sin acciones permitidas no muestra ninguna ni el aviso', async () => {
