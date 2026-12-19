@@ -320,3 +320,14 @@ export function moderationMetricsFixture(overrides: Record<string, unknown> = {}
     ...overrides,
   };
 }
+
+/** `POST …/media/uploads` o `…/documents/uploads` válido contra el esquema generado. */
+export function uploadTicketFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    uploadUrl: 'https://s3.test/bucket/key?signature=abc',
+    headers: { 'content-type': 'image/jpeg' },
+    expiresInSeconds: 600,
+    ...overrides,
+  };
+}
