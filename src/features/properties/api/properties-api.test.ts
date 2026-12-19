@@ -10,6 +10,25 @@ const config = { API_BASE_PATH: '/v1', PLATFORM_API_BASE_PATH: '/plataforma/v1' 
 const api = createPropertiesApi(createHttpClient({ config, origin }));
 const AGENCY = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6c';
 
+describe('list: zona de búsqueda', () => {
+  it('bbox, near y radiusM llegan a la query', async () => {
+    const seen: URL[] = [];
+    server.use(
+      http.get(`${origin}/v1/properties`, ({ request }) => {
+        seen.push(new URL(request.url));
+        return HttpResponse.json({ items: [], nextCursor: null });
+      }),
+    );
+    await api.list({ bbox: '-75.5,6.1,-75.4,6.3' });
+    await api.list({ near: '6.2,-75.5', radiusM: 2000 });
+    expect(seen[0]?.searchParams.get('bbox')).toBe('-75.5,6.1,-75.4,6.3');
+    expect(seen[0]?.searchParams.has('near')).toBe(false);
+    expect(seen[1]?.searchParams.get('near')).toBe('6.2,-75.5');
+    expect(seen[1]?.searchParams.get('radiusM')).toBe('2000');
+    expect(seen.every((url) => !url.searchParams.has('vista'))).toBe(true);
+  });
+});
+
 describe('list', () => {
   it('traduce los filtros a los parámetros del backend y omite los ausentes', async () => {
     const seen: URL[] = [];

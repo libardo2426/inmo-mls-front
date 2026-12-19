@@ -1,4 +1,5 @@
 import { MINOR_UNIT_DECIMALS } from './format-money';
+import { formatBbox, formatNear, parseBbox, parseNear, RADII } from './geo';
 import type { Tone } from '@/components/shared/StatusBadge';
 
 export const PROPERTY_TYPES = [
@@ -52,6 +53,11 @@ export type PropertyFilters = {
   bathroomsMin?: number;
   bathroomsMax?: number;
   sort?: PropertySort;
+  /** `minLon,minLat,maxLon,maxLat`; excluyente con `near`. */
+  bbox?: string;
+  /** `lat,lon`; va siempre con `radiusM`. */
+  near?: string;
+  radiusM?: number;
   cursor?: string;
 };
 
@@ -116,6 +122,21 @@ export function parsePropertyFilters(search: Record<string, unknown>): PropertyF
   const sort = oneOf(search.sort, PROPERTY_SORTS);
   if (sort && !(sort === 'relevance' && !q) && !(sort.startsWith('price_') && !operation)) {
     filters.sort = sort;
+  }
+  const box = parseBbox(search.bbox);
+  const bbox = box ? formatBbox(box) : null;
+  if (bbox) {
+    filters.bbox = bbox;
+  } else {
+    // `bbox` y `near` son excluyentes en el backend; `near` solo vale con un radio permitido.
+    const point = parseNear(search.near);
+    const radius = (RADII as readonly unknown[]).includes(search.radiusM)
+      ? (search.radiusM as number)
+      : undefined;
+    if (point && radius !== undefined) {
+      filters.near = formatNear(point);
+      filters.radiusM = radius;
+    }
   }
   const cursor = text(search.cursor, 1, 512);
   if (cursor) filters.cursor = cursor;
