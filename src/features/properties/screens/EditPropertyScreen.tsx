@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiError } from '@/lib/http';
 import { es } from '@/lib/i18n/es';
 import { DataSection } from '../components/edit/DataSection';
+import { DocumentsSection } from '../components/edit/DocumentsSection';
 import { DuplicatesAlert } from '../components/edit/DuplicatesAlert';
 import { MediaSection } from '../components/edit/MediaSection';
 import { PricingSection } from '../components/edit/PricingSection';
@@ -90,6 +91,11 @@ export function EditPropertyScreen({
         {sections.includes('fotos') ? (
           <TabsContent value="fotos" className="pt-4">
             <MediaSection property={property} />
+          </TabsContent>
+        ) : null}
+        {sections.includes('documentos') ? (
+          <TabsContent value="documentos" className="pt-4">
+            <DocumentsSection property={property} />
           </TabsContent>
         ) : null}
       </Tabs>

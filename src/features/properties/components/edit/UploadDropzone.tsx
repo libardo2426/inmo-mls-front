@@ -5,10 +5,16 @@ import { es } from '@/lib/i18n/es';
 
 const t = es.properties.media;
 
-type Props = { accept: string; onFiles: (files: File[]) => void; multiple?: boolean };
+type Props = {
+  accept: string;
+  onFiles: (files: File[]) => void;
+  multiple?: boolean;
+  /** Texto del botón; por defecto «Elegir archivos». */
+  label?: string;
+};
 
 /** Zona para soltar archivos y botón «Elegir archivos» (un `input[type=file]` dentro de su `label`). */
-export function UploadDropzone({ accept, onFiles, multiple = true }: Props) {
+export function UploadDropzone({ accept, onFiles, multiple = true, label = t.chooseFiles }: Props) {
   const [over, setOver] = useState(false);
   const stop = (event: DragEvent) => {
     event.preventDefault();
@@ -39,7 +45,7 @@ export function UploadDropzone({ accept, onFiles, multiple = true }: Props) {
       <label
         className={`${buttonVariants({ variant: 'outline' })} focus-within:ring-ring/50 cursor-pointer focus-within:ring-3`}
       >
-        {t.chooseFiles}
+        {label}
         <input
           type="file"
           className="sr-only"

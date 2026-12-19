@@ -336,6 +336,28 @@ export const es = {
         empty: 'Sin enlaces.',
       },
     },
+    documentsEdit: {
+      title: 'Documentos',
+      kind: 'Tipo de documento',
+      visibility: 'Visibilidad',
+      visibilityHelp: {
+        agency: 'Solo la agencia que sube el documento.',
+        property_agencies: 'Todas las agencias que tienen este inmueble.',
+      },
+      mandate: 'Encargo al que respalda',
+      mandatePlaceholder: 'Elija un encargo',
+      mandateRequired: 'Elija el encargo que respalda este documento.',
+      mandateOption: (operation: string, type: string, start: string) =>
+        `${operation} · ${type} · desde ${start}`,
+      chooseFiles: 'Elegir documentos',
+      queueLabel: 'Documentos en proceso',
+      delete: 'Eliminar',
+      deleteFor: (name: string) => `Eliminar ${name}`,
+      deleteTitle: '¿Eliminar este documento?',
+      deleteDescription: 'Se quitará del inmueble. Esta acción no se puede deshacer.',
+      cancel: 'Cancelar',
+      empty: 'Todavía no hay documentos.',
+    },
     pricing: {
       operationTitle: { sale: 'Venta', lease: 'Arriendo' },
       listPrice: 'Precio de lista',
