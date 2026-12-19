@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { es } from '@/lib/i18n/es';
-import { brokerMeFixture, propertyDetailFixture, propertyListItemFixture } from '@/test/fixtures';
+import {
+  brokerMeFixture,
+  propertyDefinitionsFixture,
+  propertyDetailFixture,
+  propertyListItemFixture,
+  propertyTypesFixture,
+  readyPhotoFixture,
+} from '@/test/fixtures';
 import { mountApp } from '@/test/mount';
 import { server } from '@/test/server';
 
@@ -120,5 +127,149 @@ describe('accesibilidad de inmuebles', () => {
     expect(dialog.getByRole('textbox', { name: es.properties.report.message })).toBeVisible();
     await userEvent.click(dialog.getByRole('button', { name: es.properties.report.cancel }));
     await waitFor(() => expect(opener).toHaveFocus());
+  }, 30_000);
+});
+
+describe('accesibilidad del alta y la edición', () => {
+  const WAIT = { timeout: 20_000 };
+  const DUPLICATE = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a62';
+  const EDITOR = brokerMeFixture({
+    permissions: { 'property.read': 'network', 'property.create': 'agency' },
+  });
+  const allowed = {
+    ...base.allowedActions,
+    update: true,
+    manageMedia: true,
+    manageDocuments: true,
+    setListPrice: { sale: true, lease: false },
+    setOfferedCommission: { sale: true, lease: false },
+  };
+  const photos = [1, 2, 3].map((n) =>
+    readyPhotoFixture({
+      id: `0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5d0${String(n)}`,
+      position: n - 1,
+      variants: [{ width: 320, url: `https://cdn.test/${String(n)}.jpg` }],
+    }),
+  );
+
+  function backend() {
+    server.use(
+      http.get('*/v1/me', () => HttpResponse.json(EDITOR)),
+      http.get(`*/v1/properties/${ID}`, () =>
+        HttpResponse.json(
+          propertyDetailFixture({
+            allowedActions: allowed,
+            media: { ...base.media, photos, pending: [] },
+            documents: [{ ...base.documents[0], allowedActions: { remove: true } }],
+          }),
+        ),
+      ),
+      http.get('*/v1/property-types', () => HttpResponse.json(propertyTypesFixture())),
+      http.get('*/v1/property-types/:code/definitions', () =>
+        HttpResponse.json(propertyDefinitionsFixture()),
+      ),
+      http.get('*/v1/territory/units/co/:level', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+  }
+  const title = () =>
+    screen.findByRole('heading', { level: 1, name: es.properties.edit.title('50C-1557984') }, WAIT);
+
+  it('asistente: un h1, navegación de pasos con nombre y cada campo con etiqueta', async () => {
+    backend();
+    mountApp('/inmuebles/nuevo');
+    await screen.findByRole('heading', { level: 1, name: es.properties.form.title }, WAIT);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const steps = screen.getByRole('navigation', { name: es.properties.form.stepsLabel });
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(3);
+    const main = within(screen.getByRole('main'));
+    for (const control of [...main.getAllByRole('textbox'), ...main.getAllByRole('combobox')]) {
+      expect(control, control.outerHTML).toHaveAccessibleName();
+    }
+  }, 30_000);
+
+  it('asistente con errores: el campo inválido queda marcado y con foco', async () => {
+    backend();
+    mountApp('/inmuebles/nuevo');
+    await screen.findByRole('heading', { level: 1, name: es.properties.form.title }, WAIT);
+    await userEvent.click(screen.getByRole('button', { name: es.properties.form.next }));
+    await waitFor(() => {
+      const invalid = screen
+        .getAllByRole('textbox')
+        .filter((el) => el.getAttribute('aria-invalid') === 'true');
+      expect(invalid.length).toBeGreaterThan(0);
+      for (const control of invalid) expect(control).toHaveAccessibleDescription();
+    });
+  }, 30_000);
+
+  it('edición: pestañas con nombre, una por sección permitida, y los campos con etiqueta', async () => {
+    backend();
+    mountApp(`/inmuebles/${ID}/editar`);
+    await title();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const tabs = within(screen.getByRole('tablist', { name: es.properties.edit.sectionsLabel }));
+    expect(tabs.getAllByRole('tab')).toHaveLength(4);
+    for (const control of within(screen.getByRole('tabpanel')).getAllByRole('textbox')) {
+      expect(control, control.outerHTML).toHaveAccessibleName();
+    }
+  }, 30_000);
+
+  it('rejilla de fotos: lista con nombre, un asa y un menú con nombre por foto, y diálogo de eliminar con nombre', async () => {
+    backend();
+    mountApp(`/inmuebles/${ID}/editar?seccion=fotos`);
+    await title();
+    const grid = await screen.findByRole('list', { name: es.properties.media.photos }, WAIT);
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(3);
+    for (let n = 1; n <= 3; n += 1) {
+      expect(screen.getByRole('button', { name: es.properties.media.handle(n) })).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: es.properties.media.itemActions(n) }),
+      ).toBeVisible();
+    }
+    await userEvent.click(screen.getByRole('button', { name: es.properties.media.itemActions(1) }));
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: es.properties.media.delete }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: es.properties.media.deleteTitle });
+    expect(dialog).toHaveAccessibleDescription(es.properties.media.deleteDescription);
+  }, 30_000);
+
+  it('documentos: botones de descargar y eliminar con nombre único y diálogo con nombre', async () => {
+    backend();
+    mountApp(`/inmuebles/${ID}/editar?seccion=documentos`);
+    await title();
+    const name = base.documents[0]?.fileName ?? '';
+    expect(
+      await screen.findByRole(
+        'button',
+        { name: es.properties.documentsEdit.deleteFor(name) },
+        WAIT,
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: t.documents.downloadFor(name) })).toBeVisible();
+    await userEvent.click(
+      screen.getByRole('button', { name: es.properties.documentsEdit.deleteFor(name) }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: es.properties.documentsEdit.deleteTitle }),
+    ).toBeVisible();
+  }, 30_000);
+
+  it('aviso de duplicados: región con estado, enlaces con nombre único y botón para descartar', async () => {
+    backend();
+    const search = `?seccion=datos&duplicados=${encodeURIComponent(JSON.stringify([DUPLICATE]))}`;
+    mountApp(`/inmuebles/${ID}/editar${search}`);
+    await title();
+    const alert = await screen.findByRole('status', {
+      name: (_, element) =>
+        element.textContent?.includes(es.properties.edit.duplicates.title) === true,
+    });
+    expect(
+      within(alert).getByRole('link', { name: es.properties.edit.duplicates.view(1) }),
+    ).toHaveAttribute('href', `/inmuebles/${DUPLICATE}`);
+    expect(
+      within(alert).getByRole('button', { name: es.properties.edit.duplicates.dismiss }),
+    ).toBeVisible();
   }, 30_000);
 });
