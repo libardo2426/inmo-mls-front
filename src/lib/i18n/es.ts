@@ -276,6 +276,21 @@ export const es = {
       notEditor: 'Solo la inmobiliaria que registró el inmueble puede hacer este cambio.',
       mediaNotFound: 'Ese archivo ya no existe. Recargue la página.',
     },
+    form: {
+      definitions: {
+        required: 'Este campo es obligatorio.',
+        notNumber: 'Escriba un número.',
+        range: (min: number, max: number) => `Debe estar entre ${min} y ${max}.`,
+        atLeast: (min: number) => `Debe ser al menos ${min}.`,
+        atMost: (max: number) => `Debe ser como máximo ${max}.`,
+        maxLength: (max: number) => `Máximo ${max} caracteres.`,
+        invalidOption: 'Elija una de las opciones.',
+        invalidDate: 'Escriba una fecha válida.',
+        invalid: 'Revise este valor.',
+        noChoice: 'Sin elegir',
+        features: 'Características',
+      },
+    },
     uploads: {
       expired: 'La subida venció. Reintente para pedir un enlace nuevo.',
       failed: 'No se pudo subir el archivo. Reintente.',
