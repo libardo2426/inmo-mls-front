@@ -226,6 +226,19 @@ export const es = {
     },
   },
   properties: {
+    mandates: {
+      cancel: 'Cancelar',
+      link: {
+        title: 'Vincular encargo',
+        description: 'Registre el encargo de su inmobiliaria sobre este inmueble.',
+        submit: 'Vincular',
+      },
+      errors: {
+        type: 'Elija el tipo de encargo.',
+        startDate: 'Escriba una fecha de inicio válida.',
+        endDate: 'La fecha de fin debe ser válida y posterior al inicio.',
+      },
+    },
     lifecycle: {
       cancel: 'Cancelar',
       titles: {
