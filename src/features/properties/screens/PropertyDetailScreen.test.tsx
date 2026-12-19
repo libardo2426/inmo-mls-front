@@ -119,18 +119,14 @@ describe('ficha: resumen', () => {
       ok({
         allowedActions: {
           ...detail.allowedActions,
-          publish: { sale: true, lease: false },
+          moderate: true,
         },
       }),
     );
     mountApp(`/inmuebles/${ID}`);
     await loaded();
     const summary = within(await region(t.sections.summary));
-    expect(summary.getByRole('button', { name: `${t.actions.publish} (Venta)` })).toBeDisabled();
-    expect(
-      summary.queryByRole('button', { name: `${t.actions.publish} (Arriendo)` }),
-    ).not.toBeInTheDocument();
-    expect(summary.queryByRole('button', { name: t.actions.moderate })).not.toBeInTheDocument();
+    expect(summary.getByRole('button', { name: t.actions.moderate })).toBeDisabled();
     expect(summary.getByText(t.actions.soon)).toBeInTheDocument();
   });
 
@@ -270,54 +266,12 @@ describe('ficha: detalles', () => {
     expect(screen.queryByRole('link', { name: t.links.virtual_tour })).not.toBeInTheDocument();
   });
 
-  it('muestra los encargos recibidos', async () => {
+  it('muestra la ubicación cuando llega', async () => {
     setup();
     mountApp(`/inmuebles/${ID}`);
     await loaded();
-    const mandates = within(await region(t.sections.mandates));
-    expect(mandates.getAllByText('Inmobiliaria Demo').length).toBeGreaterThan(0);
-    expect(mandates.getByText('Venta')).toBeInTheDocument();
-    expect(mandates.getByText(t.mandates.types.exclusive)).toBeInTheDocument();
-    expect(mandates.getByText(t.mandates.status.active)).toBeInTheDocument();
-    expect(mandates.getByText(/2026/)).toBeInTheDocument();
-  });
-
-  it('sin encargos muestra su estado vacío', async () => {
-    setup(ok({ mandates: [] }));
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    expect(within(await region(t.sections.mandates)).getByText(t.mandates.empty)).toBeVisible();
-  });
-
-  it('muestra visitInstructions, memberNotes, privateTerms y location cuando llegan', async () => {
-    setup(
-      ok({
-        mandates: [
-          {
-            ...detail.mandates[0],
-            privateTerms: {
-              currency: 'COP',
-              netPrice: { amountMinor: '100', currency: 'COP' },
-              minPrice: null,
-              commission: { kind: 'percent', value: '2.5' },
-              ownerContact: { name: 'Dueña Demo', phone: '3001234567' },
-            },
-          },
-        ],
-      }),
-    );
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    const text = document.body.textContent;
-    for (const shown of [
-      'Llamar antes',
-      'Nota interna',
-      'Dueña Demo',
-      '3001234567',
-      '6,2',
-      '-75,5',
-    ]) {
-      expect(text).toContain(shown);
+    for (const shown of ['6,2', '-75,5']) {
+      expect(document.body.textContent).toContain(shown);
     }
   });
 
@@ -412,33 +366,6 @@ describe('ficha: pestañas y navegación', () => {
       'href',
       '/mis-inmuebles?operation=sale',
     );
-  });
-});
-
-describe('ficha: términos privados', () => {
-  it.each([
-    ['porcentaje', { kind: 'percent', value: '3.5' }, /3,5\s%/],
-    ['valor fijo', { kind: 'amount', value: '1500000.50' }, /1\.500\.000,50/],
-  ])('la comisión en %s usa el locale de la sesión', async (_, commission, expected) => {
-    setup(
-      ok({
-        mandates: [
-          {
-            ...detail.mandates[0],
-            privateTerms: {
-              currency: 'COP',
-              netPrice: null,
-              minPrice: null,
-              ownerContact: null,
-              commission,
-            },
-          },
-        ],
-      }),
-    );
-    mountApp(`/inmuebles/${ID}`);
-    await loaded();
-    expect(await region(t.sections.mandates)).toHaveTextContent(expected);
   });
 });
 
@@ -875,5 +802,87 @@ describe('ficha: estados', () => {
     mountApp(`/inmuebles/${ID}`);
     await loaded();
     expect(within(await region(t.sections.summary)).getByText('archived')).toBeVisible();
+  });
+});
+
+describe('ficha: ciclo de vida y encargos por rol', () => {
+  const sale = { sale: true, lease: false };
+  const A = t.actions;
+  const M = es.properties.mandates;
+  const first = detail.mandates[0] as unknown as { allowedActions: object };
+  const lifecycleNames = [A.publish, A.resume, A.reserve, A.cancelReservation, A.suspend, A.close];
+  const ownerActions = {
+    ...detail.allowedActions,
+    linkMandate: true,
+    publish: sale,
+    resume: sale,
+    reserve: sale,
+    cancelReservation: sale,
+    suspend: sale,
+    close: sale,
+  };
+  const mandate = (mine: boolean, flags: { terminate: boolean; updatePrivateTerms: boolean }) => ({
+    ...first,
+    ...detail.mandates[0],
+    mine,
+    active: true,
+    allowedActions: flags,
+  });
+  const button = (name: string | RegExp) => screen.queryByRole('button', { name });
+  const mandateButtons = () => ({
+    link: button(A.linkMandate),
+    extend: button(new RegExp(`^${M.extend.action}`)),
+    terminate: button(new RegExp(`^${M.terminate.action}`)),
+    terms: button(new RegExp(`^(${M.privateTerms.add}|${M.privateTerms.edit})`)),
+  });
+
+  it('solo lectura: sin botones de ciclo de vida ni de encargos', async () => {
+    setup(ok({ mandates: [mandate(false, { terminate: false, updatePrivateTerms: false })] }));
+    mountApp(`/inmuebles/${ID}?tab=mandates`);
+    await loaded();
+    await region(t.sections.mandates);
+    for (const name of lifecycleNames) expect(button(name)).not.toBeInTheDocument();
+    for (const found of Object.values(mandateButtons())) expect(found).not.toBeInTheDocument();
+  });
+
+  it('agencia dueña: ve todas las acciones del ciclo de vida', async () => {
+    setup(ok({ allowedActions: ownerActions }));
+    mountApp(`/inmuebles/${ID}`);
+    await loaded();
+    for (const name of lifecycleNames) {
+      expect(await screen.findByRole('button', { name })).toBeEnabled();
+    }
+  });
+
+  it('agencia dueña: ve vincular, prorrogar, terminar y condiciones en Encargos', async () => {
+    setup(
+      ok({
+        allowedActions: ownerActions,
+        mandates: [mandate(true, { terminate: true, updatePrivateTerms: true })],
+      }),
+    );
+    mountApp(`/inmuebles/${ID}?tab=mandates`);
+    await loaded();
+    await region(t.sections.mandates);
+    for (const found of Object.values(mandateButtons())) expect(found).toBeInTheDocument();
+  });
+
+  it('encargo ajeno: se ve la tarjeta pero ninguna acción', async () => {
+    setup(ok({ mandates: [mandate(false, { terminate: false, updatePrivateTerms: false })] }));
+    mountApp(`/inmuebles/${ID}?tab=mandates`);
+    await loaded();
+    const mandates = within(await region(t.sections.mandates));
+    expect(mandates.getByRole('article')).toBeVisible();
+    for (const found of Object.values(mandateButtons())) expect(found).not.toBeInTheDocument();
+  });
+
+  it('admin del MLS: termina el encargo ajeno pero no lo prorroga', async () => {
+    setup(ok({ mandates: [mandate(false, { terminate: true, updatePrivateTerms: false })] }));
+    mountApp(`/inmuebles/${ID}?tab=mandates`);
+    await loaded();
+    await region(t.sections.mandates);
+    const found = mandateButtons();
+    expect(found.terminate).toBeInTheDocument();
+    expect(found.extend).not.toBeInTheDocument();
   });
 });

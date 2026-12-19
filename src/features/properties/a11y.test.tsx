@@ -94,7 +94,7 @@ describe('accesibilidad de inmuebles', () => {
     expect(screen.getByRole('button', { name: t.gallery.show(1, 2) })).toBeVisible();
     expect(screen.getByRole('button', { name: t.gallery.show(2, 2) })).toBeVisible();
     screen.getByRole('tab', { name: t.tabs.details }).focus();
-    await userEvent.keyboard('{ArrowRight}');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
     await waitFor(() =>
       expect(screen.getByRole('tab', { name: t.tabs.history })).toHaveAttribute(
         'aria-selected',
@@ -272,4 +272,111 @@ describe('accesibilidad del alta y la edición', () => {
       within(alert).getByRole('button', { name: es.properties.edit.duplicates.dismiss }),
     ).toBeVisible();
   }, 30_000);
+});
+
+describe('accesibilidad del ciclo de vida y los encargos', () => {
+  const WAIT = { timeout: 20_000 };
+  const L = es.properties.lifecycle;
+  const M = es.properties.mandates;
+  const A = t.actions;
+  const sale = { sale: true, lease: false };
+  const first = base.mandates[0] as unknown as Record<string, unknown>;
+  const OWNER = brokerMeFixture({
+    permissions: { 'property.read': 'network', 'agency.list': 'network' },
+  });
+  const full = propertyDetailFixture({
+    allowedActions: {
+      ...base.allowedActions,
+      linkMandate: true,
+      publish: sale,
+      suspend: sale,
+      close: sale,
+    },
+    mandates: [
+      {
+        ...first,
+        mine: true,
+        active: true,
+        allowedActions: { terminate: true, updatePrivateTerms: true },
+      },
+    ],
+  });
+
+  function setupOwner() {
+    server.use(
+      http.get('*/v1/me', () => HttpResponse.json(OWNER)),
+      http.get(`*/v1/properties/${ID}`, () => HttpResponse.json(full)),
+      http.get('*/v1/agencies', () => HttpResponse.json({ items: [], nextCursor: null })),
+      http.get('*/v1/property-types/:code/definitions', () =>
+        HttpResponse.json({
+          propertyType: { code: 'apartment', label: 'Apartamento' },
+          groups: [],
+        }),
+      ),
+      http.get('*/v1/territory/units/co/:level', () =>
+        HttpResponse.json({ items: [], nextCursor: null }),
+      ),
+    );
+  }
+
+  async function dialogFlow(opener: HTMLElement, name: string) {
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole('dialog', { name });
+    for (const control of [
+      ...within(dialog).queryAllByRole('textbox'),
+      ...within(dialog).queryAllByRole('combobox'),
+    ]) {
+      expect(control, control.outerHTML).toHaveAccessibleName();
+    }
+    await userEvent.click(within(dialog).getByRole('button', { name: L.cancel }));
+    await waitFor(() => expect(opener).toHaveFocus());
+  }
+
+  it('panel: cada botón tiene nombre y los diálogos devuelven el foco', async () => {
+    setupOwner();
+    mountApp(`/inmuebles/${ID}`);
+    await screen.findByRole('heading', { level: 1, name: '50C-1557984' }, WAIT);
+    const summary = within(await screen.findByRole('region', { name: t.sections.summary }));
+    for (const button of summary.getAllByRole('button')) {
+      expect(button, button.outerHTML).toHaveAccessibleName();
+    }
+    await dialogFlow(summary.getByRole('button', { name: A.suspend }), L.titles.suspend);
+    await dialogFlow(summary.getByRole('button', { name: A.close }), L.titles.close);
+  }, 40_000);
+
+  it('cierre: el selector de colaboradora y los campos tienen etiqueta', async () => {
+    setupOwner();
+    mountApp(`/inmuebles/${ID}`);
+    await screen.findByRole('heading', { level: 1, name: '50C-1557984' }, WAIT);
+    await userEvent.click(await screen.findByRole('button', { name: A.close }));
+    const dialog = within(await screen.findByRole('dialog', { name: L.titles.close }));
+    expect(dialog.getByLabelText(new RegExp(L.close.price))).toBeVisible();
+    expect(dialog.getByLabelText(new RegExp(L.close.closedOn))).toBeVisible();
+    expect(dialog.getByRole('button', { name: new RegExp(L.close.collaborator) })).toBeVisible();
+  }, 40_000);
+
+  it('encargos: tarjetas con título, botones con nombre único y diálogos que devuelven el foco', async () => {
+    setupOwner();
+    mountApp(`/inmuebles/${ID}?tab=mandates`);
+    await screen.findByRole('heading', { level: 1, name: '50C-1557984' }, WAIT);
+    const mandates = within(await screen.findByRole('region', { name: t.sections.mandates }));
+    const card = within(mandates.getByRole('article'));
+    expect(card.getByRole('heading', { level: 3 })).toBeVisible();
+    for (const button of mandates.getAllByRole('button')) {
+      expect(button, button.outerHTML).toHaveAccessibleName();
+    }
+    await dialogFlow(mandates.getByRole('button', { name: A.linkMandate }), M.link.title);
+    await dialogFlow(
+      card.getByRole('button', { name: new RegExp(`^${M.extend.action}`) }),
+      M.extend.title,
+    );
+    await dialogFlow(
+      card.getByRole('button', { name: new RegExp(`^${M.terminate.action}`) }),
+      M.terminate.title,
+    );
+    await dialogFlow(
+      card.getByRole('button', { name: new RegExp(`^${M.privateTerms.add}`) }),
+      M.privateTerms.title,
+    );
+  }, 60_000);
 });

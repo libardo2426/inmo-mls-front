@@ -226,6 +226,76 @@ export const es = {
     },
   },
   properties: {
+    mandates: {
+      cancel: 'Cancelar',
+      link: {
+        title: 'Vincular encargo',
+        description: 'Registre el encargo de su inmobiliaria sobre este inmueble.',
+        submit: 'Vincular',
+      },
+      privateTerms: {
+        edit: 'Editar condiciones',
+        add: 'Agregar condiciones privadas',
+        title: 'Condiciones privadas',
+        description:
+          'Solo las ve su inmobiliaria. Deje en blanco lo que no aplique: se borra al guardar.',
+        submit: 'Guardar',
+      },
+      extend: {
+        action: 'Prorrogar',
+        title: 'Prorrogar el encargo',
+        description: 'Elija la nueva fecha de fin; debe ser posterior a la actual.',
+        endDate: 'Nueva fecha de fin',
+        submit: 'Prorrogar',
+      },
+      terminate: {
+        action: 'Terminar',
+        title: '¿Terminar el encargo?',
+        description:
+          'El encargo termina hoy y no se puede reactivar; tendría que vincular uno nuevo.',
+        submit: 'Terminar',
+      },
+      errors: {
+        extendDate: 'La nueva fecha debe ser posterior a la fecha de fin actual.',
+        type: 'Elija el tipo de encargo.',
+        startDate: 'Escriba una fecha de inicio válida.',
+        endDate: 'La fecha de fin debe ser válida y posterior al inicio.',
+      },
+    },
+    lifecycle: {
+      cancel: 'Cancelar',
+      titles: {
+        suspend: '¿Pausar la publicación?',
+        reserve: '¿Reservar el inmueble?',
+        cancelReservation: '¿Anular la reserva?',
+        close: '¿Cerrar el inmueble?',
+      },
+      descriptions: {
+        suspend: 'El inmueble deja de mostrarse en el MLS hasta que lo reanude.',
+        reserve: 'El inmueble queda reservado y no se ofrece mientras dure la reserva.',
+        cancelReservation: 'El inmueble vuelve a estar disponible.',
+        close: 'Cerrar el inmueble registra la venta y no se puede deshacer.',
+      },
+      close: {
+        price: 'Precio de cierre',
+        closedOn: 'Fecha de cierre',
+        collaborator: 'Inmobiliaria colaboradora',
+        placeholder: 'Elija una inmobiliaria',
+        search: 'Buscar inmobiliaria',
+        empty: 'No hay inmobiliarias que coincidan.',
+        loading: 'Cargando inmobiliarias…',
+        noDirectory:
+          'No tiene permiso para ver el directorio de inmobiliarias, así que no puede cerrar desde aquí. Pida a quien administra su cuenta que lo haga.',
+        directoryError:
+          'No pudimos cargar las inmobiliarias. Cierre el diálogo e intente de nuevo.',
+        noAgencies: 'No hay inmobiliarias activas para elegir como colaboradora.',
+        errors: {
+          price: 'Escriba un precio mayor que cero.',
+          closedOn: 'Elija la fecha de cierre.',
+          collaborator: 'Elija la inmobiliaria colaboradora.',
+        },
+      },
+    },
     report: {
       open: 'Reportar ficha',
       title: 'Reportar ficha',
@@ -589,7 +659,12 @@ export const es = {
       none: 'No informado',
       yes: 'Sí',
       no: 'No',
-      tabs: { details: 'Detalles', history: 'Historial', documents: 'Documentos' },
+      tabs: {
+        details: 'Detalles',
+        mandates: 'Encargos',
+        history: 'Historial',
+        documents: 'Documentos',
+      },
       gallery: {
         photo: (n: number, total: number) => `Foto ${n} de ${total}`,
         show: (n: number, total: number) => `Ver foto ${n} de ${total}`,

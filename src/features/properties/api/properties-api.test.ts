@@ -187,3 +187,77 @@ describe('escritura', () => {
     expect(body).toEqual({ kind: 'percentage', percentage: '3.5' });
   });
 });
+
+describe('ciclo de vida y encargos', () => {
+  const ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a60';
+  const M = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6d';
+  const capture = (
+    method: 'post' | 'patch',
+    path: string,
+    response = () => new HttpResponse(null, { status: 204 }),
+  ) => {
+    const seen: { method?: string; text?: string } = {};
+    server.use(
+      http[method](`${origin}/v1${path}`, async ({ request }) => {
+        seen.method = request.method;
+        seen.text = await request.text();
+        return response();
+      }),
+    );
+    return seen;
+  };
+
+  it('transition envía { operation } a la acción pedida', async () => {
+    const seen = capture('post', `/properties/${ID}/cancel-reservation`);
+    await expect(api.transition(ID, 'cancel-reservation', 'sale')).resolves.toBeUndefined();
+    expect(seen.method).toBe('POST');
+    expect(JSON.parse(seen.text ?? '')).toEqual({ operation: 'sale' });
+  });
+
+  it('close envía el cuerpo completo', async () => {
+    const seen = capture('post', `/properties/${ID}/close`);
+    const body = {
+      operation: 'sale' as const,
+      priceMinor: '35000000000',
+      closedOn: '2026-12-01',
+      collaboratorAgencyId: AGENCY,
+    };
+    await api.close(ID, body);
+    expect(JSON.parse(seen.text ?? '')).toEqual(body);
+  });
+
+  it('linkMandate devuelve { mandateId } y rechaza una respuesta vacía', async () => {
+    capture('post', `/properties/${ID}/mandates`, () =>
+      HttpResponse.json({ mandateId: M }, { status: 201 }),
+    );
+    const body = {
+      operation: 'sale' as const,
+      type: 'exclusive' as const,
+      startDate: '2026-12-01',
+      endDate: '2027-04-01',
+    };
+    await expect(api.linkMandate(ID, body)).resolves.toEqual({ mandateId: M });
+    capture('post', `/properties/${ID}/mandates`, () => HttpResponse.json({}, { status: 201 }));
+    await expect(api.linkMandate(ID, body)).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('extendMandate envía { endDate }', async () => {
+    const seen = capture('post', `/mandates/${M}/extend`);
+    await api.extendMandate(M, '2027-06-01');
+    expect(JSON.parse(seen.text ?? '')).toEqual({ endDate: '2027-06-01' });
+  });
+
+  it('terminateMandate no envía cuerpo', async () => {
+    const seen = capture('post', `/mandates/${M}/terminate`);
+    await api.terminateMandate(M);
+    expect(seen.method).toBe('POST');
+    expect(seen.text).toBe('');
+  });
+
+  it('updatePrivateTerms hace PATCH con el cuerpo dado', async () => {
+    const seen = capture('patch', `/mandates/${M}/private-terms`);
+    await api.updatePrivateTerms(M, { netPriceMinor: null });
+    expect(seen.method).toBe('PATCH');
+    expect(JSON.parse(seen.text ?? '')).toEqual({ netPriceMinor: null });
+  });
+});

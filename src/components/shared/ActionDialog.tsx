@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +33,10 @@ export type ActionDialogProps = {
   error: unknown;
   /** Mensaje para `error`; `null` = no mostrar (lo maneja quien llama). */
   errorText: (error: unknown, waitingSeconds: number) => string | null;
+  /** Campos propios de la acción (p. ej. precio y fecha); se muestran tras el aviso. */
+  children?: ReactNode;
+  /** Bloquea el envío por una razón de quien llama (p. ej. falta un dato obligatorio). */
+  submitDisabled?: boolean | undefined;
   /** Recibe el texto recortado; `''` si no hay campo. */
   onSubmit: (text: string) => void;
 };
@@ -49,6 +53,8 @@ export function ActionDialog({
   notice,
   text,
   confirmName,
+  children,
+  submitDisabled = false,
   isPending,
   error,
   errorText,
@@ -72,7 +78,7 @@ export function ActionDialog({
   const trimmed = value.trim();
   const textOk = !text || (trimmed.length > 0 && trimmed.length <= text.max);
   const nameOk = !confirmName || matchesName(typedName, confirmName.expected);
-  const canSubmit = textOk && nameOk && !isPending && remaining === 0;
+  const canSubmit = textOk && nameOk && !submitDisabled && !isPending && remaining === 0;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -96,12 +102,13 @@ export function ActionDialog({
           opener?.focus();
         }}
       >
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
           {notice ? <p className="text-muted-foreground text-sm">{notice}</p> : null}
+          {children}
           {text ? (
             <div className="flex flex-col gap-1">
               <Label htmlFor={`${id}-text`}>{text.label}</Label>

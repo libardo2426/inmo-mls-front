@@ -1,4 +1,3 @@
-import { DataTable, type Column } from '@/components/shared/DataTable';
 import { DescriptionItem, DescriptionList } from '@/components/shared/DescriptionList';
 import { Section } from '@/components/shared/Section';
 import { useFormatDate, useFormatNumber } from '@/lib/format';
@@ -11,53 +10,12 @@ import { usePropertyDefinitions } from '../hooks/usePropertyDefinitions';
 import { variantUrl } from '../media';
 import { SignedImage } from './PropertyGallery';
 
-type Mandate = PropertyDetail['mandates'][number];
-type Terms = NonNullable<Mandate['privateTerms']>;
-
 const t = es.properties.detail;
 const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
 const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
 
 function Territory({ code }: { code: string }) {
   return <>{useTerritoryName(code).label}</>;
-}
-
-function PrivateTerms({ terms, locale }: { terms: Terms; locale: string }) {
-  const money = (value: { amountMinor: string; currency: string }) =>
-    formatMinorAmount(value.amountMinor, value.currency, locale);
-  const commission = ({ kind, value }: NonNullable<Terms['commission']>) =>
-    kind === 'percent'
-      ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 4 }).format(Number(value))} %`
-      : new Intl.NumberFormat(locale, {
-          style: 'currency',
-          currency: terms.currency,
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 4,
-        }).format(Number(value));
-  const contact = terms.ownerContact;
-  return (
-    <div className="flex flex-col gap-1">
-      <h4 className="type-label">{t.notes.privateTerms}</h4>
-      <DescriptionList>
-        {terms.netPrice ? (
-          <DescriptionItem label={t.notes.netPrice}>{money(terms.netPrice)}</DescriptionItem>
-        ) : null}
-        {terms.minPrice ? (
-          <DescriptionItem label={t.notes.minPrice}>{money(terms.minPrice)}</DescriptionItem>
-        ) : null}
-        {terms.commission ? (
-          <DescriptionItem label={t.notes.commission}>
-            {commission(terms.commission)}
-          </DescriptionItem>
-        ) : null}
-        {contact ? (
-          <DescriptionItem label={t.notes.ownerContact}>
-            {[contact.name, contact.phone, contact.email].filter(Boolean).join(' · ')}
-          </DescriptionItem>
-        ) : null}
-      </DescriptionList>
-    </div>
-  );
 }
 
 /** Pestaña Detalles: todo lo descriptivo de la ficha. Cada dato ausente simplemente no se pinta. */
@@ -82,29 +40,6 @@ export function PropertyDetailsTab({ property }: { property: PropertyDetail }) {
   const attributes = Object.entries(property.attributes);
   const { floorPlans, links } = property.media;
   const webLinks = links.filter((link) => isWebUrl(link.url));
-
-  const columns: Column<Mandate>[] = [
-    { id: 'agency', header: t.mandates.columns.agency, cell: (m) => m.agency.name },
-    {
-      id: 'op',
-      header: t.mandates.columns.operation,
-      cell: (m) => lookup(t.operations, m.operation),
-    },
-    { id: 'type', header: t.mandates.columns.type, cell: (m) => lookup(t.mandates.types, m.type) },
-    {
-      id: 'period',
-      header: t.mandates.columns.period,
-      cell: (m) => `${formatDate(m.startDate)} – ${formatDate(m.endDate)}`,
-    },
-    {
-      id: 'status',
-      header: t.mandates.columns.status,
-      cell: (m) => lookup(t.mandates.status, m.status),
-    },
-  ];
-  const withNotes = property.mandates.filter(
-    (m) => m.visitInstructions || m.memberNotes || m.privateTerms,
-  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -232,39 +167,6 @@ export function PropertyDetailsTab({ property }: { property: PropertyDetail }) {
           </ul>
         </Section>
       ) : null}
-      <Section title={t.sections.mandates}>
-        <DataTable
-          columns={columns}
-          rows={property.mandates}
-          getRowKey={(m) => m.id}
-          caption={t.mandates.caption}
-          empty={{ title: t.mandates.empty }}
-        />
-        {withNotes.map((mandate) => (
-          <div key={mandate.id} className="mt-3 flex flex-col gap-2 rounded-lg border p-3">
-            <h3 className="type-data font-medium">
-              {mandate.agency.name} · {lookup(t.operations, mandate.operation)}
-            </h3>
-            {mandate.visitInstructions || mandate.memberNotes ? (
-              <DescriptionList>
-                {mandate.visitInstructions ? (
-                  <DescriptionItem label={t.notes.visitInstructions}>
-                    {mandate.visitInstructions}
-                  </DescriptionItem>
-                ) : null}
-                {mandate.memberNotes ? (
-                  <DescriptionItem label={t.notes.memberNotes}>
-                    {mandate.memberNotes}
-                  </DescriptionItem>
-                ) : null}
-              </DescriptionList>
-            ) : null}
-            {mandate.privateTerms ? (
-              <PrivateTerms terms={mandate.privateTerms} locale={locale} />
-            ) : null}
-          </div>
-        ))}
-      </Section>
     </div>
   );
 }

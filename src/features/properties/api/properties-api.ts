@@ -17,6 +17,10 @@ import {
   type CreateReportBody,
   type DocumentDownload,
   propertyTypesSchema,
+  linkMandateResponseSchema,
+  type ClosePropertyBody,
+  type LinkMandateBody,
+  type PrivateTermsBody,
   type PropertyDefinitions,
   type PropertyListPage,
   type PropertyTypeOption,
@@ -34,6 +38,9 @@ const noContent = z.void();
 
 export type Operation = 'sale' | 'lease';
 
+export type LifecycleTransition =
+  'publish' | 'suspend' | 'resume' | 'reserve' | 'cancel-reservation';
+
 export type PropertiesApi = {
   list(input?: PropertyListInput): Promise<PropertyListPage>;
   get(id: string, signal?: AbortSignal): Promise<PropertyDetail>;
@@ -49,6 +56,12 @@ export type PropertiesApi = {
     operation: Operation,
     body: OfferedCommissionBody,
   ): Promise<void>;
+  transition(id: string, action: LifecycleTransition, operation: Operation): Promise<void>;
+  close(id: string, body: ClosePropertyBody): Promise<void>;
+  linkMandate(id: string, body: LinkMandateBody): Promise<{ mandateId: string }>;
+  extendMandate(mandateId: string, endDate: string): Promise<void>;
+  terminateMandate(mandateId: string): Promise<void>;
+  updatePrivateTerms(mandateId: string, body: PrivateTermsBody): Promise<void>;
 };
 
 /** Cliente de `/v1/properties*` (lectura, alta, edición, precios y comisión) sobre el cliente HTTP único. */
@@ -128,6 +141,53 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
         host: 'country',
         path: `/properties/${encodeURIComponent(id)}/offered-commissions/${operation}`,
         method: 'PUT',
+        body,
+        schema: noContent,
+      }),
+    transition: (id, action, operation) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/${action}`,
+        method: 'POST',
+        body: { operation },
+        schema: noContent,
+      }),
+    close: (id, body) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/close`,
+        method: 'POST',
+        body,
+        schema: noContent,
+      }),
+    linkMandate: (id, body) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/mandates`,
+        method: 'POST',
+        body,
+        schema: linkMandateResponseSchema,
+      }),
+    extendMandate: (mandateId, endDate) =>
+      http.request({
+        host: 'country',
+        path: `/mandates/${encodeURIComponent(mandateId)}/extend`,
+        method: 'POST',
+        body: { endDate },
+        schema: noContent,
+      }),
+    terminateMandate: (mandateId) =>
+      http.request({
+        host: 'country',
+        path: `/mandates/${encodeURIComponent(mandateId)}/terminate`,
+        method: 'POST',
+        schema: noContent,
+      }),
+    updatePrivateTerms: (mandateId, body) =>
+      http.request({
+        host: 'country',
+        path: `/mandates/${encodeURIComponent(mandateId)}/private-terms`,
+        method: 'PATCH',
         body,
         schema: noContent,
       }),

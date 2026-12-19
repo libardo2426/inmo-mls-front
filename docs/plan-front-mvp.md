@@ -299,7 +299,7 @@ Primero el plan, espera mi aprobación.
 - [x] Fase 3: equipo
 - [ ] Fase 4: búsqueda y ficha
 - [ ] Fase 5: alta y edición de inmuebles
-- [ ] Fase 6: ciclo de vida y encargos
+- [x] Fase 6: ciclo de vida y encargos
 - [ ] Fase 7: solicitudes entre agentes
 - [ ] Fase 8: mapa
 - [ ] Fase 9: consola de plataforma
@@ -323,6 +323,15 @@ Primero el plan, espera mi aprobación.
 - **Vulnerabilidad crítica de `vite` en `pnpm audit --prod`** (>=8.3.0 <8.3.7, vía `@tailwindcss/vite`): ya existía antes de esta fase; `ci:verify` falla en el audit hasta actualizar.
 - El aviso de datos descartados al cambiar de tipo muestra códigos, no etiquetas.
 - La Task 10 de la fase 4 sigue bloqueada por el backend (R-03, filtro Histórico, `allowedActions.report`, `memberNotes`).
+
+### Pendientes detectados en la fase 6
+
+- **Publicar sin lista de faltantes:** `publicationGaps` no existe en `openapi.json`; `POST /publish` devuelve `204` y no documenta un error con los campos que faltan. «Publicar» muestra el error del servidor. Pedir al backend el cuerpo con los faltantes para enlazar cada campo.
+- **Sin directorio de agencias para roles sin `agency.list`:** el cierre exige `collaboratorAgencyId` y el selector sale de `GET /v1/agencies`. Sin ese permiso el formulario de cierre queda bloqueado con un aviso. Pedir un endpoint de directorio.
+- **Sin `allowedActions.extend` por encargo:** solo hay `terminate` y `updatePrivateTerms`. «Prorrogar» se decide en el front con `active && mine`. Pedir el permiso al backend.
+- **`collaboratorAgencyId` obligatorio al cerrar:** no hay forma de cerrar sin colaboradora. Confirmar con el backend si debe ser opcional.
+- **Directorio limitado a 100 agencias:** `useAgencyDirectory` pide `limit=100`; con más inmobiliarias activas el selector no las muestra todas.
+- **Sin pruebas con `axe`:** el proyecto no tiene `jest-axe`; la accesibilidad se prueba por roles, nombres accesibles y retorno del foco.
 
 ### Prompt de revisión al cerrar cada fase
 
