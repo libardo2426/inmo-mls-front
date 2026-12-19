@@ -225,6 +225,26 @@ export const es = {
           : 'Demasiados intentos. Espere un momento antes de volver a intentarlo.',
     },
   },
+  agentRequests: {
+    errors: {
+      ownProperty: 'No puede solicitar un inmueble de su propia inmobiliaria.',
+      notRequestable: 'Este inmueble no admite solicitudes en este momento.',
+      duplicateOpen: 'Ya tiene una solicitud abierta para este inmueble.',
+      invalidVisit: 'La fecha propuesta para la visita debe ser futura.',
+      invalidMessage: 'Escriba un mensaje de entre 1 y 2000 caracteres.',
+      notRequester: 'Solo quien creó la solicitud puede cerrarla.',
+      transition: 'La solicitud ya cambió de estado. Se actualizó la lista.',
+      notFound: 'La solicitud ya no está disponible. Se actualizó la lista.',
+      forbidden: 'No tiene permiso para hacer esto.',
+      validation: 'Revise los datos e intente de nuevo.',
+      network: 'No pudimos conectarnos. Revise su conexión e intente de nuevo.',
+      generic: 'Algo salió mal. Intente de nuevo.',
+      rateLimited: (seconds: number) =>
+        seconds > 0
+          ? `Demasiados intentos. Espere ${seconds} s e intente de nuevo.`
+          : 'Demasiados intentos. Espere un momento e intente de nuevo.',
+    },
+  },
   properties: {
     mandates: {
       cancel: 'Cancelar',
