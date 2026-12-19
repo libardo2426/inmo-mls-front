@@ -656,6 +656,7 @@ export const es = {
       groupTitle: (n: number) =>
         n === 1 ? '1 inmueble en esta zona' : `${n} inmuebles en esta zona`,
       close: 'Cerrar',
+      failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
       region: 'Mapa de inmuebles',
       viewProperty: 'Ver ficha',
       count: (n: number) =>
@@ -713,6 +714,7 @@ export const es = {
         reserve: 'Reservar',
         cancelReservation: 'Anular reserva',
         close: 'Cerrar',
+        failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
         moderate: 'Moderar',
       },
       summary: {
@@ -1141,6 +1143,7 @@ export const es = {
       open: (name: string) => `Ver el detalle de ${name}`,
       title: 'Detalle del miembro',
       close: 'Cerrar',
+      failed: 'No se pudo mostrar el mapa. La lista de resultados sigue disponible.',
     },
     errors: {
       lastBroker: 'La inmobiliaria no puede quedarse sin un broker activo.',

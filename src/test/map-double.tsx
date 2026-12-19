@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { PropertyMapProps } from '@/features/properties/components/map/map-props';
 
 /**
@@ -13,6 +14,9 @@ export default function PropertyMapDouble({
   onClearArea,
   onShowList,
 }: PropertyMapProps) {
+  const [failure, setFailure] = useState<Error | null>(null);
+  // Como el mapa real: un fallo del estilo o de WebGL se lanza al render para que lo recoja la frontera.
+  if (failure) throw failure;
   return (
     <div
       role="region"
@@ -27,6 +31,9 @@ export default function PropertyMapDouble({
       </button>
       <button type="button" onClick={onClearArea}>
         doble: quitar zona
+      </button>
+      <button type="button" onClick={() => setFailure(new Error('sin WebGL'))}>
+        doble: fallo
       </button>
       <button type="button" onClick={onShowList}>
         doble: ver lista

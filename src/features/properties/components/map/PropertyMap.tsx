@@ -50,6 +50,9 @@ export default function PropertyMap({
   const [moved, setMoved] = useState(false);
   const [bounds, setBounds] = useState<Bbox | null>(null);
   const [group, setGroup] = useState<string[] | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
+  // Sin WebGL o con el estilo caído no hay mapa: la frontera de `LazyPropertyMap` lo recoge.
+  if (failure !== null) throw failure;
 
   const classified = useMemo(() => classifyLocations(items), [items]);
   const view = useMemo(() => initialView(filters, classified), [filters, classified]);
@@ -142,6 +145,11 @@ export default function PropertyMap({
         onMoveEnd={onMoveEnd}
         onLoad={() => mapRef.current && setBounds(boundsOf(mapRef.current))}
         onClick={onClick}
+        onError={(event) => {
+          // Un error de una tesela suelta no tumba el mapa; uno sin mapa o sin estilo, sí.
+          const map = mapRef.current;
+          if (!map || !map.getMap().isStyleLoaded()) setFailure(event.error ?? new Error('map'));
+        }}
         style={{ width: '100%', height: '100%' }}
       >
         <NavigationControl position="bottom-right" showCompass={false} />

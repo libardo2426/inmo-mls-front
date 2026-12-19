@@ -100,6 +100,21 @@ describe('vista lista | mapa', () => {
   }, 30_000);
 });
 
+describe('fallo del mapa', () => {
+  it('un fallo del mapa muestra el error en el panel y la lista sigue', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    setup();
+    const { history } = mountApp('/inmuebles?vista=mapa');
+    await heading();
+    await userEvent.click(await screen.findByRole('button', { name: 'doble: fallo' }));
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText(es.properties.map.failed)).toBeVisible();
+    expect(await card()).toBeVisible();
+    await userEvent.click(within(alert).getByRole('button', { name: es.properties.map.showList }));
+    await waitFor(() => expect(history.location.search).not.toContain('vista'));
+  }, 30_000);
+});
+
 describe('zona de búsqueda desde el mapa', () => {
   it('buscar en esta zona escribe bbox y borra cursor y near', async () => {
     setup();
