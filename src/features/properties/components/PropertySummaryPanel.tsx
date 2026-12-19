@@ -12,9 +12,19 @@ const lookup = (map: Record<string, string>, key: string) => map[key] ?? key;
 
 type Commission = PropertyDetail['offeredCommissions'][number]['commission'];
 
+/** Acciones que ya se hacen desde la pantalla de edición: no salen como «próximamente». */
+const EDITABLE_ACTIONS = new Set([
+  'update',
+  'manageMedia',
+  'manageDocuments',
+  'setListPrice',
+  'setOfferedCommission',
+]);
+
 function actionLabels(actions: PropertyDetail['allowedActions']): string[] {
   const names = t.actions as unknown as Record<string, string>;
   return Object.entries(actions).flatMap(([key, value]) => {
+    if (EDITABLE_ACTIONS.has(key)) return [];
     const name = names[key] ?? key;
     if (typeof value === 'boolean') return value ? [name] : [];
     return Object.entries(value)

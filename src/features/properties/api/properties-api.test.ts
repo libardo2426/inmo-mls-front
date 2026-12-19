@@ -124,3 +124,66 @@ describe('get', () => {
     expect(result.history[0]?.field).toBe('nuevo_campo');
   });
 });
+
+describe('escritura', () => {
+  const ID = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a60';
+  const MANDATE = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a61';
+  const DUPLICATE = '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a62';
+
+  it('register envía el cuerpo y devuelve propertyId, mandateId y possibleDuplicates', async () => {
+    let seen: { method: string; path: string; body: unknown } | undefined;
+    server.use(
+      http.post(`${origin}/v1/properties`, async ({ request }) => {
+        seen = {
+          method: request.method,
+          path: new URL(request.url).pathname,
+          body: await request.json(),
+        };
+        return HttpResponse.json(
+          { propertyId: ID, mandateId: MANDATE, possibleDuplicates: [DUPLICATE] },
+          { status: 201 },
+        );
+      }),
+    );
+    const body = { propertyType: 'apartment', address: 'Calle 1 # 2-3' } as never;
+    const result = await api.register(body);
+    expect(result).toEqual({ propertyId: ID, mandateId: MANDATE, possibleDuplicates: [DUPLICATE] });
+    expect(seen).toEqual({ method: 'POST', path: '/v1/properties', body });
+  });
+
+  it('update usa PATCH y acepta 204', async () => {
+    let seen: { method: string; body: unknown } | undefined;
+    server.use(
+      http.patch(`${origin}/v1/properties/${ID}`, async ({ request }) => {
+        seen = { method: request.method, body: await request.json() };
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await expect(api.update(ID, { description: 'Nueva' })).resolves.toBeUndefined();
+    expect(seen).toEqual({ method: 'PATCH', body: { description: 'Nueva' } });
+  });
+
+  it('setListPrice envía { amountMinor } a list-prices/sale', async () => {
+    let body: unknown;
+    server.use(
+      http.put(`${origin}/v1/properties/${ID}/list-prices/sale`, async ({ request }) => {
+        body = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await api.setListPrice(ID, 'sale', '35000000000');
+    expect(body).toEqual({ amountMinor: '35000000000' });
+  });
+
+  it('setOfferedCommission envía { kind: percentage, percentage } a offered-commissions/sale', async () => {
+    let body: unknown;
+    server.use(
+      http.put(`${origin}/v1/properties/${ID}/offered-commissions/sale`, async ({ request }) => {
+        body = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await api.setOfferedCommission(ID, 'sale', { kind: 'percentage', percentage: '3.5' });
+    expect(body).toEqual({ kind: 'percentage', percentage: '3.5' });
+  });
+});

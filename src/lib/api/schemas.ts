@@ -23,7 +23,17 @@ import {
   zCreatedReportResponse,
   zCreateReportBody,
   zDocumentDownloadResponse,
+  zDocumentUploadBody,
+  zListPriceBody,
+  zMediaLinksBody,
+  zMediaOrderBody,
+  zMediaUploadBody,
+  zOfferedCommissionBody,
   zPropertyDefinitionsResponse,
+  zRegisterPropertyBody,
+  zRegisterPropertyResponse,
+  zUpdatePropertyBody,
+  zUploadTicketResponse,
   zPropertyListPageResponse,
   zPropertyTypesResponse,
   zTerritoryPageResponse,
@@ -41,6 +51,24 @@ export const documentDownloadSchema = zDocumentDownloadResponse;
 export type DocumentDownload = z.infer<typeof documentDownloadSchema>;
 export const propertyDefinitionsSchema = zPropertyDefinitionsResponse;
 export type PropertyDefinitions = z.infer<typeof propertyDefinitionsSchema>;
+export const registerPropertyBodySchema = zRegisterPropertyBody;
+export type RegisterPropertyBody = z.infer<typeof registerPropertyBodySchema>;
+export const registerPropertyResponseSchema = zRegisterPropertyResponse;
+export type RegisterPropertyResponse = z.infer<typeof registerPropertyResponseSchema>;
+export const updatePropertyBodySchema = zUpdatePropertyBody;
+export type UpdatePropertyBody = z.infer<typeof updatePropertyBodySchema>;
+export const listPriceBodySchema = zListPriceBody;
+export const offeredCommissionBodySchema = zOfferedCommissionBody;
+export type OfferedCommissionBody = z.infer<typeof offeredCommissionBodySchema>;
+export const mediaUploadBodySchema = zMediaUploadBody;
+export type MediaUploadBody = z.infer<typeof mediaUploadBodySchema>;
+export const documentUploadBodySchema = zDocumentUploadBody;
+export type DocumentUploadBody = z.infer<typeof documentUploadBodySchema>;
+export const uploadTicketSchema = zUploadTicketResponse;
+export type UploadTicket = z.infer<typeof uploadTicketSchema>;
+export const mediaOrderBodySchema = zMediaOrderBody;
+export const mediaLinksBodySchema = zMediaLinksBody;
+export type MediaLinksBody = z.infer<typeof mediaLinksBodySchema>;
 export type PropertyTypeOption = z.infer<typeof propertyTypesSchema>['items'][number];
 export const agencyApplicationResponseSchema = zAgencyApplicationResponse;
 export const agencyPageResponseSchema = zAgencyPageResponse;

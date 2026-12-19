@@ -320,3 +320,77 @@ export function moderationMetricsFixture(overrides: Record<string, unknown> = {}
     ...overrides,
   };
 }
+
+/** `POST …/media/uploads` o `…/documents/uploads` válido contra el esquema generado. */
+export function uploadTicketFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    uploadUrl: 'https://s3.test/bucket/key?signature=abc',
+    headers: { 'content-type': 'image/jpeg' },
+    expiresInSeconds: 600,
+    ...overrides,
+  };
+}
+
+/** Un elemento de `media.pending[]` del detalle. */
+export function pendingMediaFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    kind: 'photo',
+    status: 'processing',
+    ...overrides,
+  };
+}
+
+/** Una foto procesada de `media.photos[]` del detalle. */
+export function readyPhotoFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: '0192a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a70',
+    kind: 'photo',
+    position: 0,
+    width: 1600,
+    height: 900,
+    variants: [{ width: 640, url: 'https://cdn.test/p-640.jpg' }],
+    ...overrides,
+  };
+}
+
+/** `GET /v1/property-types` válido contra el esquema generado. */
+export function propertyTypesFixture() {
+  return {
+    items: [
+      { code: 'apartment', label: 'Apartamento' },
+      { code: 'lot', label: 'Lote' },
+    ],
+  };
+}
+
+/** `GET /v1/property-types/{code}/definitions` de un apartamento. */
+export function propertyDefinitionsFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    propertyType: { code: 'apartment', label: 'Apartamento' },
+    groups: [
+      {
+        code: 'general',
+        label: 'General',
+        fields: [
+          {
+            code: 'bedrooms',
+            label: 'Habitaciones',
+            type: 'integer',
+            required: true,
+            min: 0,
+            max: 50,
+          },
+          { code: 'bathrooms', label: 'Baños', type: 'integer', required: false },
+          { code: 'stratum', label: 'Estrato', type: 'text', required: false },
+        ],
+        features: [
+          { code: 'elevator', label: 'Ascensor' },
+          { code: 'security', label: 'Vigilancia' },
+        ],
+      },
+    ],
+    ...overrides,
+  };
+}

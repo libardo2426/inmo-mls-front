@@ -3,6 +3,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { ForbiddenState } from '@/components/shared/ForbiddenState';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiError } from '@/lib/http';
@@ -14,6 +15,7 @@ import { PropertyGallery } from '../components/PropertyGallery';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { PropertyTimeline } from '../components/PropertyTimeline';
 import { ReportPropertyDialog } from '../components/ReportPropertyDialog';
+import { editableSections } from '../edit-model';
 import { useProperty } from '../hooks/useProperty';
 import { canReportProperty } from '../report-rules';
 import { DETAIL_TABS, type DetailSearch, type DetailTab } from '../model';
@@ -87,9 +89,22 @@ export function PropertyDetailScreen({
         <PropertySummaryPanel
           property={property}
           actions={
-            canReportProperty(me, property) ? (
-              <ReportPropertyDialog key={propertyId} propertyId={propertyId} />
-            ) : null
+            <>
+              {editableSections(property.allowedActions).length > 0 ? (
+                <Button asChild size="sm">
+                  <Link
+                    to="/inmuebles/$propertyId/editar"
+                    params={{ propertyId }}
+                    search={{ seccion: 'datos' }}
+                  >
+                    {text.actions.update}
+                  </Link>
+                </Button>
+              ) : null}
+              {canReportProperty(me, property) ? (
+                <ReportPropertyDialog key={propertyId} propertyId={propertyId} />
+              ) : null}
+            </>
           }
         />
       </div>

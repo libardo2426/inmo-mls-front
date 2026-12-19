@@ -10,5 +10,6 @@ export function usePropertyDefinitions(code: string) {
     queryFn: ({ signal }) => api.definitions(code, signal),
     staleTime: 5 * 60_000,
     retry: false,
+    enabled: code !== '',
   });
 }

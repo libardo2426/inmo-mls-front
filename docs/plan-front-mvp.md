@@ -312,6 +312,18 @@ Primero el plan, espera mi aprobación.
 - El historial trae `agencyId` sin nombre: sin `agency.list`, una inmobiliaria que ya no figura en la ficha sale como "Agencia no disponible". Convendría que el backend envíe el nombre.
 - Algunos tests de pantalla fallan por timeout cuando la máquina está cargada (`asyncUtilTimeout` de 5 s), también en módulos fuera de esta fase.
 
+### Pendientes detectados en la fase 5
+
+- **Duplicados solo después de guardar:** el contrato no tiene un pre-chequeo; `POST /v1/properties` devuelve `possibleDuplicates` y el aviso (no bloqueante) se muestra en la edición, tras crear. Un chequeo previo necesita un endpoint nuevo.
+- **`/media` y `complete` sin esquema de respuesta:** el polling se hace sobre el detalle tipado (`media.pending[]`). Conviene que el backend documente la respuesta de ambos endpoints.
+- **`operations` fijo en `sale`:** `/me` no expone qué operaciones tiene habilitadas la inmobiliaria; el front usa `ENABLED_OPERATIONS = ['sale']` (`src/features/properties/operations.ts`).
+- **`PATCH` de `attributes` y `features`:** el front envía el objeto completo; falta confirmar si el backend mezcla o reemplaza.
+- **`privateTerms.commission.value` con `kind: amount`:** se trata en unidades mayores; falta confirmar las unidades con el backend.
+- **Sin endpoint de nombre por `territorialUnitCode`:** al editar, el municipio se muestra con el código si no se vuelve a elegir.
+- **Vulnerabilidad crítica de `vite` en `pnpm audit --prod`** (>=8.3.0 <8.3.7, vía `@tailwindcss/vite`): ya existía antes de esta fase; `ci:verify` falla en el audit hasta actualizar.
+- El aviso de datos descartados al cambiar de tipo muestra códigos, no etiquetas.
+- La Task 10 de la fase 4 sigue bloqueada por el backend (R-03, filtro Histórico, `allowedActions.report`, `memberNotes`).
+
 ### Prompt de revisión al cerrar cada fase
 
 ```

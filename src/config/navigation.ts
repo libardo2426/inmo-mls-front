@@ -1,5 +1,6 @@
 import {
   Building2,
+  CirclePlus,
   House,
   HousePlus,
   Landmark,
@@ -48,6 +49,14 @@ export const navigation: readonly NavItem[] = [
     icon: HousePlus,
     permission: 'property.read',
     minScope: 'network',
+    requiresAgency: true,
+  },
+  {
+    to: '/inmuebles/nuevo',
+    label: es.nav.newProperty,
+    icon: CirclePlus,
+    permission: 'property.create',
+    minScope: 'agency',
     requiresAgency: true,
   },
   {
