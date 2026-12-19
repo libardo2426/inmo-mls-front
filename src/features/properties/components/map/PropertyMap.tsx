@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import {
   Layer,
   Map,
+  Marker,
   NavigationControl,
   Popup,
   Source,
@@ -15,7 +16,7 @@ import { useFormatNumber } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
 import { useMe } from '@/lib/permissions';
 import { formatMinorAmount } from '../../format-money';
-import { classifyLocations, parseNear, type Bbox } from '../../geo';
+import { classifyLocations, parseNear, type Bbox, type NearPoint } from '../../geo';
 import { ApproximateGroupPanel } from './ApproximateGroupPanel';
 import { initialView } from './initial-view';
 import type { PropertyMapProps } from './map-props';
@@ -27,6 +28,7 @@ import {
   metersToPixelsExpression,
 } from './map-style';
 import { MapToolbar } from './MapToolbar';
+import { NearPointControl } from './NearPointControl';
 
 const m = es.properties.map;
 
@@ -42,6 +44,7 @@ export default function PropertyMap({
   highlightedId,
   onHighlight,
   onSearchArea,
+  onSearchNear,
   onClearArea,
 }: PropertyMapProps) {
   const { locale } = useMe().config;
@@ -50,6 +53,8 @@ export default function PropertyMap({
   const [moved, setMoved] = useState(false);
   const [bounds, setBounds] = useState<Bbox | null>(null);
   const [group, setGroup] = useState<string[] | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<NearPoint | null>(null);
   const [failure, setFailure] = useState<unknown>(null);
   // Sin WebGL o con el estilo caído no hay mapa: la frontera de `LazyPropertyMap` lo recoge.
   if (failure !== null) throw failure;
@@ -104,6 +109,10 @@ export default function PropertyMap({
   };
 
   const onClick = (event: MapLayerMouseEvent) => {
+    if (picking) {
+      setPicked({ lat: event.lngLat.lat, lon: event.lngLat.lng });
+      return;
+    }
     const feature = event.features?.[0];
     const map = mapRef.current;
     if (!feature || !map) {
@@ -145,6 +154,7 @@ export default function PropertyMap({
         onMoveEnd={onMoveEnd}
         onLoad={() => mapRef.current && setBounds(boundsOf(mapRef.current))}
         onClick={onClick}
+        cursor={picking ? 'crosshair' : undefined}
         onError={(event) => {
           // Un error de una tesela suelta no tumba el mapa; uno sin mapa o sin estilo, sí.
           const map = mapRef.current;
@@ -244,6 +254,15 @@ export default function PropertyMap({
             }}
           />
         </Source>
+        {picking && picked ? (
+          <Marker longitude={picked.lon} latitude={picked.lat}>
+            <span
+              aria-hidden="true"
+              className="block size-4 rounded-full border-2 border-white shadow"
+              style={{ background: MAP_COLORS.zone }}
+            />
+          </Marker>
+        ) : null}
         {selected?.location && selected.addressVisibility === 'exact' ? (
           <Popup
             longitude={selected.location.longitude}
@@ -277,17 +296,32 @@ export default function PropertyMap({
       </Map>
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2">
         <div className="pointer-events-auto flex items-start justify-between gap-2">
-          <MapToolbar
-            moved={moved}
-            bounds={bounds}
-            hasZone={hasZone}
-            hiddenCount={classified.hiddenCount}
-            onSearchArea={(bbox) => {
-              setMoved(false);
-              onSearchArea(bbox);
-            }}
-            onClearArea={onClearArea}
-          />
+          <div className="flex flex-col items-start gap-2">
+            <MapToolbar
+              moved={moved}
+              bounds={bounds}
+              hasZone={hasZone}
+              hiddenCount={classified.hiddenCount}
+              onSearchArea={(bbox) => {
+                setMoved(false);
+                onSearchArea(bbox);
+              }}
+              onClearArea={onClearArea}
+            />
+            <NearPointControl
+              active={picking}
+              point={picked}
+              onActiveChange={(active) => {
+                setPicking(active);
+                if (!active) setPicked(null);
+              }}
+              onSearchNear={(near, radiusM) => {
+                setPicking(false);
+                setPicked(null);
+                onSearchNear(near, radiusM);
+              }}
+            />
+          </div>
           {group ? (
             <ApproximateGroupPanel items={groupItems} onClose={() => setGroup(null)} />
           ) : null}
