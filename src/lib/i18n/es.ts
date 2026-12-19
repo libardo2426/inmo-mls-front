@@ -226,6 +226,21 @@ export const es = {
     },
   },
   properties: {
+    lifecycle: {
+      cancel: 'Cancelar',
+      titles: {
+        suspend: '¿Pausar la publicación?',
+        reserve: '¿Reservar el inmueble?',
+        cancelReservation: '¿Anular la reserva?',
+        close: '¿Cerrar el inmueble?',
+      },
+      descriptions: {
+        suspend: 'El inmueble deja de mostrarse en el MLS hasta que lo reanude.',
+        reserve: 'El inmueble queda reservado y no se ofrece mientras dure la reserva.',
+        cancelReservation: 'El inmueble vuelve a estar disponible.',
+        close: 'Cerrar el inmueble registra la venta y no se puede deshacer.',
+      },
+    },
     report: {
       open: 'Reportar ficha',
       title: 'Reportar ficha',

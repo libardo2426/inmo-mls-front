@@ -12,6 +12,7 @@ import { useMe } from '@/lib/permissions';
 import { PropertyDetailsTab } from '../components/PropertyDetailsTab';
 import { PropertyDocumentsTab } from '../components/PropertyDocumentsTab';
 import { PropertyGallery } from '../components/PropertyGallery';
+import { LifecyclePanel } from '../components/lifecycle/LifecyclePanel';
 import { PropertySummaryPanel } from '../components/PropertySummaryPanel';
 import { PropertyTimeline } from '../components/PropertyTimeline';
 import { ReportPropertyDialog } from '../components/ReportPropertyDialog';
@@ -101,6 +102,7 @@ export function PropertyDetailScreen({
                   </Link>
                 </Button>
               ) : null}
+              <LifecyclePanel property={property} />
               {canReportProperty(me, property) ? (
                 <ReportPropertyDialog key={propertyId} propertyId={propertyId} />
               ) : null}

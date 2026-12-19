@@ -119,18 +119,14 @@ describe('ficha: resumen', () => {
       ok({
         allowedActions: {
           ...detail.allowedActions,
-          publish: { sale: true, lease: false },
+          moderate: true,
         },
       }),
     );
     mountApp(`/inmuebles/${ID}`);
     await loaded();
     const summary = within(await region(t.sections.summary));
-    expect(summary.getByRole('button', { name: `${t.actions.publish} (Venta)` })).toBeDisabled();
-    expect(
-      summary.queryByRole('button', { name: `${t.actions.publish} (Arriendo)` }),
-    ).not.toBeInTheDocument();
-    expect(summary.queryByRole('button', { name: t.actions.moderate })).not.toBeInTheDocument();
+    expect(summary.getByRole('button', { name: t.actions.moderate })).toBeDisabled();
     expect(summary.getByText(t.actions.soon)).toBeInTheDocument();
   });
 
