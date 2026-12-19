@@ -300,7 +300,7 @@ Primero el plan, espera mi aprobación.
 - [ ] Fase 4: búsqueda y ficha
 - [ ] Fase 5: alta y edición de inmuebles
 - [x] Fase 6: ciclo de vida y encargos
-- [ ] Fase 7: solicitudes entre agentes
+- [x] Fase 7: solicitudes entre agentes
 - [ ] Fase 8: mapa
 - [ ] Fase 9: consola de plataforma
 
@@ -331,6 +331,16 @@ Primero el plan, espera mi aprobación.
 - **Sin `allowedActions.extend` por encargo:** solo hay `terminate` y `updatePrivateTerms`. «Prorrogar» se decide en el front con `active && mine`. Pedir el permiso al backend.
 - **`collaboratorAgencyId` obligatorio al cerrar:** no hay forma de cerrar sin colaboradora. Confirmar con el backend si debe ser opcional.
 - **Directorio limitado a 100 agencias:** `useAgencyDirectory` pide `limit=100`; con más inmobiliarias activas el selector no las muestra todas.
+- **Sin pruebas con `axe`:** el proyecto no tiene `jest-axe`; la accesibilidad se prueba por roles, nombres accesibles y retorno del foco.
+
+### Pendientes detectados en la fase 7
+
+- **Sin `allowedActions.requestInfo` en el detalle:** «Solicitar» se decide con el permiso, el estado del inmueble y que no haya un encargo propio vigente. Pedir el permiso al backend.
+- **Sin conteo de solicitudes nuevas:** el menú no muestra un contador. Pedir un endpoint o un campo de conteo.
+- **Sin nombres ni contacto de la otra parte:** la respuesta solo trae IDs de inmobiliaria y de usuario.
+- **Sin `allowedActions` por solicitud:** responder y cerrar se deciden con `can()` y el estado.
+- **`CursorPagination` movido a `components/shared`** (antes en `features/properties`) porque una feature no importa de otra.
+- **Ficha y solicitudes:** `PropertyDetailScreen` recibe `renderActions` desde la ruta para montar «Solicitar» sin que `properties` importe de `agent-requests`.
 - **Sin pruebas con `axe`:** el proyecto no tiene `jest-axe`; la accesibilidad se prueba por roles, nombres accesibles y retorno del foco.
 
 ### Prompt de revisión al cerrar cada fase

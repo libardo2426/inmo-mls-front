@@ -25,6 +25,7 @@ import { Route as ProtegidoIndexRouteImport } from './routes/_protegido/index'
 import { Route as ProtegidoEquipoRouteImport } from './routes/_protegido/equipo'
 import { Route as ProtegidoMisInmueblesRouteImport } from './routes/_protegido/mis-inmuebles'
 import { Route as ProtegidoModeracionRouteImport } from './routes/_protegido/moderacion'
+import { Route as ProtegidoSolicitudesRouteImport } from './routes/_protegido/solicitudes'
 import { Route as InmobiliariaInactivaCorregirRouteImport } from './routes/inmobiliaria-inactiva_.corregir'
 import { Route as InvitacionesAceptarRouteImport } from './routes/invitaciones/aceptar'
 import { Route as ProtegidoAgenciasIndexRouteImport } from './routes/_protegido/agencias/index'
@@ -113,6 +114,11 @@ const ProtegidoModeracionRoute = ProtegidoModeracionRouteImport.update({
   path: '/moderacion',
   getParentRoute: () => ProtegidoRoute,
 } as any)
+const ProtegidoSolicitudesRoute = ProtegidoSolicitudesRouteImport.update({
+  id: '/solicitudes',
+  path: '/solicitudes',
+  getParentRoute: () => ProtegidoRoute,
+} as any)
 const InmobiliariaInactivaCorregirRoute =
   InmobiliariaInactivaCorregirRouteImport.update({
     id: '/inmobiliaria-inactiva_/corregir',
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/equipo': typeof ProtegidoEquipoRoute
   '/mis-inmuebles': typeof ProtegidoMisInmueblesRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/solicitudes': typeof ProtegidoSolicitudesRoute
   '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/agencias/$agencyId': typeof ProtegidoAgenciasAgencyIdRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/equipo': typeof ProtegidoEquipoRoute
   '/mis-inmuebles': typeof ProtegidoMisInmueblesRoute
   '/moderacion': typeof ProtegidoModeracionRoute
+  '/solicitudes': typeof ProtegidoSolicitudesRoute
   '/inmobiliaria-inactiva/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/': typeof ProtegidoIndexRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/_protegido/equipo': typeof ProtegidoEquipoRoute
   '/_protegido/mis-inmuebles': typeof ProtegidoMisInmueblesRoute
   '/_protegido/moderacion': typeof ProtegidoModeracionRoute
+  '/_protegido/solicitudes': typeof ProtegidoSolicitudesRoute
   '/inmobiliaria-inactiva_/corregir': typeof InmobiliariaInactivaCorregirRoute
   '/invitaciones/aceptar': typeof InvitacionesAceptarRoute
   '/_protegido/': typeof ProtegidoIndexRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/equipo'
     | '/mis-inmuebles'
     | '/moderacion'
+    | '/solicitudes'
     | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/agencias/$agencyId'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/equipo'
     | '/mis-inmuebles'
     | '/moderacion'
+    | '/solicitudes'
     | '/inmobiliaria-inactiva/corregir'
     | '/invitaciones/aceptar'
     | '/'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/_protegido/equipo'
     | '/_protegido/mis-inmuebles'
     | '/_protegido/moderacion'
+    | '/_protegido/solicitudes'
     | '/inmobiliaria-inactiva_/corregir'
     | '/invitaciones/aceptar'
     | '/_protegido/'
@@ -445,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtegidoModeracionRouteImport
       parentRoute: typeof ProtegidoRoute
     }
+    '/_protegido/solicitudes': {
+      id: '/_protegido/solicitudes'
+      path: '/solicitudes'
+      fullPath: '/solicitudes'
+      preLoaderRoute: typeof ProtegidoSolicitudesRouteImport
+      parentRoute: typeof ProtegidoRoute
+    }
     '/inmobiliaria-inactiva_/corregir': {
       id: '/inmobiliaria-inactiva_/corregir'
       path: '/inmobiliaria-inactiva/corregir'
@@ -508,6 +527,7 @@ interface ProtegidoRouteChildren {
   ProtegidoEquipoRoute: typeof ProtegidoEquipoRoute
   ProtegidoMisInmueblesRoute: typeof ProtegidoMisInmueblesRoute
   ProtegidoModeracionRoute: typeof ProtegidoModeracionRoute
+  ProtegidoSolicitudesRoute: typeof ProtegidoSolicitudesRoute
   ProtegidoIndexRoute: typeof ProtegidoIndexRoute
   ProtegidoAgenciasAgencyIdRoute: typeof ProtegidoAgenciasAgencyIdRoute
   ProtegidoInmueblesPropertyIdRoute: typeof ProtegidoInmueblesPropertyIdRoute
@@ -521,6 +541,7 @@ const ProtegidoRouteChildren: ProtegidoRouteChildren = {
   ProtegidoEquipoRoute: ProtegidoEquipoRoute,
   ProtegidoMisInmueblesRoute: ProtegidoMisInmueblesRoute,
   ProtegidoModeracionRoute: ProtegidoModeracionRoute,
+  ProtegidoSolicitudesRoute: ProtegidoSolicitudesRoute,
   ProtegidoIndexRoute: ProtegidoIndexRoute,
   ProtegidoAgenciasAgencyIdRoute: ProtegidoAgenciasAgencyIdRoute,
   ProtegidoInmueblesPropertyIdRoute: ProtegidoInmueblesPropertyIdRoute,
