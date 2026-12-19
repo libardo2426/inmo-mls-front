@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { HttpClient } from '@/lib/http';
 import { MINOR_UNIT_DECIMALS } from '../format-money';
 import type { PropertyFilters } from '../model';
@@ -7,6 +8,11 @@ import {
   documentDownloadSchema,
   propertyDefinitionsSchema,
   propertyListPageSchema,
+  registerPropertyResponseSchema,
+  type OfferedCommissionBody,
+  type RegisterPropertyBody,
+  type RegisterPropertyResponse,
+  type UpdatePropertyBody,
   type CreatedReport,
   type CreateReportBody,
   type DocumentDownload,
@@ -24,6 +30,10 @@ export type PropertyListInput = PropertyFilters & {
 const toMinor = (amount: number | undefined) =>
   amount === undefined ? undefined : amount * 10 ** MINOR_UNIT_DECIMALS;
 
+const noContent = z.void();
+
+export type Operation = 'sale' | 'lease';
+
 export type PropertiesApi = {
   list(input?: PropertyListInput): Promise<PropertyListPage>;
   get(id: string, signal?: AbortSignal): Promise<PropertyDetail>;
@@ -31,9 +41,17 @@ export type PropertiesApi = {
   definitions(code: string, signal?: AbortSignal): Promise<PropertyDefinitions>;
   downloadDocument(id: string): Promise<DocumentDownload>;
   report(id: string, body: CreateReportBody): Promise<CreatedReport>;
+  register(body: RegisterPropertyBody): Promise<RegisterPropertyResponse>;
+  update(id: string, body: UpdatePropertyBody): Promise<void>;
+  setListPrice(id: string, operation: Operation, amountMinor: string): Promise<void>;
+  setOfferedCommission(
+    id: string,
+    operation: Operation,
+    body: OfferedCommissionBody,
+  ): Promise<void>;
 };
 
-/** Cliente de `/v1/properties*` (solo lectura) sobre el cliente HTTP único. */
+/** Cliente de `/v1/properties*` (lectura, alta, edición, precios y comisión) sobre el cliente HTTP único. */
 export function createPropertiesApi(http: HttpClient): PropertiesApi {
   return {
     list: ({ signal, type, territory, agency, priceMin, priceMax, ...rest } = {}) =>
@@ -80,6 +98,38 @@ export function createPropertiesApi(http: HttpClient): PropertiesApi {
         method: 'POST',
         body,
         schema: createdReportSchema,
+      }),
+    register: (body) =>
+      http.request({
+        host: 'country',
+        path: '/properties',
+        method: 'POST',
+        body,
+        schema: registerPropertyResponseSchema,
+      }),
+    update: (id, body) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}`,
+        method: 'PATCH',
+        body,
+        schema: noContent,
+      }),
+    setListPrice: (id, operation, amountMinor) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/list-prices/${operation}`,
+        method: 'PUT',
+        body: { amountMinor },
+        schema: noContent,
+      }),
+    setOfferedCommission: (id, operation, body) =>
+      http.request({
+        host: 'country',
+        path: `/properties/${encodeURIComponent(id)}/offered-commissions/${operation}`,
+        method: 'PUT',
+        body,
+        schema: noContent,
       }),
     get: (id, signal) =>
       http.request({
