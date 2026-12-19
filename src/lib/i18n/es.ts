@@ -643,6 +643,21 @@ export const es = {
       view: { list: 'Lista', map: 'Mapa' },
       showList: 'Ver lista',
       moreResults: 'Se muestran los de esta página: acerca el mapa o usa Siguiente.',
+      searchArea: 'Buscar en esta zona',
+      clearArea: 'Quitar zona',
+      areaTooSmall: 'Acerca menos el mapa: la zona es demasiado pequeña para buscar.',
+      hidden: (n: number) =>
+        n === 1
+          ? '1 inmueble de esta página no tiene ubicación pública.'
+          : `${n} inmuebles de esta página no tienen ubicación pública.`,
+      emptyWorld: 'Mueve el mapa a tu zona y pulsa «Buscar en esta zona».',
+      approximateLegend: 'Ubicación aproximada',
+      approximateNote: 'La ubicación de estos inmuebles es aproximada.',
+      groupTitle: (n: number) =>
+        n === 1 ? '1 inmueble en esta zona' : `${n} inmuebles en esta zona`,
+      close: 'Cerrar',
+      region: 'Mapa de inmuebles',
+      viewProperty: 'Ver ficha',
       count: (n: number) =>
         n === 1 ? '1 inmueble en esta página' : `${n} inmuebles en esta página`,
     },
