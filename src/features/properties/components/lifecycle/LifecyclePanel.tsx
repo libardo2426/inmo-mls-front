@@ -12,6 +12,7 @@ import {
   type LifecycleAction,
 } from '../../lifecycle-rules';
 import { propertyErrorText } from '../../messages';
+import { CloseDialog } from './CloseDialog';
 
 const t = es.properties.lifecycle;
 const labels = es.properties.detail.actions;
@@ -22,16 +23,16 @@ type ConfirmKey = 'suspend' | 'reserve' | 'cancelReservation';
 export function LifecyclePanel({ property }: { property: PropertyDetail }) {
   const { transition } = useLifecycleActions(property.id);
   const [confirming, setConfirming] = useState<ConfirmKey | null>(null);
-  const actions = availableLifecycleActions(property.allowedActions).filter(
-    (action) => action !== 'close',
-  );
+  const [closing, setClosing] = useState(false);
+  const actions = availableLifecycleActions(property.allowedActions);
   if (actions.length === 0) return null;
 
   const run = (action: Exclude<LifecycleAction, 'close'>, done?: () => void) =>
     transition.mutate(TRANSITION_PATH[action], done ? { onSuccess: done } : undefined);
-  const click = (action: Exclude<LifecycleAction, 'close'>) => {
+  const click = (action: LifecycleAction) => {
     transition.reset();
-    if (CONFIRMATION[action] === 'simple') setConfirming(action as ConfirmKey);
+    if (action === 'close') setClosing(true);
+    else if (CONFIRMATION[action] === 'simple') setConfirming(action as ConfirmKey);
     else run(action);
   };
 
@@ -44,7 +45,7 @@ export function LifecyclePanel({ property }: { property: PropertyDetail }) {
             size="sm"
             variant="outline"
             disabled={transition.isPending}
-            onClick={() => click(action as Exclude<LifecycleAction, 'close'>)}
+            onClick={() => click(action)}
           >
             {labels[action]}
           </Button>
@@ -54,6 +55,9 @@ export function LifecyclePanel({ property }: { property: PropertyDetail }) {
         <Alert variant="destructive" role="alert">
           <AlertDescription>{propertyErrorText(transition.error)}</AlertDescription>
         </Alert>
+      ) : null}
+      {closing ? (
+        <CloseDialog property={property} onOpenChange={(open) => setClosing(open)} />
       ) : null}
       {confirming ? (
         <ActionDialog

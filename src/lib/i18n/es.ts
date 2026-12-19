@@ -240,6 +240,25 @@ export const es = {
         cancelReservation: 'El inmueble vuelve a estar disponible.',
         close: 'Cerrar el inmueble registra la venta y no se puede deshacer.',
       },
+      close: {
+        price: 'Precio de cierre',
+        closedOn: 'Fecha de cierre',
+        collaborator: 'Inmobiliaria colaboradora',
+        placeholder: 'Elija una inmobiliaria',
+        search: 'Buscar inmobiliaria',
+        empty: 'No hay inmobiliarias que coincidan.',
+        loading: 'Cargando inmobiliarias…',
+        noDirectory:
+          'No tiene permiso para ver el directorio de inmobiliarias, así que no puede cerrar desde aquí. Pida a quien administra su cuenta que lo haga.',
+        directoryError:
+          'No pudimos cargar las inmobiliarias. Cierre el diálogo e intente de nuevo.',
+        noAgencies: 'No hay inmobiliarias activas para elegir como colaboradora.',
+        errors: {
+          price: 'Escriba un precio mayor que cero.',
+          closedOn: 'Elija la fecha de cierre.',
+          collaborator: 'Elija la inmobiliaria colaboradora.',
+        },
+      },
     },
     report: {
       open: 'Reportar ficha',
