@@ -3,3 +3,5 @@ overrides:
   js-yaml: 4.3.2
   # cross-spawn <7.1.1 tiene vulnerabilidades altas y una crítica (inyección de comandos en Windows); lo arrastra shadcn.
   cross-spawn: 7.1.2
+  # vite <8.3.7 tiene una vulnerabilidad crítica (RCE en el servidor de desarrollo); lo arrastran vitest, msw y @tailwindcss/vite.
+  vite: 8.3.8
