@@ -12,6 +12,8 @@ export type UploadItem = {
   /** Id del medio o documento en el servidor (llega con el ticket). */
   serverId?: string;
   error?: string;
+  /** El archivo no pasó la validación local: no hay nada que reintentar, solo quitarlo. */
+  invalid?: boolean;
   /** Instante (ms) en que pasó a `processing`, para el tope de tiempo. */
   startedAt?: number;
 };
@@ -47,7 +49,13 @@ export function uploadReducer(items: UploadItem[], event: UploadEvent): UploadIt
         ...items,
         event.error === undefined
           ? { key: event.key, fileName: event.fileName, status: 'queued' }
-          : { key: event.key, fileName: event.fileName, status: 'failed', error: event.error },
+          : {
+              key: event.key,
+              fileName: event.fileName,
+              status: 'failed',
+              error: event.error,
+              invalid: true,
+            },
       ];
     case 'start':
       return patch(items, event.key, (i) => ({ ...i, status: 'uploading' }));

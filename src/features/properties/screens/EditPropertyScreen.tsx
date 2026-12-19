@@ -79,22 +79,27 @@ export function EditPropertyScreen({
           ))}
         </TabsList>
         {sections.includes('datos') ? (
-          <TabsContent value="datos" className="pt-4">
+          <TabsContent value="datos" forceMount hidden={active !== 'datos'} className="pt-4">
             <DataSection property={property} />
           </TabsContent>
         ) : null}
         {sections.includes('precios') ? (
-          <TabsContent value="precios" className="pt-4">
+          <TabsContent value="precios" forceMount hidden={active !== 'precios'} className="pt-4">
             <PricingSection property={property} />
           </TabsContent>
         ) : null}
         {sections.includes('fotos') ? (
-          <TabsContent value="fotos" className="pt-4">
+          <TabsContent value="fotos" forceMount hidden={active !== 'fotos'} className="pt-4">
             <MediaSection property={property} />
           </TabsContent>
         ) : null}
         {sections.includes('documentos') ? (
-          <TabsContent value="documentos" className="pt-4">
+          <TabsContent
+            value="documentos"
+            forceMount
+            hidden={active !== 'documentos'}
+            className="pt-4"
+          >
             <DocumentsSection property={property} />
           </TabsContent>
         ) : null}

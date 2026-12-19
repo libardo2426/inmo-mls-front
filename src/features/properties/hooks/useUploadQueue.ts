@@ -113,7 +113,26 @@ export function useUploadQueue(
     [target],
   );
 
-  const retry = useCallback((key: string) => dispatch({ type: 'retry', key }), []);
+  const retry = useCallback(
+    (key: string) => {
+      const item = items.find((i) => i.key === key);
+      const entry = queued.current.get(key);
+      if (!item || item.invalid || !entry) return;
+      // El intento anterior ya creó un registro en el servidor: se borra para no dejar huérfanos
+      // ni fotos duplicadas. Si falla, no importa: el reintento sigue con un ticket nuevo.
+      if (item.serverId) {
+        const removal =
+          entry.target.kind === 'media'
+            ? api.deleteMedia(item.serverId)
+            : api.deleteDocument(item.serverId);
+        void removal
+          .catch(() => undefined)
+          .then(() => queryClient.invalidateQueries({ queryKey: propertyKeys.detail(propertyId) }));
+      }
+      dispatch({ type: 'retry', key });
+    },
+    [items, api, queryClient, propertyId],
+  );
   const dismiss = useCallback((key: string) => {
     queued.current.delete(key);
     dispatch({ type: 'dismiss', key });

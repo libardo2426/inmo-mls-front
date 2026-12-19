@@ -35,6 +35,7 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
   const [override, setOverride] = useState<string[] | null>(null);
   const [reorderFailed, setReorderFailed] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [rowError, setRowError] = useState<unknown>(null);
 
   const photos: Photo[] = kind === 'photo' ? property.media.photos : property.media.floorPlans;
   const sorted = [...photos].sort((a, b) => a.position - b.position);
@@ -69,7 +70,7 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
         status: u.status[item.status],
         error: item.error,
         serverId: item.serverId,
-        retry: item.status === 'failed' ? () => queue.retry(item.key) : undefined,
+        retry: item.status === 'failed' && !item.invalid ? () => queue.retry(item.key) : undefined,
         dismiss: () => queue.dismiss(item.key),
         removable: item.status === 'rejected' || item.status === 'failed',
       })),
@@ -91,7 +92,9 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
 
   const removeRow = (row: QueueRow) => {
     if (!row.serverId) return row.dismiss();
-    remove.mutate(row.serverId, { onSuccess: row.dismiss });
+    setRowError(null);
+    remove.reset();
+    remove.mutate(row.serverId, { onSuccess: row.dismiss, onError: setRowError });
   };
 
   const heading = kind === 'photo' ? t.photos : t.floorPlans;
@@ -100,6 +103,11 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
       <h3 id={headingId} className="type-section-title">
         {heading}
       </h3>
+      {rowError !== null ? (
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>{propertyErrorText(rowError, 0)}</AlertDescription>
+        </Alert>
+      ) : null}
       {reorderFailed ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{t.reorderError}</AlertDescription>
@@ -111,7 +119,11 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
           label={heading}
           altFor={kind === 'photo' ? t.photoAlt : t.planAlt}
           onReorder={onReorder}
-          onDelete={setDeleting}
+          onDelete={(id) => {
+            remove.reset();
+            setRowError(null);
+            setDeleting(id);
+          }}
         />
       ) : (
         <p className="text-muted-foreground text-sm">{t.empty}</p>
@@ -152,8 +164,8 @@ function MediaKindBlock({ property, kind }: { property: PropertyDetail; kind: Me
         cancelLabel={t.cancel}
         destructive
         isPending={remove.isPending}
-        error={remove.error}
-        errorText={(error) => propertyErrorText(error, 0)}
+        error={deleting ? remove.error : null}
+        errorText={(error, seconds) => propertyErrorText(error, seconds)}
         onSubmit={() => {
           if (deleting) remove.mutate(deleting, { onSuccess: () => setDeleting(null) });
         }}

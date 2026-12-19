@@ -172,6 +172,18 @@ describe('edición: sección Datos', () => {
     expect(bodies).toEqual([]);
   }, 30_000);
 
+  it('cambiar de pestaña no pierde lo escrito sin guardar', async () => {
+    backend({ update: true, setListPrice: { sale: true, lease: false } });
+    mountApp(url());
+    const user = userEvent.setup();
+    const address = await screen.findByLabelText(/^Dirección( \*)?$/, {}, WAIT);
+    await user.clear(address);
+    await user.type(address, 'Carrera 5 # 6-7');
+    await user.click(screen.getByRole('tab', { name: t.sections.precios }));
+    await user.click(screen.getByRole('tab', { name: t.sections.datos }));
+    expect(screen.getByLabelText(/^Dirección( \*)?$/)).toHaveValue('Carrera 5 # 6-7');
+  }, 30_000);
+
   it('no envía si un campo requerido quedó vacío y lo marca', async () => {
     const { bodies } = backend();
     mountApp(url());

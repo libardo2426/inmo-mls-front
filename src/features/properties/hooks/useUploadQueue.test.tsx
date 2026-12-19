@@ -103,7 +103,12 @@ describe('useUploadQueue', () => {
   it('un PUT 403 queda failed con el texto de URL vencida y retry pide otro ticket', async () => {
     let tickets = 0;
     let puts = 0;
+    const deletes: string[] = [];
     server.use(
+      http.delete(`${origin}/v1/media/:id`, ({ params }) => {
+        deletes.push(String(params.id));
+        return new HttpResponse(null, { status: 204 });
+      }),
       http.post(`${origin}/v1/properties/${PROPERTY}/media/uploads`, () => {
         tickets += 1;
         return HttpResponse.json(uploadTicketFixture({ id: MEDIA, uploadUrl: S3 }), {
@@ -127,6 +132,25 @@ describe('useUploadQueue', () => {
     act(() => result.current.retry(result.current.items[0]?.key ?? ''));
     await waitFor(() => expect(result.current.items[0]?.status).toBe('ready'));
     expect(tickets).toBe(2);
+    expect(deletes).toEqual([MEDIA]);
+  });
+
+  it('un archivo inválido queda sin reintento: no pide ticket al reintentar', async () => {
+    let tickets = 0;
+    server.use(
+      http.post(`${origin}/v1/properties/${PROPERTY}/media/uploads`, () => {
+        tickets += 1;
+        return HttpResponse.json(uploadTicketFixture(), { status: 201 });
+      }),
+      http.get(`${origin}/v1/properties/${PROPERTY}`, () => detailWith({})),
+    );
+    const { result } = render();
+    act(() => result.current.add([new File(['x'], 'a.gif', { type: 'image/gif' })]));
+    expect(result.current.items[0]?.invalid).toBe(true);
+    act(() => result.current.retry(result.current.items[0]?.key ?? ''));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(tickets).toBe(0);
+    expect(result.current.items[0]?.status).toBe('failed');
   });
 
   it('no lanza más de 3 PUT a la vez con 5 archivos', async () => {
@@ -208,5 +232,22 @@ describe('useUploadQueue', () => {
       contentType: 'application/pdf',
       size: 10,
     });
+  });
+
+  it('sin archivos locales sigue consultando mientras el servidor tenga fotos en processing, y se apaga al terminar', async () => {
+    let detailCalls = 0;
+    server.use(
+      http.get(`${origin}/v1/properties/${PROPERTY}`, () => {
+        detailCalls += 1;
+        return detailCalls < 3
+          ? detailWith({ pending: [pendingMediaFixture({ id: MEDIA })] })
+          : detailWith({ photos: [readyPhotoFixture({ id: MEDIA })] });
+      }),
+    );
+    render();
+    await waitFor(() => expect(detailCalls).toBeGreaterThanOrEqual(3));
+    const settled = detailCalls;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(detailCalls).toBe(settled);
   });
 });

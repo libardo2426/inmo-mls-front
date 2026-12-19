@@ -1,5 +1,11 @@
-import { useEffect } from 'react';
-import { processingInterval, type UploadEvent, type UploadItem } from '../upload-machine';
+import { useEffect, useState } from 'react';
+import {
+  PROCESSING_POLL_MS,
+  PROCESSING_TIMEOUT_MS,
+  processingInterval,
+  type UploadEvent,
+  type UploadItem,
+} from '../upload-machine';
 import { useProperty } from './useProperty';
 
 /**
@@ -12,8 +18,20 @@ export function useMediaProcessing(
   dispatch: (event: UploadEvent) => void,
   pollMs?: number,
 ): void {
-  const interval = processingInterval(items, pollMs);
-  const { data, dataUpdatedAt } = useProperty(propertyId, { refetchInterval: interval });
+  const local = processingInterval(items, pollMs);
+  // Lo que el servidor aún procesa (p. ej. tras recargar la página) también se sigue, con el mismo tope.
+  const [mountedAt] = useState(() => Date.now());
+  const { data, dataUpdatedAt } = useProperty(propertyId, {
+    refetchInterval: (detail) => {
+      if (local !== false) return local;
+      const waiting = detail?.media.pending.some(
+        (p) => p.status === 'pending' || p.status === 'processing',
+      );
+      return waiting && Date.now() - mountedAt < PROCESSING_TIMEOUT_MS
+        ? (pollMs ?? PROCESSING_POLL_MS)
+        : false;
+    },
+  });
   useEffect(() => {
     if (!data) return;
     dispatch({

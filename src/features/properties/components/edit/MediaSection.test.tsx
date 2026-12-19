@@ -172,6 +172,47 @@ describe('MediaSection', () => {
     );
   });
 
+  it('un borrado que falla muestra el error y no lo arrastra al diálogo de otra foto', async () => {
+    const { user } = setup(detail());
+    server.use(
+      http.delete(`${origin}/v1/media/${photoId(1)}`, () =>
+        HttpResponse.json(
+          { title: 'x', status: 403, code: 'not_property_editor' },
+          { status: 403, headers: { 'content-type': 'application/problem+json' } },
+        ),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: t.itemActions(1) }));
+    await user.click(await screen.findByRole('menuitem', { name: t.delete }));
+    let dialog = await screen.findByRole('dialog', { name: t.deleteTitle });
+    await user.click(within(dialog).getByRole('button', { name: t.delete }));
+    expect(await within(dialog).findByText(es.properties.errors.notEditor)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: t.cancel }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: t.itemActions(2) }));
+    await user.click(await screen.findByRole('menuitem', { name: t.delete }));
+    dialog = await screen.findByRole('dialog', { name: t.deleteTitle });
+    expect(within(dialog).queryByText(es.properties.errors.notEditor)).not.toBeInTheDocument();
+  });
+
+  it('si falla quitar una foto rechazada de la lista, se muestra el error', async () => {
+    const rejectedId = photoId(9);
+    const { user } = setup(
+      detail({ pending: [pendingMediaFixture({ id: rejectedId, status: 'rejected' })] }),
+    );
+    server.use(
+      http.delete(`${origin}/v1/media/${rejectedId}`, () =>
+        HttpResponse.json(
+          { title: 'x', status: 403, code: 'not_property_editor' },
+          { status: 403, headers: { 'content-type': 'application/problem+json' } },
+        ),
+      ),
+    );
+    const queue = screen.getByRole('list', { name: t.queueLabel });
+    await user.click(within(queue).getByRole('button', { name: t.remove }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(es.properties.errors.notEditor);
+  });
+
   it('rechaza un archivo .gif sin pedir ticket', async () => {
     const { calls } = setup(detail());
     // Arrastrar y soltar no pasa por `accept`: la validación del archivo debe frenarlo igual.

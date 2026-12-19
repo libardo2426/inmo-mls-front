@@ -102,7 +102,10 @@ export function DocumentsSection({ property }: { property: PropertyDetail }) {
               variant="outline"
               size="sm"
               aria-label={t.deleteFor(doc.fileName)}
-              onClick={() => setDeleting(doc)}
+              onClick={() => {
+                remove.reset();
+                setDeleting(doc);
+              }}
             >
               <Trash2Icon aria-hidden="true" />
               {t.delete}
@@ -183,7 +186,7 @@ export function DocumentsSection({ property }: { property: PropertyDetail }) {
                 <span className="min-w-0 flex-1 truncate">{item.fileName}</span>
                 <span>{u.status[item.status]}</span>
                 {item.error ? <span className="text-destructive">{item.error}</span> : null}
-                {item.status === 'failed' ? (
+                {item.status === 'failed' && !item.invalid ? (
                   <Button
                     type="button"
                     size="sm"
@@ -231,8 +234,8 @@ export function DocumentsSection({ property }: { property: PropertyDetail }) {
         cancelLabel={t.cancel}
         destructive
         isPending={remove.isPending}
-        error={remove.error}
-        errorText={(err) => propertyErrorText(err, 0)}
+        error={deleting ? remove.error : null}
+        errorText={(err, seconds) => propertyErrorText(err, seconds)}
         onSubmit={() => {
           if (deleting) remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) });
         }}
