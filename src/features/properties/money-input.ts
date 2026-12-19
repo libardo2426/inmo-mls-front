@@ -11,7 +11,7 @@ function separators(locale: string): { group: string; decimal: string } {
 }
 
 /** Texto con los separadores del locale → texto con `.` decimal y sin miles; no usa `number`. */
-function normalize(text: string, locale: string): string {
+export function normalizeDecimal(text: string, locale: string): string {
   const { group, decimal } = separators(locale);
   let value = text.trim();
   if (group) value = value.split(group).join('');
@@ -23,7 +23,7 @@ function normalize(text: string, locale: string): string {
  * `null` si está vacío, es cero, negativo, trae más de 2 decimales o no cabe en 18 dígitos.
  */
 export function parseAmountInput(text: string, locale: string): string | null {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalize(text, locale));
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(normalizeDecimal(text, locale));
   if (!match) return null;
   const minor = ((match[1] ?? '') + (match[2] ?? '').padEnd(MINOR_UNIT_DECIMALS, '0')).replace(
     /^0+(?=\d)/,
@@ -45,7 +45,7 @@ export function amountMinorToInput(amountMinor: string, locale: string): string 
 
 /** Porcentaje escrito → texto que cumple `^\d{1,3}(\.\d{1,2})?$` y es ≤ 100; `null` si no. */
 export function parsePercentInput(text: string, locale: string): string | null {
-  const value = normalize(text, locale);
+  const value = normalizeDecimal(text, locale);
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(value)) return null;
   return Number(value) > 100 ? null : value;
 }
