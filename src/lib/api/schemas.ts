@@ -29,6 +29,12 @@ import {
   zMediaOrderBody,
   zMediaUploadBody,
   zOfferedCommissionBody,
+  zTransitionBody,
+  zClosePropertyBody,
+  zLinkMandateBody,
+  zLinkMandateResponse,
+  zExtendMandateBody,
+  zPrivateTermsBody,
   zPropertyDefinitionsResponse,
   zRegisterPropertyBody,
   zRegisterPropertyResponse,
@@ -60,6 +66,15 @@ export type UpdatePropertyBody = z.infer<typeof updatePropertyBodySchema>;
 export const listPriceBodySchema = zListPriceBody;
 export const offeredCommissionBodySchema = zOfferedCommissionBody;
 export type OfferedCommissionBody = z.infer<typeof offeredCommissionBodySchema>;
+export const transitionBodySchema = zTransitionBody;
+export const closePropertyBodySchema = zClosePropertyBody;
+export type ClosePropertyBody = z.infer<typeof closePropertyBodySchema>;
+export const linkMandateBodySchema = zLinkMandateBody;
+export type LinkMandateBody = z.infer<typeof linkMandateBodySchema>;
+export const linkMandateResponseSchema = zLinkMandateResponse;
+export const extendMandateBodySchema = zExtendMandateBody;
+export const privateTermsBodySchema = zPrivateTermsBody;
+export type PrivateTermsBody = z.infer<typeof privateTermsBodySchema>;
 export const mediaUploadBodySchema = zMediaUploadBody;
 export type MediaUploadBody = z.infer<typeof mediaUploadBodySchema>;
 export const documentUploadBodySchema = zDocumentUploadBody;
